@@ -1,3 +1,5 @@
+import { encryptPushPayload } from "./web-push.js";
+
 const OFFSETS = [
   { key: "2h", label: "in 2 hours", minutes: 120 },
   { key: "1h", label: "in 1 hour", minutes: 60 },
@@ -100,7 +102,7 @@ export async function maybeRefreshMatchResults(env, scheduledTime = Date.now()) 
   return true;
 }
 
-export async function sendTestNotification(request, env, send = sendEmptyWebPush) {
+export async function sendTestNotification(request, env, send = sendWebPush) {
   assertEnv(env, ["FOOTY_PUSH_KV", "AUTH_SECRET"]);
   const manager = await requireManager(request, env);
   if (!String(env.ADMIN_MANAGER_IDS || "").split(",").map((id) => id.trim()).includes(String(manager.sub))) {
@@ -132,7 +134,7 @@ export async function sendTestNotification(request, env, send = sendEmptyWebPush
   const pending = await getJson(env.FOOTY_PUSH_KV, pendingKey, []);
   await env.FOOTY_PUSH_KV.put(cooldownKey, "1", { expirationTtl: 60 });
   await env.FOOTY_PUSH_KV.put(pendingKey, JSON.stringify([...pending, notification]), { expirationTtl: 3600 });
-  const result = await send(record, env);
+  const result = await send(record, env, [notification]);
   if (!result.ok) {
     if (result.status === 404 || result.status === 410) {
       await env.FOOTY_PUSH_KV.delete(`${SUBSCRIPTION_PREFIX}${hash}`);
@@ -199,7 +201,7 @@ function getSubscriptionTopics(record) {
   return record ? { footy: true, "formula-one": false } : { footy: false, "formula-one": false };
 }
 
-export async function sendDraftEvent(event, env, send = sendEmptyWebPush) {
+export async function sendDraftEvent(event, env, send = sendWebPush) {
   assertEnv(env, [
     "FOOTY_PUSH_KV",
     "VAPID_PUBLIC_KEY",
@@ -251,7 +253,7 @@ export async function sendDraftEvent(event, env, send = sendEmptyWebPush) {
       ]),
       { expirationTtl: 3600 },
     );
-    const result = await send(subscription.record, env);
+    const result = await send(subscription.record, env, [notification]);
     if (result.status === 404 || result.status === 410) {
       await env.FOOTY_PUSH_KV.delete(
         `${SUBSCRIPTION_PREFIX}${subscription.hash}`,
@@ -423,7 +425,7 @@ async function sendDueFootyAlerts(env) {
       { expirationTtl: 60 * 60 },
     );
 
-    const result = await sendEmptyWebPush(subscription.record, env);
+    const result = await sendWebPush(subscription.record, env, pendingNotifications);
 
     if (result.status === 404 || result.status === 410) {
       await env.FOOTY_PUSH_KV.delete(`${SUBSCRIPTION_PREFIX}${subscription.hash}`);
@@ -746,19 +748,28 @@ async function listActiveSubscriptions(kv) {
   return subscriptions;
 }
 
-async function sendEmptyWebPush(subscription, env) {
+async function sendWebPush(subscription, env, notifications) {
   const endpoint = new URL(subscription.endpoint);
   const jwt = await createVapidJwt(endpoint.origin, env);
   const publicKey = getSecretValue(env.VAPID_PUBLIC_KEY, "VAPID_PUBLIC_KEY");
-
-  return fetch(subscription.endpoint, {
-    headers: {
-      Authorization: `vapid t=${jwt}, k=${publicKey}`,
-      TTL: "900",
-      Urgency: "normal",
-    },
-    method: "POST",
-  });
+  let result;
+  // One notification per record keeps each request within the 4096-byte limit.
+  for (const notification of notifications) {
+    const body = await encryptPushPayload(subscription.keys, { notifications: [notification] });
+    result = await fetch(subscription.endpoint, {
+      body,
+      headers: {
+        Authorization: `vapid t=${jwt}, k=${publicKey}`,
+        "Content-Encoding": "aes128gcm",
+        "Content-Type": "application/octet-stream",
+        TTL: "900",
+        Urgency: "normal",
+      },
+      method: "POST",
+    });
+    if (!result.ok) return result;
+  }
+  return result;
 }
 
 async function createVapidJwt(audience, env) {

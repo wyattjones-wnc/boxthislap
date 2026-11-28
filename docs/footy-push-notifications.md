@@ -4,8 +4,8 @@ This setup uses a Cloudflare Worker with KV and the shared Rankings D1 database 
 
 ## Pieces
 
-- `service-worker.js`: receives push events and displays pending notifications.
-- `workers/footy-push`: Cloudflare Worker that stores authenticated manager push subscriptions, checks the Footy schedule, resolves current followed-team and match-specific recipients from D1, and sends Web Push wakeups.
+- `service-worker.js`: receives encrypted push payloads and displays their notification details directly, with `/pending` support for legacy empty wakeups.
+- `workers/footy-push`: Cloudflare Worker that stores authenticated manager push subscriptions, checks the Footy schedule, resolves current followed-team and match-specific recipients from D1, and sends encrypted Web Push notifications.
 - Formula 1 subscribers receive alerts 24 hours, 12 hours, and 1 hour before the weekly deadline, plus a deadline-passed alert containing the race start time.
 - `FOOTY_PUSH_ENDPOINT` in `modules/siteConfig.js`: the deployed Worker URL used by the site.
 - `FOOTY_PUSH_ENDPOINT` in `service-worker.js`: the same deployed Worker URL used by the background service worker.
@@ -133,3 +133,9 @@ that admin, and the selected topic enabled. It targets only the supplied device,
 preserves existing pending alerts, and uses a best-effort KV cooldown of one minute
 per device and alert type, so testing Footy does not block a Formula 1 test. Each click uses bounded KV reads/writes and one push request, with no
 D1 queries, subscription scans, new scheduled jobs, or migrations.
+
+## Generic notification fallback
+
+“An alert is ready. Open Box This Lap to check for updates.” means the service worker received a push but could not load its details. Legacy empty pushes fetch `/pending` from Cloudflare KV, where propagation delays, expired or consumed queues, or network failures can leave the details unavailable. This message alone does not identify the triggering topic.
+
+New sends include the title, body, tag, and destination in an RFC 8291 encrypted `aes128gcm` payload using the subscription’s `p256dh` and `auth` keys. The phone displays these without a `/pending` request, so F1 alerts retain their deadline details and F1 destination even when that request would fail. Pending queues remain available during the rollout for older service workers. Reopen the installed dev app after publication so its service worker can update.

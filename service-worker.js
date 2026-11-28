@@ -127,7 +127,7 @@ self.addEventListener("message", (event) => {
 });
 
 self.addEventListener("push", (event) => {
-  event.waitUntil(showPendingFootyNotifications().catch(() => showPushFallback()));
+  event.waitUntil(showPendingFootyNotifications(event).catch(() => showPushFallback()));
 });
 
 self.addEventListener("notificationclick", (event) => {
@@ -148,7 +148,16 @@ self.addEventListener("notificationclick", (event) => {
   })());
 });
 
-async function showPendingFootyNotifications() {
+async function showPendingFootyNotifications(event) {
+  // New pushes carry encrypted details: no network or KV read is needed.
+  if (event.data) {
+    const payload = event.data.json();
+    if (Array.isArray(payload.notifications) && payload.notifications.length) {
+      await showPushNotifications(payload.notifications);
+      return;
+    }
+  }
+  // Support empty wakeups sent before the Worker upgrade.
   if (!FOOTY_PUSH_ENDPOINT) {
     await showPushFallback();
     return;
@@ -174,13 +183,20 @@ async function showPendingFootyNotifications() {
 
   const data = await response.json();
   const notifications = Array.isArray(data.notifications) ? data.notifications : [];
-  const managerCache = await caches.open(DRAFT_MANAGER_CACHE);
-  const savedManager = await managerCache.match(DRAFT_MANAGER_KEY);
-  const managerId = savedManager ? await savedManager.text() : '';
-
   if (notifications.length === 0) {
     await showPushFallback();
     return;
+  }
+
+  await showPushNotifications(notifications);
+}
+
+async function showPushNotifications(notifications) {
+  let managerId = '';
+  if (notifications.some((notification) => String(notification.tag || '').startsWith('box-this-lap-draft-'))) {
+    const managerCache = await caches.open(DRAFT_MANAGER_CACHE);
+    const savedManager = await managerCache.match(DRAFT_MANAGER_KEY);
+    managerId = savedManager ? await savedManager.text() : '';
   }
 
   await Promise.all(notifications.filter((notification) => !String(notification.tag || '').startsWith('box-this-lap-draft-') || (managerId && String(notification.managerId) === managerId)).map((notification) =>

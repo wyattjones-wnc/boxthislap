@@ -77,8 +77,9 @@ async function setup(manager = "6", owner = "6", topicEnabled = true) {
 test("admin test sends to one owned device, preserves pending alerts and observes cooldown", async () => {
   const { env, entries, hash, request } = await setup();
   let sent = 0;
-  const send = async (record) => {
+  const send = async (record, _env, notifications) => {
     assert.equal(record.managerId, "6");
+    assert.equal(notifications[0].title, "Footy notification test");
     sent++;
     return { ok: true };
   };
@@ -151,4 +152,30 @@ test("Footy and Formula 1 can be tested consecutively on one device", async () =
     sendTestNotification(request("formula-one"), env, send),
     { status: 429 },
   );
+});
+
+
+test("F1 test sends an encrypted payload to the push service", async (context) => {
+  const { env, request, entries, hash } = await setup();
+  const vapid = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const vapidPrivate = await crypto.subtle.exportKey("jwk", vapid.privateKey);
+  env.VAPID_PRIVATE_KEY = vapidPrivate.d;
+  env.VAPID_PUBLIC_KEY = Buffer.from(await crypto.subtle.exportKey("raw", vapid.publicKey)).toString("base64url");
+  env.VAPID_SUBJECT = "mailto:test@example.com";
+  const receiver = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const record = JSON.parse(entries.get(`sub:${hash}`));
+  record.keys = {
+    p256dh: Buffer.from(await crypto.subtle.exportKey("raw", receiver.publicKey)).toString("base64url"),
+    auth: Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString("base64url"),
+  };
+  entries.set(`sub:${hash}`, JSON.stringify(record));
+  const sent = context.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(url, record.endpoint);
+    assert.equal(options.headers["Content-Encoding"], "aes128gcm");
+    assert.match(options.headers.Authorization, /^vapid t=/);
+    assert.ok(options.body.length > 86 && options.body.length <= 4096);
+    return new Response(null, { status: 201 });
+  });
+  assert.equal((await sendTestNotification(request("formula-one"), env)).accepted, true);
+  assert.equal(sent.mock.callCount(), 1);
 });

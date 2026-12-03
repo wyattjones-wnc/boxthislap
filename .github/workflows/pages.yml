@@ -97,6 +97,11 @@ jobs:
               index_path.write_text(html, encoding="utf-8")
           PY
 
+      - name: Publish the freshest shared Footy schedule to both channels
+        run: |
+          node --test dev-site/scripts/select-published-footy-schedule.test.mjs
+          node dev-site/scripts/select-published-footy-schedule.mjs _site
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 

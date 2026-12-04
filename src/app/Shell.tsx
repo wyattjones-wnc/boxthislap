@@ -12,7 +12,6 @@ import {
   GitFork,
   Heart,
   House,
-  Landmark,
   LayoutDashboard,
   ListChecks,
   ListTodo,
@@ -89,7 +88,6 @@ const headerArt = [
 const navIcons: Record<string, LucideIcon> = {
   bracket: GitFork,
   footy: SoccerBallIcon,
-  election: Landmark,
   guides: BookOpen,
   leagues: Trophy,
   next: ListTodo,

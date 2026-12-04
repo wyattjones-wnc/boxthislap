@@ -5,6 +5,8 @@ import {
 } from "../../modules/offlineStatus.js";
 import { FloatingField } from "../components/FloatingField/FloatingField";
 import {
+  Archive,
+  Landmark,
   Bell,
   BookOpen,
   CalendarDays,
@@ -363,6 +365,30 @@ function HelpFeatureCard({
   );
 }
 
+export const ArchivePage = memo(function ArchivePage() {
+  return (
+    <>
+      <div
+        className={`section-heading ${styles.modernPageHeading} ${styles.helpHeading}`}
+      >
+        <h1>Archive</h1>
+        <p>Browse archived webpages from past events and seasons.</p>
+      </div>
+      <div className={styles.helpGrid}>
+        <HelpFeatureCard href="#election">
+          <span className={styles.helpFeatureIcon} aria-hidden="true">
+            <Landmark />
+          </span>
+          <span className={styles.helpFeatureCopy}>
+            <strong>2026 Senate</strong>
+            <span>View the archived 2026 Senate page.</span>
+          </span>
+        </HelpFeatureCard>
+      </div>
+    </>
+  );
+});
+
 export const SiteFooter = memo(function SiteFooter() {
   const { isOnline } = useAppState();
   return (
@@ -378,6 +404,15 @@ export const SiteFooter = memo(function SiteFooter() {
         </div>
       )}
       <div className={styles.footerActions}>
+        <a
+          className={styles.footerHelpLink}
+          href="#archive"
+          data-page-link="archive"
+          aria-label="Archived webpages"
+          title="Archive"
+        >
+          <Archive aria-hidden="true" />
+        </a>
         <a
           className={styles.footerHelpLink}
           href="#help"

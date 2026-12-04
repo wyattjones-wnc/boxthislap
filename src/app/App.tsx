@@ -1,6 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { AccountSettingsPage, LoginPage, SiteFooter } from "./FoundationPages";
+import {
+  AccountSettingsPage,
+  ArchivePage,
+  LoginPage,
+  SiteFooter,
+} from "./FoundationPages";
 import { AppErrorBoundary } from "./AppErrorBoundary";
 import { AppProviders, useAppState } from "./providers";
 import { SiteShell } from "./Shell";
@@ -290,6 +295,7 @@ interface AppProps {
   accountRoot: Element;
   competitionRoots: CompetitionRoots;
   footerRoot: Element;
+  archiveRoot: Element;
   helpRoot: Element;
   loginRoot: Element;
   operationalRoots: OperationalRoots;
@@ -300,6 +306,7 @@ export function App({
   accountRoot,
   competitionRoots,
   footerRoot,
+  archiveRoot,
   helpRoot,
   loginRoot,
   operationalRoots,
@@ -312,6 +319,7 @@ export function App({
         <Suspense fallback={null}>
           <ImageBridge root={specialistRoots.imageEditor} />
         </Suspense>
+        {createPortal(<ArchivePage />, archiveRoot)}
         {createPortal(<LoginPage />, loginRoot)}
         {createPortal(<AccountSettingsPage />, accountRoot)}
         {createPortal(

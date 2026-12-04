@@ -16,6 +16,7 @@ void import("./features/images/cache").then((module) =>
 const shellRoot = document.querySelector(".site-header");
 const loginRoot = document.querySelector('[data-page="login"]');
 const accountRoot = document.querySelector('[data-page="account-settings"]');
+const archiveRoot = document.querySelector('[data-page="archive"]');
 const helpRoot = document.querySelector('[data-page="help"]');
 const footerRoot = document.querySelector(".site-footer");
 const footyDialogsRoot = document.createElement("div");
@@ -155,6 +156,7 @@ if (
   !shellRoot ||
   !loginRoot ||
   !accountRoot ||
+  !archiveRoot ||
   !helpRoot ||
   !footerRoot ||
   !hasOperationalRoots ||
@@ -168,6 +170,7 @@ if (
 
 loginRoot.replaceChildren();
 accountRoot.replaceChildren();
+archiveRoot.replaceChildren();
 helpRoot.replaceChildren();
 footerRoot.replaceChildren();
 Object.values(operationalRoots).forEach((root) => root?.replaceChildren());
@@ -196,6 +199,7 @@ flushSync(() => {
       accountRoot={accountRoot}
       competitionRoots={competitionRoots as CompetitionRoots}
       footerRoot={footerRoot}
+      archiveRoot={archiveRoot}
       helpRoot={helpRoot}
       loginRoot={loginRoot}
       operationalRoots={operationalRoots as OperationalRoots}
@@ -207,6 +211,7 @@ flushSync(() => {
 const initialRoute = window.location.hash.slice(1).split("?")[0];
 if (
   [
+    archiveRoot,
     helpRoot,
     ...Object.values(operationalRoots),
     ...Object.values(competitionRoots),

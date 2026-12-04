@@ -699,7 +699,9 @@ test("admin Hub draft summary stays compact with separated controls and unique c
     content: ".site-header { visibility: hidden !important; }",
   });
   await hub.screenshot({ path: test.info().outputPath("compact-hub.png") });
-  await screenshotStyle.evaluate((element) => element.remove());
+  await screenshotStyle.evaluate((style) => {
+    style.parentNode?.removeChild(style);
+  });
   await expect(
     card.getByText(`Your turn to draft: ${turnBody}`, { exact: true }),
   ).toHaveCount(0);

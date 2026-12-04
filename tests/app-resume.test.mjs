@@ -5,7 +5,7 @@ import { runInNewContext } from "node:vm";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
-  (match) => match[1],
+  (match) => match[1] ?? "",
 );
 const navigationScript = scripts.find((script) =>
   script.includes("boxThisLapLastPage:"),
@@ -13,6 +13,8 @@ const navigationScript = scripts.find((script) =>
 const shellScript = scripts.find((script) =>
   script.includes("let isShellReady"),
 );
+
+assert.ok(shellScript, "Expected app shell script");
 
 function launch({
   standalone = true,
@@ -22,7 +24,9 @@ function launch({
   saved = JSON.stringify({ hash: "#rankings?type=games", savedAt: Date.now() }),
 } = {}) {
   const values = new Map([["boxThisLapLastPage:/", saved]]);
+  /** @type {Map<string, Array<(event: object) => void>>} */
   const listeners = new Map();
+  /** @param {string} name @param {(event: object) => void} callback */
   const addEventListener = (name, callback) => {
     listeners.set(name, [...(listeners.get(name) || []), callback]);
   };
@@ -40,6 +44,7 @@ function launch({
       location,
       matchMedia: () => ({ matches: standalone }),
       history: {
+        /** @param {unknown} _state @param {string} _title @param {string} url */
         replaceState(_state, _title, url) {
           location.hash = new URL(url, location.href).hash;
         },
@@ -49,14 +54,17 @@ function launch({
     navigator: {},
     document: { addEventListener, visibilityState: "hidden" },
     localStorage: {
+      /** @param {string} key */
       getItem(key) {
         if (blocked) throw new Error("Blocked");
         return values.get(key);
       },
+      /** @param {string} key @param {string} value */
       setItem(key, value) {
         if (blocked) throw new Error("Blocked");
         values.set(key, value);
       },
+      /** @param {string} key */
       removeItem(key) {
         if (blocked) throw new Error("Blocked");
         values.delete(key);
@@ -65,10 +73,12 @@ function launch({
     URL,
     Date,
   };
+  assert.ok(navigationScript, "Expected installed-app navigation script");
   runInNewContext(navigationScript, context);
   return {
     context,
     values,
+    /** @param {string} name */
     fire(name, event = {}) {
       for (const callback of listeners.get(name) || []) callback(event);
     },
@@ -90,10 +100,9 @@ test("backgrounding saves routes changed with history.pushState", () => {
   const app = launch();
   app.context.window.location.hash = "#footy-team-123?match=456";
   app.fire("visibilitychange");
-  assert.equal(
-    JSON.parse(app.values.get("boxThisLapLastPage:/")).hash,
-    "#footy-team-123?match=456",
-  );
+  const saved = app.values.get("boxThisLapLastPage:/");
+  assert.ok(saved);
+  assert.equal(JSON.parse(saved).hash, "#footy-team-123?match=456");
 });
 test("unavailable storage does not prevent launch or navigation", () => {
   const app = launch({ blocked: true });
@@ -105,7 +114,13 @@ test("returning from a long background period does not reload content", () => {
   const app = launch();
   runInNewContext(shellScript, app.context);
   let now = 1;
-  app.context.Date = { now: () => now };
+  app.context.Date = new Proxy(Date, {
+    get(target, property, receiver) {
+      return property === "now"
+        ? () => now
+        : Reflect.get(target, property, receiver);
+    },
+  });
   app.fire("pagehide");
   now += 24 * 60 * 60 * 1000;
   app.context.document.visibilityState = "visible";
@@ -136,9 +151,17 @@ test("fresh launches restore a page just under one hour old", () => {
 test("saving on background starts a new one-hour restoration window", () => {
   const app = launch();
   const now = Date.now() + 2 * 60 * 60 * 1000;
-  app.context.Date = { now: () => now };
+  app.context.Date = new Proxy(Date, {
+    get(target, property, receiver) {
+      return property === "now"
+        ? () => now
+        : Reflect.get(target, property, receiver);
+    },
+  });
   app.fire("pagehide");
-  const saved = JSON.parse(app.values.get("boxThisLapLastPage:/"));
+  const stored = app.values.get("boxThisLapLastPage:/");
+  assert.ok(stored);
+  const saved = JSON.parse(stored);
   assert.equal(saved.savedAt, now);
   assert.equal(saved.hash, "#rankings?type=games");
 });

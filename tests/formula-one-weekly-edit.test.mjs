@@ -13,21 +13,26 @@ const end = source.indexOf(
 );
 
 test("opening the weekly editor uses saved data without fetching provider drivers", async () => {
-  let click;
+  /** @typedef {{ target: { closest: () => object } }} WeeklyClickEvent */
+  /** @type {{ click?: (event: WeeklyClickEvent) => void }} */
+  const handlers = {};
   let loads = 0;
+  /** @type {unknown[]} */
   const feedback = [];
   const editing = new Set();
   runInNewContext(source.slice(start, end), {
     view: {
       weeklyForm: {
-        addEventListener: (_, callback) => {
-          click = callback;
+        /** @param {string} _event @param {(event: WeeklyClickEvent) => void} callback */
+        addEventListener: (_event, callback) => {
+          handlers.click = callback;
         },
       },
     },
     formulaOneManagerWeeklySelectedRound: "1",
     formulaOneManagerWeeklyEditing: editing,
     isCurrentManagerAdmin: () => true,
+    /** @param {unknown} value */
     renderFormulaOneManagerWeeklyEntry: (value) => feedback.push(value),
     ensureFormulaOneAdminData: async () => {
       loads++;
@@ -35,8 +40,11 @@ test("opening the weekly editor uses saved data without fetching provider driver
     ensureFormulaOneRoundDrivers: async () => {
       throw new Error("Provider unavailable");
     },
+    /** @param {Error} error */
     getErrorMessage: (error) => error.message,
   });
+  const { click } = handlers;
+  assert.ok(click, "Expected the weekly editor click handler");
   const event = { target: { closest: () => ({}) } };
   click(event);
   await new Promise((resolve) => setImmediate(resolve));

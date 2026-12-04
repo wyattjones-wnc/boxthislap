@@ -250,7 +250,13 @@ test("recent completed fixtures selects only followed teams and final states", (
 });
 
 test("excluded gallery words are rejected even when a fixture matches", () => {
-  for (const word of ["Women", "TRAINING", "train", "women’s", "pre-training"]) {
+  for (const word of [
+    "Women",
+    "TRAINING",
+    "train",
+    "women’s",
+    "pre-training",
+  ]) {
     const gallery = normalizeDiscoveredGallery(
       {
         source: "arsenal",

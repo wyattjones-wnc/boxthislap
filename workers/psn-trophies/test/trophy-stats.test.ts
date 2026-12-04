@@ -16,9 +16,10 @@ test("rare earned ranges preserve ties without overlapping boundaries", () => {
 
 test("stats default to all 0.1% trophies and update the list using the dropdown", async () => {
   const dom = new JSDOM('<div id="trophy-stats-content"></div><p id="trophy-stats-updated"></p>', { url: "https://example.com" });
-  const previous = { Element: globalThis.Element, document: globalThis.document, localStorage: globalThis.localStorage, fetch: globalThis.fetch };
+  const previous = { Element: globalThis.Element, Node: globalThis.Node, document: globalThis.document, localStorage: globalThis.localStorage, fetch: globalThis.fetch };
   Object.assign(globalThis, {
     Element: dom.window.Element,
+    Node: dom.window.Node,
     document: dom.window.document,
     localStorage: dom.window.localStorage,
     fetch: async () => new Response(JSON.stringify({ rareEarned: trophies })),

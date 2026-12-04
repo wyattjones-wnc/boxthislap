@@ -948,7 +948,11 @@ async function checkNextItemForm({ page, browserName }, widePreview) {
   });
   const previewCanvasWidth = await dialog
     .locator(".next-image-position-canvas")
-    .evaluate((canvas) => canvas.offsetWidth);
+    .evaluate((canvas) => {
+      if (!(canvas instanceof HTMLElement))
+        throw new Error("Expected an HTML preview canvas");
+      return canvas.offsetWidth;
+    });
   const listWidth = (await page.locator("#next-list .next-list").count())
     ? await page
         .locator("#next-list .next-list")

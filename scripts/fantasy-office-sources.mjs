@@ -253,6 +253,27 @@ export function extractTomatometer(html) {
     ) {
       return { state: "available", value: Number(rawScore) };
     }
+    // Current scorecards use scorePercent instead of score. Stay inside the
+    // movie's criticsScore so audience/sidebar ratings cannot be substituted.
+    const scoreMissing =
+      rawScore === undefined || rawScore === null || rawScore === "";
+    const percent = critics?.scorePercent;
+    if (
+      scoreMissing &&
+      percent !== undefined &&
+      percent !== null &&
+      percent !== ""
+    ) {
+      const match = String(percent)
+        .trim()
+        .match(/^(\d{1,3})%$/);
+      if (match && Number(match[1]) <= 100)
+        return { state: "available", value: Number(match[1]) };
+      throw sourceError(
+        "PARSE_ERROR",
+        "The movie's critic percentage is invalid.",
+      );
+    }
     // Upcoming films omit score entirely when there are no critic reviews.
     // Restrict this to the movie's scorecard: audience and sidebar TV scores
     // must never supply a Tomatometer value for this movie.
@@ -267,18 +288,35 @@ export function extractTomatometer(html) {
       "The movie's critic score state could not be identified.",
     );
   }
+  // Some responses omit the JSON payload but render the primary scorecard.
+  const primaryCard = String(html).match(
+    /<media-scorecard\b[^>]*>([\s\S]*?)<\/media-scorecard>/i,
+  );
+  const displayedCriticScore = primaryCard?.[1].match(
+    /<rt-text\b(?=[^>]*\bslot=["']critics-score["'])[^>]*>([\s\S]*?)<\/rt-text>/i,
+  );
+  if (displayedCriticScore) {
+    const match = displayedCriticScore[1].trim().match(/^(\d{1,3})%$/);
+    if (match && Number(match[1]) <= 100)
+      return { state: "available", value: Number(match[1]) };
+    throw sourceError(
+      "PARSE_ERROR",
+      "The movie's rendered critic percentage is invalid.",
+    );
+  }
+  const legacyScope = primaryCard?.[1] ?? String(html);
   const patterns = [
     /tomatometerscore=["'](\d{1,3})["']/i,
     /tomatometerScore["']?\s*[:=]\s*["']?(\d{1,3})/i,
     /criticsScore[\s\S]{0,160}?["']score["']\s*:\s*["']?(\d{1,3})/i,
   ];
   for (const pattern of patterns) {
-    const match = String(html).match(pattern);
+    const match = legacyScope.match(pattern);
     if (match) return { state: "available", value: Number(match[1]) };
   }
   if (
-    /score-board|media-scorecard|tomatometer/i.test(html) &&
-    /tomatometerscore=["']["']|["']score["']\s*:\s*null/i.test(html)
+    /score-board|media-scorecard|tomatometer/i.test(legacyScope) &&
+    /tomatometerscore=["']["']|["']score["']\s*:\s*null/i.test(legacyScope)
   ) {
     return { state: "not_available", value: null };
   }

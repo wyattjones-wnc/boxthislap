@@ -165,3 +165,63 @@ test("malformed or unrecognized scorecards remain errors instead of silently rep
     );
   }
 });
+
+test("reads the current movie critic scorePercent field without using audience scores", () => {
+  for (const value of [0, 91, 100]) {
+    const payload = {
+      audienceScore: { scorePercent: "88%" },
+      criticsScore: { scorePercent: `${value}%`, reviewCount: 352 },
+      overlay: { criticsTop: { scorePercent: "99%" } },
+    };
+    assert.deepEqual(
+      extractTomatometer(
+        `<script>{"tomatometerScore":98}</script><script id="media-scorecard-json">${JSON.stringify(payload)}</script>`,
+      ),
+      { state: "available", value },
+    );
+  }
+  for (const scorePercent of ["105%", "-1%", "91", "91.5%", "unknown"]) {
+    assert.throws(
+      () =>
+        extractTomatometer(
+          `<script id="media-scorecard-json">${JSON.stringify({ criticsScore: { scorePercent, reviewCount: 352 }, audienceScore: { scorePercent: "88%" } })}</script>`,
+        ),
+      { sourceType: "PARSE_ERROR" },
+    );
+  }
+});
+
+test("reads the primary rendered critic slot when scorecard JSON is absent", () => {
+  assert.deepEqual(
+    extractTomatometer(
+      '<media-scorecard><rt-text slot="audience-score">88%</rt-text><rt-text role="button" slot="critics-score">91%</rt-text></media-scorecard><script>{"tomatometerScore":98}</script>',
+    ),
+    { state: "available", value: 91 },
+  );
+  assert.throws(
+    () =>
+      extractTomatometer(
+        '<media-scorecard><rt-text slot="audience-score">88%</rt-text></media-scorecard>',
+      ),
+    { sourceType: "PARSE_ERROR" },
+  );
+});
+
+test("unreadable primary rendered scores cannot fall back to sidebar ratings", () => {
+  for (const score of ["101%", "", "unknown"]) {
+    assert.throws(
+      () =>
+        extractTomatometer(
+          `<media-scorecard><rt-text slot="critics-score">${score}</rt-text></media-scorecard><script>{"tomatometerScore":98}</script>`,
+        ),
+      { sourceType: "PARSE_ERROR" },
+    );
+  }
+  assert.throws(
+    () =>
+      extractTomatometer(
+        '<media-scorecard><rt-text slot="audience-score">88%</rt-text></media-scorecard><script>{"tomatometerScore":98}</script>',
+      ),
+    { sourceType: "PARSE_ERROR" },
+  );
+});

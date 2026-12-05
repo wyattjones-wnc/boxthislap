@@ -266,3 +266,19 @@
     grid-row: 1 / span 2;
   }
 }
+
+.group .dateIndicator {
+  display: inline-flex;
+  vertical-align: middle;
+  color: var(--text-muted);
+}
+.dateIndicator svg {
+  width: 18px;
+  height: 18px;
+}
+.group .dateIndicator[data-dates="1"] {
+  color: light-dark(#8a5a00, #f4c56a);
+}
+.group .dateIndicator[data-dates="2"] {
+  color: light-dark(#18743a, #74d89b);
+}

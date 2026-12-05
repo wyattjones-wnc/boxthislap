@@ -1,4 +1,11 @@
-import { ClipboardList, Pencil, Trophy } from "lucide-react";
+import {
+  CalendarCheck,
+  CalendarClock,
+  CalendarX,
+  ClipboardList,
+  Pencil,
+  Trophy,
+} from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
 import { ContainedDialog } from "../../components/ContainedDialog/ContainedDialog";
 import { FloatingField } from "../../components/FloatingField/FloatingField";
@@ -335,5 +342,63 @@ export function AnnouncementEditor({
         {(error || message) && <p role="alert">{error || message}</p>}
       </form>
     </ContainedDialog>
+  );
+}
+
+export function AwardDateStatus({
+  events,
+  awardId,
+  categoryId,
+}: {
+  events: AwardAnnouncement[];
+  awardId: string;
+  categoryId?: string;
+}) {
+  const dates = (["nominee", "winner"] as const).map((type) => {
+    const specific = events.find(
+      (event) =>
+        event.awardId === awardId &&
+        (event.categoryId || "") === (categoryId || "") &&
+        event.eventType === type &&
+        event.eventDate,
+    );
+    return (
+      specific ||
+      (categoryId
+        ? events.find(
+            (event) =>
+              event.awardId === awardId &&
+              !event.categoryId &&
+              event.eventType === type &&
+              event.eventDate,
+          )
+        : undefined)
+    );
+  });
+  const count = dates.filter(Boolean).length;
+  const label =
+    count === 2
+      ? "Both announcement dates entered"
+      : count === 1
+        ? "One announcement date entered"
+        : "No announcement dates entered";
+  const detail = dates
+    .map(
+      (event, index) =>
+        `${index === 0 ? "Nominee" : "Winner"}: ${event ? event.eventDate + (categoryId && !event.categoryId ? " (organization)" : "") : "not set"}`,
+    )
+    .join("; ");
+  const Icon =
+    count === 2 ? CalendarCheck : count === 1 ? CalendarClock : CalendarX;
+  return (
+    <span
+      className={styles.dateIndicator}
+      data-dates={count}
+      role="img"
+      aria-label={label}
+      title={`${label}. ${detail}`}
+    >
+      <Icon aria-hidden="true" />
+    </span>
   );
 }

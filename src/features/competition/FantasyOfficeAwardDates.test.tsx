@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { AwardDatesView, announcementStatus } from "./FantasyOfficeAwardDates";
+import {
+  AwardDatesView,
+  AwardDateStatus,
+  announcementStatus,
+} from "./FantasyOfficeAwardDates";
 afterEach(cleanup);
 const events = [
   {
@@ -64,4 +68,31 @@ it("filters the date list by completion", () => {
     screen.getByText("No announcement dates match these filters."),
   ).toBeTruthy();
   expect(screen.queryByRole("listitem")).toBeNull();
+});
+
+it("distinguishes missing, partial and complete dates and inherits organization dates", () => {
+  const { rerender } = render(<AwardDateStatus events={[]} awardId="org" />);
+  expect(
+    screen
+      .getByRole("img", { name: "No announcement dates entered" })
+      .getAttribute("data-dates"),
+  ).toBe("0");
+  rerender(<AwardDateStatus events={[events[0]]} awardId="org" />);
+  expect(
+    screen
+      .getByRole("img", { name: "One announcement date entered" })
+      .getAttribute("data-dates"),
+  ).toBe("1");
+  rerender(
+    <AwardDateStatus events={events} awardId="org" categoryId="category" />,
+  );
+  const status = screen.getByRole("img", {
+    name: "Both announcement dates entered",
+  });
+  expect(status.getAttribute("data-dates")).toBe("2");
+  expect(status.getAttribute("title")).toContain("2027-01-10 (organization)");
+  rerender(<AwardDateStatus events={events} awardId="other" />);
+  expect(
+    screen.getByRole("img", { name: "No announcement dates entered" }),
+  ).toBeTruthy();
 });

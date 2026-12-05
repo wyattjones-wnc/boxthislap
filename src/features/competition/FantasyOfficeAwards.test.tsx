@@ -626,3 +626,26 @@ it("adds manual announcement dates and persists admin completion checkboxes", as
   expect(writes[1].body).toEqual({ completed: true });
   await waitFor(() => expect((entered as HTMLInputElement).checked).toBe(true));
 });
+
+it("keeps date-list filters behind the filter button when switching views", async () => {
+  const user = userEvent.setup();
+  renderAwards();
+  await screen.findByText("No nominations recorded.");
+  await user.click(screen.getByRole("button", { name: "Filters" }));
+  expect(screen.getByRole("group", { name: "Award filters" })).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Announcement dates" }));
+  expect(screen.queryByRole("group", { name: "Award filters" })).toBeNull();
+  expect(
+    screen
+      .getByRole("button", { name: "Filters" })
+      .getAttribute("aria-expanded"),
+  ).toBe("false");
+  await user.click(screen.getByRole("button", { name: "Filters" }));
+  expect(
+    screen.getByRole("combobox", { name: "Announcement type" }),
+  ).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Filters" }));
+  expect(
+    screen.queryByRole("combobox", { name: "Announcement type" }),
+  ).toBeNull();
+});

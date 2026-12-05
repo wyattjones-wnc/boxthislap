@@ -2,6 +2,7 @@ import {
   AwardDatesView,
   AnnouncementEditor,
   AnnouncementDateFields,
+  AwardDateStatus,
   type AwardAnnouncement,
 } from "./FantasyOfficeAwardDates";
 import { sameNomination } from "../../../modules/fantasyOfficeAwardIdentity.js";
@@ -326,6 +327,7 @@ export function FantasyOfficeAwards({
                 onClick={() => {
                   mutation.reset();
                   setDateView(!dateView);
+                  setFiltersOpen(false);
                 }}
               >
                 <List aria-hidden="true" />
@@ -366,143 +368,142 @@ export function FantasyOfficeAwards({
           )}
         </div>
       </header>
-      <div
-        id={filterId}
-        hidden={!filtersOpen || inSettings}
-        role="group"
-        aria-label="Award filters"
-      >
-        <div className={styles.filters}>
-          <FloatingField label="Award giver">
-            <select
-              value={awardFilter}
-              onChange={(event) => setAwardFilter(event.target.value)}
-            >
-              <option value="">All award givers</option>
-              {data?.catalog.map((award) => (
-                <option value={award.id} key={award.id}>
-                  {award.name}
-                </option>
-              ))}
-            </select>
-          </FloatingField>
-          {!dateView ? (
-            <>
-              {" "}
-              <FloatingField label="Movie">
-                <select
-                  value={movieFilter}
-                  onChange={(event) => setMovieFilter(event.target.value)}
-                >
-                  <option value="">All movies</option>
-                  {[...movies]
-                    .sort((a, b) => a.movie.localeCompare(b.movie))
-                    .map((movie) => (
-                      <option value={movie.id} key={movie.id}>
-                        {movie.movie} · {movie.manager}
+      {filtersOpen && !inSettings && (
+        <div id={filterId} role="group" aria-label="Award filters">
+          <div className={styles.filters}>
+            <FloatingField label="Award giver">
+              <select
+                value={awardFilter}
+                onChange={(event) => setAwardFilter(event.target.value)}
+              >
+                <option value="">All award givers</option>
+                {data?.catalog.map((award) => (
+                  <option value={award.id} key={award.id}>
+                    {award.name}
+                  </option>
+                ))}
+              </select>
+            </FloatingField>
+            {!dateView ? (
+              <>
+                {" "}
+                <FloatingField label="Movie">
+                  <select
+                    value={movieFilter}
+                    onChange={(event) => setMovieFilter(event.target.value)}
+                  >
+                    <option value="">All movies</option>
+                    {[...movies]
+                      .sort((a, b) => a.movie.localeCompare(b.movie))
+                      .map((movie) => (
+                        <option value={movie.id} key={movie.id}>
+                          {movie.movie} · {movie.manager}
+                        </option>
+                      ))}
+                  </select>
+                </FloatingField>
+                <FloatingField label="Manager">
+                  <select
+                    value={managerFilter}
+                    onChange={(event) => setManagerFilter(event.target.value)}
+                  >
+                    <option value="">All managers</option>
+                    {managers.map((manager) => (
+                      <option value={manager} key={manager}>
+                        {manager}
                       </option>
                     ))}
-                </select>
-              </FloatingField>
-              <FloatingField label="Manager">
-                <select
-                  value={managerFilter}
-                  onChange={(event) => setManagerFilter(event.target.value)}
-                >
-                  <option value="">All managers</option>
-                  {managers.map((manager) => (
-                    <option value={manager} key={manager}>
-                      {manager}
-                    </option>
-                  ))}
-                </select>
-              </FloatingField>
-              <FloatingField label="Category">
-                <select
-                  value={categoryFilter}
-                  onChange={(event) => setCategoryFilter(event.target.value)}
-                >
-                  <option value="">All categories</option>
-                  {categories.map((category) => (
-                    <option key={category} value={category}>
-                      {category}
-                    </option>
-                  ))}
-                </select>
-              </FloatingField>
-              <FloatingField label="Status">
-                <select
-                  value={statusFilter}
-                  onChange={(event) => setStatusFilter(event.target.value)}
-                >
-                  <option value="">All statuses</option>
-                  <option value="nominated">Nominated</option>
-                  <option value="winner">Winners</option>
-                </select>
-              </FloatingField>
-            </>
-          ) : (
-            <>
-              <FloatingField label="Announcement type">
-                <select
-                  value={dateType}
-                  onChange={(event) => setDateType(event.target.value)}
-                >
-                  <option value="">All announcements</option>
-                  <option value="nominee">Nominee announcements</option>
-                  <option value="winner">Winner announcements</option>
-                </select>
-              </FloatingField>
-              <FloatingField label="Date status">
-                <select
-                  value={dateRange}
-                  onChange={(event) => setDateRange(event.target.value)}
-                >
-                  <option value="">All dates</option>
-                  <option value="past">Past</option>
-                  <option value="today">Today</option>
-                  <option value="upcoming">Upcoming</option>
-                </select>
-              </FloatingField>
-              <FloatingField label="Completion">
-                <select
-                  value={completionFilter}
-                  onChange={(event) => setCompletionFilter(event.target.value)}
-                >
-                  <option value="">All entries</option>
-                  <option value="entered">Entered</option>
-                  <option value="pending">Not entered</option>
-                </select>
-              </FloatingField>
-            </>
-          )}
-          <FloatingField label="Search">
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </FloatingField>
-          <button
-            type="button"
-            className="action-button secondary-action"
-            disabled={!hasFilters}
-            onClick={() => {
-              setAwardFilter("");
-              setMovieFilter("");
-              setManagerFilter("");
-              setStatusFilter("");
-              setCategoryFilter("");
-              setSearch("");
-              setDateType("");
-              setDateRange("");
-              setCompletionFilter("");
-            }}
-          >
-            Clear filters
-          </button>
+                  </select>
+                </FloatingField>
+                <FloatingField label="Category">
+                  <select
+                    value={categoryFilter}
+                    onChange={(event) => setCategoryFilter(event.target.value)}
+                  >
+                    <option value="">All categories</option>
+                    {categories.map((category) => (
+                      <option key={category} value={category}>
+                        {category}
+                      </option>
+                    ))}
+                  </select>
+                </FloatingField>
+                <FloatingField label="Status">
+                  <select
+                    value={statusFilter}
+                    onChange={(event) => setStatusFilter(event.target.value)}
+                  >
+                    <option value="">All statuses</option>
+                    <option value="nominated">Nominated</option>
+                    <option value="winner">Winners</option>
+                  </select>
+                </FloatingField>
+              </>
+            ) : (
+              <>
+                <FloatingField label="Announcement type">
+                  <select
+                    value={dateType}
+                    onChange={(event) => setDateType(event.target.value)}
+                  >
+                    <option value="">All announcements</option>
+                    <option value="nominee">Nominee announcements</option>
+                    <option value="winner">Winner announcements</option>
+                  </select>
+                </FloatingField>
+                <FloatingField label="Date status">
+                  <select
+                    value={dateRange}
+                    onChange={(event) => setDateRange(event.target.value)}
+                  >
+                    <option value="">All dates</option>
+                    <option value="past">Past</option>
+                    <option value="today">Today</option>
+                    <option value="upcoming">Upcoming</option>
+                  </select>
+                </FloatingField>
+                <FloatingField label="Completion">
+                  <select
+                    value={completionFilter}
+                    onChange={(event) =>
+                      setCompletionFilter(event.target.value)
+                    }
+                  >
+                    <option value="">All entries</option>
+                    <option value="entered">Entered</option>
+                    <option value="pending">Not entered</option>
+                  </select>
+                </FloatingField>
+              </>
+            )}
+            <FloatingField label="Search">
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+            </FloatingField>
+            <button
+              type="button"
+              className="action-button secondary-action"
+              disabled={!hasFilters}
+              onClick={() => {
+                setAwardFilter("");
+                setMovieFilter("");
+                setManagerFilter("");
+                setStatusFilter("");
+                setCategoryFilter("");
+                setSearch("");
+                setDateType("");
+                setDateRange("");
+                setCompletionFilter("");
+              }}
+            >
+              Clear filters
+            </button>
+          </div>
         </div>
-      </div>
+      )}
       {query.isPending && <p role="status">Loading awards…</p>}
       {query.error && <p role="alert">{query.error.message}</p>}
       {data && (
@@ -666,7 +667,13 @@ export function FantasyOfficeAwards({
               {data.catalog.map((award) => (
                 <details className={styles.group} key={award.id}>
                   <summary aria-label={`${award.name} awards`}>
-                    <strong>{award.name}</strong>
+                    <strong>
+                      {award.name}{" "}
+                      <AwardDateStatus
+                        events={data.events || []}
+                        awardId={award.id}
+                      />
+                    </strong>
                     <span>{award.categories?.length || 0} awards</span>
                   </summary>
                   {inSettings && (
@@ -694,7 +701,14 @@ export function FantasyOfficeAwards({
                   {award.categories?.length ? (
                     award.categories.map((category) => (
                       <div className={styles.awardRow} key={category.id}>
-                        <strong>{category.name}</strong>
+                        <strong>
+                          {category.name}{" "}
+                          <AwardDateStatus
+                            events={data.events || []}
+                            awardId={award.id}
+                            categoryId={category.id}
+                          />
+                        </strong>
                         <span>
                           {category.nominationPoints ?? "N/A"} nominated ·{" "}
                           {category.winnerPoints ?? "N/A"} winner

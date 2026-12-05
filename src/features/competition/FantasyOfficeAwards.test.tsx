@@ -35,6 +35,7 @@ function renderAwards(
   entries: object[] = [],
   canEdit = true,
   awards = catalog,
+  events: import("./FantasyOfficeAwardDates").AwardAnnouncement[] = [],
 ) {
   const writes: {
     path: string;
@@ -48,7 +49,16 @@ function renderAwards(
         method: options?.method || "GET",
         body: JSON.parse(String(options?.body || "{}")),
       });
-    return new Response(JSON.stringify({ ok: true, catalog: awards, entries }));
+    if (String(url).includes("/award-events") && options?.method !== "GET") {
+      const body = JSON.parse(String(options?.body || "{}"));
+      const id = String(url).split("/").at(-1);
+      const existing = events.find((event) => event.id === id);
+      if (existing) Object.assign(existing, body);
+      else events.push({ id: "saved-date", ...body });
+    }
+    return new Response(
+      JSON.stringify({ ok: true, catalog: awards, entries, events }),
+    );
   });
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -253,6 +263,8 @@ it("opens Add nomination for an empty catalog and offers first-award setup", asy
     name: "Festival",
     nominationPoints: 0,
     winnerPoints: 0,
+    nomineeDate: "",
+    winnerDate: "",
   });
 });
 
@@ -506,6 +518,8 @@ it("uses icon-only nomination actions and opens editable award settings", async 
     name: "Picture renamed",
     nominationPoints: 50,
     winnerPoints: 125,
+    nomineeDate: "",
+    winnerDate: "",
   });
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   await user.click(screen.getByRole("button", { name: "Back to awards" }));
@@ -517,4 +531,98 @@ it("keeps editable settings unavailable to visitors", async () => {
   await screen.findByText("No nominations recorded.");
   expect(screen.queryByRole("button", { name: "Award settings" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Add organization" })).toBeNull();
+});
+
+it("searches the movie picker by title without matching manager names", async () => {
+  const user = userEvent.setup();
+  renderAwards();
+  await screen.findByText("No nominations recorded.");
+  await user.click(screen.getByRole("button", { name: "Add nomination" }));
+  const movie = screen.getByRole("combobox", { name: "Movie" });
+  await user.type(movie, "Manager One");
+  expect(
+    screen.queryByRole("option", { name: "Alpha · Manager One" }),
+  ).toBeNull();
+  expect(screen.getByText("No matches")).toBeTruthy();
+  await user.clear(movie);
+  await user.type(movie, "alp");
+  expect(
+    screen.getByRole("option", { name: "Alpha · Manager One" }),
+  ).toBeTruthy();
+});
+
+it("blocks an exact nomination duplicate while allowing a different nominee", async () => {
+  const user = userEvent.setup();
+  const writes = renderAwards([
+    {
+      id: "existing",
+      movieId: "movie-1",
+      awardId: "award-1",
+      category: "Acting",
+      nominee: "Actor One",
+      winner: false,
+      points: 5,
+    },
+  ]);
+  await screen.findByLabelText("Academy Awards nominations");
+  await user.click(screen.getByRole("button", { name: "Add nomination" }));
+  await user.type(screen.getByRole("combobox", { name: "Movie" }), "Alpha");
+  await user.click(screen.getByRole("option", { name: "Alpha · Manager One" }));
+  await user.type(screen.getByRole("combobox", { name: "Award" }), "Acad");
+  await user.click(screen.getByRole("option", { name: "Academy Awards" }));
+  await user.type(screen.getByRole("textbox", { name: "Category" }), "Acting");
+  await user.type(screen.getByLabelText("Nominee"), " actor   ONE ");
+  await user.click(screen.getByLabelText("Winner"));
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  expect(await screen.findByRole("alert")).toHaveProperty(
+    "textContent",
+    expect.stringContaining("already exists"),
+  );
+  expect(writes).toHaveLength(0);
+  await user.clear(screen.getByLabelText("Nominee"));
+  await user.type(screen.getByLabelText("Nominee"), "Actor Two");
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(writes).toHaveLength(1));
+});
+
+it("adds manual announcement dates and persists admin completion checkboxes", async () => {
+  const user = userEvent.setup();
+  const writes = renderAwards();
+  await screen.findByText("No nominations recorded.");
+  const list = screen.getByRole("button", { name: "Announcement dates" });
+  await user.click(list);
+  expect(list.getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByText("No announcement dates have been set.")).toBeTruthy();
+  await user.click(
+    screen.getByRole("button", { name: "Add announcement date" }),
+  );
+  const dialog = screen.getByRole("dialog", { name: "Announcement date" });
+  await user.selectOptions(
+    within(dialog).getByRole("combobox", { name: "Organization" }),
+    "award-1",
+  );
+  await user.selectOptions(
+    within(dialog).getByRole("combobox", { name: "Announcement type" }),
+    "winner",
+  );
+  await user.type(
+    within(dialog).getByLabelText("Announcement date"),
+    "2028-01-10",
+  );
+  await user.click(within(dialog).getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(writes[0].path.endsWith("/seasons/2027/award-events")).toBe(true);
+  expect(writes[0].body).toMatchObject({
+    awardId: "award-1",
+    eventType: "winner",
+    eventDate: "2028-01-10",
+    completed: false,
+  });
+  const entered = await screen.findByRole("checkbox", {
+    name: "Academy Awards winner announcement entered",
+  });
+  await user.click(entered);
+  await waitFor(() => expect(writes).toHaveLength(2));
+  expect(writes[1].body).toEqual({ completed: true });
+  await waitFor(() => expect((entered as HTMLInputElement).checked).toBe(true));
 });

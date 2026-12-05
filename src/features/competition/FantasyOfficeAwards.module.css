@@ -41,15 +41,29 @@
 }
 .options button {
   background: var(--panel);
-  color: var(--text-primary);
+  color: var(--ink);
   border: 0;
+  appearance: none;
+  font: inherit;
   padding: 12px;
   text-align: left;
   min-height: 44px;
 }
 .options button:hover,
 .options button[aria-selected="true"] {
-  background: var(--track);
+  background: var(--soft-strong);
+  color: var(--ink);
+}
+.options button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.form
+  :global(.floating-field[data-floating-field])
+  > :is(input, select, textarea):focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 0;
 }
 
 .groups {
@@ -161,6 +175,94 @@
   }
   .awardRow button {
     grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+.header > div:first-child {
+  min-width: 0;
+}
+.header h2 {
+  font-size: clamp(1.15rem, 3vw, 1.5rem);
+}
+.dateList {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.dateRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: 8px;
+  align-items: center;
+  border: 1px solid var(--border-subtle);
+  border-inline-start: 3px solid var(--time);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.dateInfo {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.dateInfo strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dateInfo svg {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+}
+.dateInfo span,
+.dateRow time {
+  font-size: 0.875rem;
+}
+.dateInfo span {
+  color: var(--muted);
+}
+.dateRow[data-status="past"] {
+  border-inline-start-color: var(--accent);
+  background: var(--accent-surface);
+}
+.dateRow[data-status="today"] {
+  border-inline-start-color: var(--highlight);
+}
+.dateRow[data-completed="true"] {
+  border-inline-start-color: var(--time);
+  background: transparent;
+}
+.dateRow input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  margin: 10px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.dateRow input[type="checkbox"]:disabled {
+  cursor: default;
+}
+@media (max-width: 600px) {
+  .dateRow {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .dateInfo {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .dateRow time {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .dateRow input {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .dateRow > button {
+    grid-column: 3;
     grid-row: 1 / span 2;
   }
 }

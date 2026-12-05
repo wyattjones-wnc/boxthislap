@@ -1,4 +1,18 @@
-import { ArrowLeft, ListFilter, Pencil, Plus, Settings } from "lucide-react";
+import {
+  AwardDatesView,
+  AnnouncementEditor,
+  AnnouncementDateFields,
+  type AwardAnnouncement,
+} from "./FantasyOfficeAwardDates";
+import { sameNomination } from "../../../modules/fantasyOfficeAwardIdentity.js";
+import {
+  ArrowLeft,
+  List,
+  ListFilter,
+  Pencil,
+  Plus,
+  Settings,
+} from "lucide-react";
 import {
   exportAwardCatalogCsv,
   parseAwardCatalogCsv,
@@ -43,6 +57,7 @@ interface Entry {
 interface AwardsData {
   catalog: Award[];
   entries: Entry[];
+  events?: AwardAnnouncement[];
 }
 type Editor =
   | { kind: "entry"; entry?: Entry }
@@ -91,6 +106,13 @@ export function FantasyOfficeAwards({
   movies: Movie[];
   canEdit?: boolean;
 }) {
+  const [dateView, setDateView] = useState(false);
+  const [announcementEditor, setAnnouncementEditor] = useState<
+    AwardAnnouncement | null | undefined
+  >(undefined);
+  const [dateType, setDateType] = useState("");
+  const [dateRange, setDateRange] = useState("");
+  const [completionFilter, setCompletionFilter] = useState("");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const inSettings = canEdit && settingsOpen;
   const filterId = useId();
@@ -126,7 +148,45 @@ export function FantasyOfficeAwards({
       method: string;
       body?: object;
     }) => request(year, path, method, body),
-    onSuccess: refresh,
+    onMutate: (variables) => {
+      if (
+        !variables.path.startsWith("award-events/") ||
+        !variables.body ||
+        !("completed" in variables.body) ||
+        typeof variables.body.completed !== "boolean"
+      )
+        return;
+      const key = ["fantasy-office-awards", year];
+      void queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<AwardsData>(key);
+      const completed = variables.body.completed;
+      const id = decodeURIComponent(
+        variables.path.slice("award-events/".length),
+      );
+      if (previous)
+        queryClient.setQueryData<AwardsData>(key, {
+          ...previous,
+          events: previous.events?.map((event) =>
+            event.id === id ? { ...event, completed } : event,
+          ),
+        });
+      return { previous };
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previous)
+        queryClient.setQueryData(
+          ["fantasy-office-awards", year],
+          context.previous,
+        );
+    },
+    onSuccess: async (_result, variables) => {
+      if (variables.path.startsWith("award-events")) {
+        await queryClient.invalidateQueries({
+          queryKey: ["fantasy-office-awards", year],
+        });
+        setAnnouncementEditor(undefined);
+      } else await refresh();
+    },
   });
   const importMutation = useMutation({
     mutationFn: async (file: File) => {
@@ -183,14 +243,22 @@ export function FantasyOfficeAwards({
       awardsById.get(right)?.name || right,
     ),
   );
-  const hasFilters = Boolean(
-    awardFilter ||
-    movieFilter ||
-    managerFilter ||
-    categoryFilter ||
-    statusFilter ||
-    search,
-  );
+  const hasFilters = dateView
+    ? Boolean(
+        awardFilter || search || dateType || dateRange || completionFilter,
+      )
+    : Boolean(
+        awardFilter ||
+        movieFilter ||
+        managerFilter ||
+        categoryFilter ||
+        statusFilter ||
+        search,
+      );
+  const openAnnouncement = (event: AwardAnnouncement | null) => {
+    mutation.reset();
+    setAnnouncementEditor(event);
+  };
   const categories = [
     ...new Set(
       data?.entries.map((entry) => entry.category).filter(Boolean) || [],
@@ -206,7 +274,12 @@ export function FantasyOfficeAwards({
         <div>
           <h2>Fantasy Office</h2>
           <p>
-            {year} Awards{inSettings ? " Settings" : ""}
+            {year}{" "}
+            {inSettings
+              ? "Awards Settings"
+              : dateView
+                ? "Award dates"
+                : "Awards"}
           </p>
         </div>
         <div className={styles.headerActions}>
@@ -244,15 +317,36 @@ export function FantasyOfficeAwards({
               >
                 <ListFilter aria-hidden="true" />
               </button>
+              <button
+                type="button"
+                className={`icon-action-button${dateView ? " is-active" : ""}`}
+                aria-label="Announcement dates"
+                title="Announcement dates"
+                aria-pressed={dateView}
+                onClick={() => {
+                  mutation.reset();
+                  setDateView(!dateView);
+                }}
+              >
+                <List aria-hidden="true" />
+              </button>
               {canEdit && (
                 <>
                   <button
                     type="button"
                     className="icon-action-button"
-                    aria-label="Add nomination"
-                    title="Add nomination"
-                    onClick={() => open({ kind: "entry" })}
-                    disabled={!data}
+                    aria-label={
+                      dateView ? "Add announcement date" : "Add nomination"
+                    }
+                    title={
+                      dateView ? "Add announcement date" : "Add nomination"
+                    }
+                    onClick={() =>
+                      dateView
+                        ? openAnnouncement(null)
+                        : open({ kind: "entry" })
+                    }
+                    disabled={!data || (dateView && mutation.isPending)}
                   >
                     <Plus aria-hidden="true" />
                   </button>
@@ -292,57 +386,96 @@ export function FantasyOfficeAwards({
               ))}
             </select>
           </FloatingField>
-          <FloatingField label="Movie">
-            <select
-              value={movieFilter}
-              onChange={(event) => setMovieFilter(event.target.value)}
-            >
-              <option value="">All movies</option>
-              {[...movies]
-                .sort((a, b) => a.movie.localeCompare(b.movie))
-                .map((movie) => (
-                  <option value={movie.id} key={movie.id}>
-                    {movie.movie} · {movie.manager}
-                  </option>
-                ))}
-            </select>
-          </FloatingField>
-          <FloatingField label="Manager">
-            <select
-              value={managerFilter}
-              onChange={(event) => setManagerFilter(event.target.value)}
-            >
-              <option value="">All managers</option>
-              {managers.map((manager) => (
-                <option value={manager} key={manager}>
-                  {manager}
-                </option>
-              ))}
-            </select>
-          </FloatingField>
-          <FloatingField label="Category">
-            <select
-              value={categoryFilter}
-              onChange={(event) => setCategoryFilter(event.target.value)}
-            >
-              <option value="">All categories</option>
-              {categories.map((category) => (
-                <option key={category} value={category}>
-                  {category}
-                </option>
-              ))}
-            </select>
-          </FloatingField>
-          <FloatingField label="Status">
-            <select
-              value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value)}
-            >
-              <option value="">All statuses</option>
-              <option value="nominated">Nominated</option>
-              <option value="winner">Winners</option>
-            </select>
-          </FloatingField>
+          {!dateView ? (
+            <>
+              {" "}
+              <FloatingField label="Movie">
+                <select
+                  value={movieFilter}
+                  onChange={(event) => setMovieFilter(event.target.value)}
+                >
+                  <option value="">All movies</option>
+                  {[...movies]
+                    .sort((a, b) => a.movie.localeCompare(b.movie))
+                    .map((movie) => (
+                      <option value={movie.id} key={movie.id}>
+                        {movie.movie} · {movie.manager}
+                      </option>
+                    ))}
+                </select>
+              </FloatingField>
+              <FloatingField label="Manager">
+                <select
+                  value={managerFilter}
+                  onChange={(event) => setManagerFilter(event.target.value)}
+                >
+                  <option value="">All managers</option>
+                  {managers.map((manager) => (
+                    <option value={manager} key={manager}>
+                      {manager}
+                    </option>
+                  ))}
+                </select>
+              </FloatingField>
+              <FloatingField label="Category">
+                <select
+                  value={categoryFilter}
+                  onChange={(event) => setCategoryFilter(event.target.value)}
+                >
+                  <option value="">All categories</option>
+                  {categories.map((category) => (
+                    <option key={category} value={category}>
+                      {category}
+                    </option>
+                  ))}
+                </select>
+              </FloatingField>
+              <FloatingField label="Status">
+                <select
+                  value={statusFilter}
+                  onChange={(event) => setStatusFilter(event.target.value)}
+                >
+                  <option value="">All statuses</option>
+                  <option value="nominated">Nominated</option>
+                  <option value="winner">Winners</option>
+                </select>
+              </FloatingField>
+            </>
+          ) : (
+            <>
+              <FloatingField label="Announcement type">
+                <select
+                  value={dateType}
+                  onChange={(event) => setDateType(event.target.value)}
+                >
+                  <option value="">All announcements</option>
+                  <option value="nominee">Nominee announcements</option>
+                  <option value="winner">Winner announcements</option>
+                </select>
+              </FloatingField>
+              <FloatingField label="Date status">
+                <select
+                  value={dateRange}
+                  onChange={(event) => setDateRange(event.target.value)}
+                >
+                  <option value="">All dates</option>
+                  <option value="past">Past</option>
+                  <option value="today">Today</option>
+                  <option value="upcoming">Upcoming</option>
+                </select>
+              </FloatingField>
+              <FloatingField label="Completion">
+                <select
+                  value={completionFilter}
+                  onChange={(event) => setCompletionFilter(event.target.value)}
+                >
+                  <option value="">All entries</option>
+                  <option value="entered">Entered</option>
+                  <option value="pending">Not entered</option>
+                </select>
+              </FloatingField>
+            </>
+          )}
           <FloatingField label="Search">
             <input
               type="search"
@@ -361,6 +494,9 @@ export function FantasyOfficeAwards({
               setStatusFilter("");
               setCategoryFilter("");
               setSearch("");
+              setDateType("");
+              setDateRange("");
+              setCompletionFilter("");
             }}
           >
             Clear filters
@@ -371,7 +507,29 @@ export function FantasyOfficeAwards({
       {query.error && <p role="alert">{query.error.message}</p>}
       {data && (
         <>
-          {!inSettings && (
+          {!inSettings && dateView && (
+            <AwardDatesView
+              events={data.events || []}
+              catalog={data.catalog}
+              canEdit={canEdit}
+              pending={mutation.isPending}
+              error={mutation.error?.message}
+              awardId={awardFilter}
+              type={dateType}
+              range={dateRange}
+              completion={completionFilter}
+              search={search}
+              edit={openAnnouncement}
+              complete={(event, checked) =>
+                mutation.mutate({
+                  path: `award-events/${encodeURIComponent(event.id)}`,
+                  method: "PUT",
+                  body: { completed: checked },
+                })
+              }
+            />
+          )}
+          {!inSettings && !dateView && (
             <>
               {!data.entries.length && <p>No nominations recorded.</p>}
               {data.entries.length > 0 && !filteredEntries.length && (
@@ -567,6 +725,24 @@ export function FantasyOfficeAwards({
               ))}
             </section>
           )}
+          {canEdit && announcementEditor !== undefined && (
+            <AnnouncementEditor
+              key={announcementEditor?.id || "new-date"}
+              event={announcementEditor || undefined}
+              catalog={data.catalog}
+              events={data.events || []}
+              pending={mutation.isPending}
+              error={mutation.error?.message}
+              close={() => setAnnouncementEditor(undefined)}
+              save={(body, id) =>
+                mutation.mutate({
+                  path: `award-events${id ? `/${encodeURIComponent(id)}` : ""}`,
+                  method: id ? "PUT" : "POST",
+                  body,
+                })
+              }
+            />
+          )}
           {canEdit && editor && (
             <AwardEditor
               key={
@@ -673,6 +849,8 @@ function AwardEditor({
     if (editor.kind === "category") {
       save({
         awardId: editor.award.id,
+        nomineeDate: String(form.get("nomineeDate") || ""),
+        winnerDate: String(form.get("winnerDate") || ""),
         name: form.get("name"),
         nominationPoints: nominationAvailable
           ? Number(form.get("nominationPoints"))
@@ -681,6 +859,8 @@ function AwardEditor({
       });
     } else if (editor.kind === "award") {
       save({
+        nomineeDate: String(form.get("nomineeDate") || ""),
+        winnerDate: String(form.get("winnerDate") || ""),
         name: form.get("name"),
         nominationPoints: Number(form.get("nominationPoints")),
         winnerPoints: Number(form.get("winnerPoints")),
@@ -700,6 +880,26 @@ function AwardEditor({
           null
       ) {
         setMessage("This category does not support that outcome.");
+        return;
+      }
+      const candidate = {
+        movieId,
+        awardId,
+        categoryId: selectedCategory?.id || null,
+        category: selectedCategory?.name || String(form.get("category") || ""),
+        nominee: String(form.get("nominee") || ""),
+      };
+      if (
+        data.entries.some(
+          (entry) =>
+            entry.id !==
+              (editor.kind === "entry" ? editor.entry?.id : undefined) &&
+            sameNomination(entry, candidate),
+        )
+      ) {
+        setMessage(
+          "This nomination already exists. Edit it, or enter a different nominee for another nomination in the same category.",
+        );
         return;
       }
       save({
@@ -807,6 +1007,11 @@ function AwardEditor({
                 defaultValue={editor.category?.winnerPoints ?? ""}
               />
             </FloatingField>
+            <AnnouncementDateFields
+              events={data.events || []}
+              awardId={editor.award.id}
+              categoryId={editor.category?.id || "__new_award__"}
+            />
           </>
         ) : editor.kind === "award" ? (
           <>
@@ -854,6 +1059,10 @@ function AwardEditor({
             {!!editor.award && !editor.award.categories?.length && (
               <p>Winner points replace nomination points.</p>
             )}
+            <AnnouncementDateFields
+              events={data.events || []}
+              awardId={editor.award?.id}
+            />
           </>
         ) : (
           <>
@@ -879,6 +1088,7 @@ function AwardEditor({
               options={movies.map((movie) => ({
                 id: movie.id,
                 label: `${movie.movie} · ${movie.manager}`,
+                searchText: movie.movie,
               }))}
               value={movieId}
               change={setMovieId}
@@ -969,7 +1179,7 @@ function SearchPicker({
   change,
 }: {
   label: string;
-  options: { id: string; label: string }[];
+  options: { id: string; label: string; searchText?: string }[];
   value: string;
   change: (id: string) => void;
 }) {
@@ -979,8 +1189,12 @@ function SearchPicker({
   );
   const [expanded, setExpanded] = useState(false);
   const [active, setActive] = useState(-1);
-  const matches = options.filter((option) =>
-    option.label.toLowerCase().includes(search.toLowerCase()),
+  const matches = options.filter(
+    (option) =>
+      search === options.find((option) => option.id === value)?.label ||
+      (option.searchText ?? option.label)
+        .toLowerCase()
+        .includes(search.trim().toLowerCase()),
   );
   const select = (option: { id: string; label: string }) => {
     setSearch(option.label);

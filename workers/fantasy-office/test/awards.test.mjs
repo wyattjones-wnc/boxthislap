@@ -483,3 +483,208 @@ test("award settings edit stable category identities and season-specific points 
       .get().count >= 3,
   );
 });
+
+test("normalizes nomination duplicates and keeps different nominees and years separate", async (t) => {
+  const { request, sqlite } = await setup(t);
+  const org = await request("admin/seasons/2026/award-types", "POST", {
+    name: "Festival",
+    nominationPoints: 5,
+    winnerPoints: 25,
+  });
+  const body = {
+    movieId: "movie-1",
+    awardId: org.id,
+    category: "Supporting",
+    nominee: "Actor One",
+    winner: false,
+  };
+  const first = await request("admin/seasons/2026/award-entries", "POST", body);
+  await request(
+    "admin/seasons/2026/award-entries",
+    "POST",
+    { ...body, nominee: " actor   ONE ", winner: true },
+    "admin",
+    409,
+  );
+  await request("admin/seasons/2026/award-entries", "POST", {
+    ...body,
+    nominee: "Actor Two",
+  });
+  await request(`admin/seasons/2026/award-entries/${first.id}`, "PUT", {
+    ...body,
+    winner: true,
+  });
+  const canonical = sqlite
+    .prepare(
+      "SELECT category_key, nominee_key FROM fantasy_office_award_entries WHERE id = ?",
+    )
+    .get(first.id);
+  assert.throws(
+    () =>
+      sqlite
+        .prepare(
+          "INSERT INTO fantasy_office_award_entries (id, year, movie_id, award_id, category, nominee, category_key, nominee_key) VALUES (?, 2026, ?, ?, ?, ?, ?, ?)",
+        )
+        .run(
+          "racing-duplicate",
+          "movie-1",
+          org.id,
+          "Supporting",
+          "ACTOR ONE",
+          canonical.category_key,
+          canonical.nominee_key,
+        ),
+    /UNIQUE/,
+  );
+  await request(`admin/seasons/2027/award-types/${org.id}`, "PUT", {
+    name: "Festival",
+    nominationPoints: 5,
+    winnerPoints: 25,
+  });
+  await request("admin/seasons/2027/award-entries", "POST", {
+    ...body,
+    movieId: "movie-2",
+  });
+  assert.equal((await request("seasons/2026/awards")).entries.length, 2);
+  assert.equal((await request("seasons/2027/awards")).entries.length, 1);
+});
+
+test("announcement dates are season scoped, audited, editable, and reject duplicates and invalid dates", async (t) => {
+  const { request, sqlite } = await setup(t);
+  const orgBody = {
+    name: "Festival",
+    nominationPoints: 5,
+    winnerPoints: 25,
+    nomineeDate: "2027-01-10",
+    winnerDate: "2027-03-07",
+  };
+  const org = await request("admin/seasons/2026/award-types", "POST", orgBody);
+  let data = await request("seasons/2026/awards");
+  assert.equal(data.events.length, 2);
+  const nominee = data.events.find((event) => event.eventType === "nominee");
+  assert.equal(nominee.eventDate, "2027-01-10");
+  await request(
+    `admin/seasons/2026/award-events/${nominee.id}`,
+    "PUT",
+    { completed: true },
+    "",
+    401,
+  );
+  await request(`admin/seasons/2026/award-events/${nominee.id}`, "PUT", {
+    completed: true,
+  });
+  await request(`admin/seasons/2026/award-types/${org.id}`, "PUT", {
+    ...orgBody,
+    name: "Renamed Festival",
+  });
+  assert.equal(
+    (await request("seasons/2026/awards")).events.find(
+      (event) => event.id === nominee.id,
+    ).completed,
+    true,
+  );
+  await request(`admin/seasons/2026/award-types/${org.id}`, "PUT", {
+    ...orgBody,
+    name: "Renamed Festival",
+    nomineeDate: "2027-01-11",
+  });
+  data = await request("seasons/2026/awards");
+  assert.equal(
+    data.events.find((event) => event.id === nominee.id).eventDate,
+    "2027-01-11",
+  );
+  assert.equal(
+    data.events.find((event) => event.id === nominee.id).completed,
+    false,
+  );
+  await request(
+    "admin/seasons/2026/award-events",
+    "POST",
+    { awardId: org.id, eventType: "nominee", eventDate: "2027-01-11" },
+    "admin",
+    409,
+  );
+  await request(
+    `admin/seasons/2026/award-events/${nominee.id}`,
+    "PUT",
+    { eventDate: "2027-02-30" },
+    "admin",
+    400,
+  );
+  await request(
+    `admin/seasons/2026/award-events/${nominee.id}`,
+    "PUT",
+    { completed: "yes" },
+    "admin",
+    400,
+  );
+  await request(
+    `admin/seasons/2026/award-events/${nominee.id}`,
+    "PUT",
+    { eventType: "winner" },
+    "admin",
+    400,
+  );
+  await request(
+    `admin/seasons/2027/award-events/${nominee.id}`,
+    "PUT",
+    { completed: true },
+    "admin",
+    404,
+  );
+  await request(
+    "admin/seasons/2025/award-events",
+    "POST",
+    { awardId: org.id, eventType: "winner", eventDate: "2026-01-01" },
+    "admin",
+    409,
+  );
+  await request(
+    `admin/seasons/2026/award-types/${org.id}`,
+    "PUT",
+    { ...orgBody, name: "Must not save", winnerDate: "bad" },
+    "admin",
+    400,
+  );
+  assert.equal(
+    (await request("seasons/2026/awards")).catalog[0].name,
+    "Renamed Festival",
+  );
+  const category = await request(
+    "admin/seasons/2026/award-categories",
+    "POST",
+    {
+      awardId: org.id,
+      name: "Picture",
+      nominationPoints: 5,
+      winnerPoints: 25,
+      nomineeDate: "2027-01-09",
+      winnerDate: "2027-03-06",
+    },
+  );
+  assert.equal(
+    (await request("seasons/2026/awards")).events.filter(
+      (event) => event.categoryId === category.id,
+    ).length,
+    2,
+  );
+  await request(`admin/seasons/2026/award-events/${nominee.id}`, "PUT", {
+    eventDate: "",
+  });
+  await request(
+    `admin/seasons/2026/award-events/${nominee.id}`,
+    "PUT",
+    { completed: true },
+    "admin",
+    400,
+  );
+  assert.equal((await request("seasons/2027/awards")).events.length, 0);
+  assert.equal((await request("seasons/2026")).movies[0].awardPoints, 3);
+  assert.ok(
+    sqlite
+      .prepare(
+        "SELECT COUNT(*) AS count FROM fantasy_office_audit_log WHERE action = 'save_award_announcement'",
+      )
+      .get().count >= 2,
+  );
+});

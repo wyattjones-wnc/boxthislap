@@ -1,3 +1,4 @@
+import { readAwards, saveAward } from "./awards.js";
 import {
   buildFantasyOfficeStandings,
   scoreFantasyOfficeMovie,
@@ -51,6 +52,42 @@ export default {
           200,
           cors,
         );
+      }
+
+      const awardsMatch = url.pathname.match(
+        /^\/api\/(admin\/)?seasons\/(\d{4})\/(awards|award-types|award-entries)(?:\/([^/]+))?$/,
+      );
+      if (awardsMatch) {
+        const [, adminPath, yearValue, resource, rawId] = awardsMatch;
+        const year = parseYear(yearValue);
+        if (resource === "awards" && request.method === "GET") {
+          return json(
+            { ok: true, ...(await readAwards(env, year)) },
+            200,
+            cors,
+          );
+        }
+        if (
+          adminPath &&
+          resource !== "awards" &&
+          ((request.method === "POST" && !rawId) ||
+            (request.method === "PUT" && rawId) ||
+            (request.method === "DELETE" &&
+              rawId &&
+              resource === "award-entries"))
+        ) {
+          const admin = await requireAdmin(request, env);
+          const result = await saveAward(
+            env,
+            year,
+            resource,
+            rawId ? decodeURIComponent(rawId) : "",
+            request.method === "DELETE" ? {} : await readBody(request),
+            admin.managerId,
+            request.method === "DELETE",
+          );
+          return json({ ok: true, ...result }, 200, cors);
+        }
       }
 
       const publicMatch = url.pathname.match(/^\/api\/seasons\/(\d{4})$/);
@@ -196,7 +233,7 @@ export default {
 };
 
 async function readSeason(env, year, options = {}) {
-  const [season, movieQuery, metricQuery] = await Promise.all([
+  const [season, movieQuery, metricQuery, awards] = await Promise.all([
     env.DB.prepare(
       "SELECT year, status, cutoff_at, imported_from, updated_at FROM fantasy_office_seasons WHERE year = ?",
     )
@@ -212,6 +249,7 @@ async function readSeason(env, year, options = {}) {
     )
       .bind(year)
       .all(),
+    readAwards(env, year),
   ]);
 
   const metricsByMovie = new Map();
@@ -243,7 +281,12 @@ async function readSeason(env, year, options = {}) {
     const movie = {
       active: Boolean(record.active),
       nonTheatrical: Boolean(record.non_theatrical),
-      awardPoints: record.award_points,
+      manualAwardPoints: record.award_points,
+      awardPoints:
+        record.award_points +
+        awards.entries
+          .filter((entry) => entry.movieId === record.id)
+          .reduce((sum, entry) => sum + entry.points, 0),
       finalScore:
         year === 2025 ? parseJson(record.final_score_json, null) : null,
       boxOfficeMojoReleaseId: record.box_office_mojo_release_id,
@@ -1165,7 +1208,7 @@ function isAllowedOrigin(origin, env) {
 function corsHeaders(origin, env) {
   const headers = {
     "Access-Control-Allow-Headers": "Authorization, Content-Type",
-    "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
     Vary: "Origin",
   };
   if (origin && isAllowedOrigin(origin, env)) {

@@ -1,0 +1,261 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readFile, readdir } from "node:fs/promises";
+import { DatabaseSync } from "node:sqlite";
+import worker from "../src/index.js";
+import {
+  parseAwardCatalogCsv,
+  planAwardCatalogImport,
+} from "../../../modules/fantasyOfficeAwardCatalog.js";
+
+async function setup(t) {
+  const sqlite = new DatabaseSync(":memory:");
+  sqlite.exec("PRAGMA foreign_keys = ON");
+  t.after(() => sqlite.close());
+  const directory = new URL("../migrations/", import.meta.url);
+  for (const file of (await readdir(directory))
+    .filter((name) => name.endsWith(".sql"))
+    .sort())
+    sqlite.exec(await readFile(new URL(file, directory), "utf8"));
+  sqlite.exec(`INSERT INTO fantasy_office_seasons (year) VALUES (2026), (2027);
+    INSERT INTO fantasy_office_movies (id, year, manager_name, draft_number, title, award_points) VALUES ('movie-1', 2026, 'Manager', 'D1', 'Alpha', 3), ('movie-2', 2027, 'Manager', 'D1', 'Beta', 0);`);
+  const env = {
+    ADMIN_MANAGER_IDS: "6",
+    AUTH_SERVICE: {
+      async fetch(request) {
+        const token = (await request.json()).accessToken;
+        return Response.json(
+          token === "admin" ? { ok: true, managerId: "6" } : { ok: false },
+          {
+            status: token === "admin" ? 200 : 401,
+          },
+        );
+      },
+    },
+    DB: {
+      prepare(sql) {
+        const statement = sqlite.prepare(sql);
+        let params = [];
+        return {
+          bind(...values) {
+            params = values;
+            return this;
+          },
+          async first() {
+            return statement.get(...params) ?? null;
+          },
+          async all() {
+            return { results: statement.all(...params) };
+          },
+          async run() {
+            return statement.run(...params);
+          },
+        };
+      },
+      async batch(statements) {
+        sqlite.exec("BEGIN");
+        try {
+          const result = [];
+          for (const statement of statements)
+            result.push(await statement.run());
+          sqlite.exec("COMMIT");
+          return result;
+        } catch (error) {
+          sqlite.exec("ROLLBACK");
+          throw error;
+        }
+      },
+    },
+  };
+  async function request(
+    path,
+    method = "GET",
+    body,
+    token = "admin",
+    status = 200,
+  ) {
+    const response = await worker.fetch(
+      new Request(`https://example.test/api/${path}`, {
+        method,
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      }),
+      env,
+    );
+    const value = await response.json();
+    assert.equal(response.status, status, JSON.stringify(value));
+    return value;
+  }
+  return { request, sqlite };
+}
+
+test("nominations, winners, renames, scoring edits, and deletion retain identity and update standings", async (t) => {
+  const { request, sqlite } = await setup(t);
+  const award = await request("admin/seasons/2026/award-types", "POST", {
+    name: "Academy Awards",
+    nominationPoints: 5,
+    winnerPoints: 25,
+  });
+  const body = {
+    movieId: "movie-1",
+    awardId: award.id,
+    category: "Best picture",
+    nominee: "",
+    winner: false,
+  };
+  const entry = await request("admin/seasons/2026/award-entries", "POST", body);
+  let season = await request("seasons/2026");
+  assert.equal(season.movies[0].awardPoints, 8);
+  assert.equal(season.movies[0].manualAwardPoints, 3);
+  assert.equal(season.standings[0].awardPoints, 8);
+  await request(`admin/seasons/2026/award-entries/${entry.id}`, "PUT", {
+    ...body,
+    winner: true,
+  });
+  season = await request("seasons/2026");
+  assert.equal(season.standings[0].awardPoints, 28);
+  await request(`admin/seasons/2026/award-types/${award.id}`, "PUT", {
+    name: "Oscars",
+    nominationPoints: 10,
+    winnerPoints: 30,
+  });
+  const awards = await request("seasons/2026/awards");
+  assert.equal(awards.catalog[0].id, award.id);
+  assert.equal(awards.catalog[0].name, "Oscars");
+  assert.equal(awards.entries[0].id, entry.id);
+  assert.equal(awards.entries[0].points, 30);
+  await request(`admin/seasons/2026/award-entries/${entry.id}`, "PUT", {
+    ...body,
+    winner: false,
+    category: "Best director",
+    nominee: "Director",
+  });
+  assert.equal((await request("seasons/2026/awards")).entries[0].points, 10);
+  await request(`admin/seasons/2026/award-entries/${entry.id}`, "DELETE");
+  assert.equal((await request("seasons/2026")).movies[0].awardPoints, 3);
+  assert.ok(
+    sqlite
+      .prepare(
+        "SELECT COUNT(*) AS count FROM fantasy_office_audit_log WHERE year = 2026",
+      )
+      .get().count >= 6,
+  );
+});
+
+test("year scoping, validation, duplicate protection, and administrator authentication", async (t) => {
+  const { request } = await setup(t);
+  const rule = { name: "Festival", nominationPoints: 5, winnerPoints: 20 };
+  await request("admin/seasons/2026/award-types", "POST", rule, "", 401);
+  await request(
+    "admin/seasons/2026/award-types",
+    "POST",
+    { ...rule, winnerPoints: -1 },
+    "admin",
+    400,
+  );
+  const award = await request("admin/seasons/2026/award-types", "POST", rule);
+  await request(
+    "admin/seasons/2026/award-types",
+    "POST",
+    { ...rule, name: "festival" },
+    "admin",
+    409,
+  );
+  const body = {
+    movieId: "movie-1",
+    awardId: award.id,
+    category: "Acting",
+    nominee: "First Actor",
+    winner: false,
+  };
+  const entry = await request("admin/seasons/2026/award-entries", "POST", body);
+  await request("admin/seasons/2026/award-entries", "POST", body, "admin", 409);
+  await request("admin/seasons/2026/award-entries", "POST", {
+    ...body,
+    nominee: "Second Actor",
+  });
+  await request(
+    "admin/seasons/2026/award-entries",
+    "POST",
+    { ...body, movieId: "movie-2" },
+    "admin",
+    400,
+  );
+  await request(
+    "admin/seasons/2027/award-entries",
+    "POST",
+    { ...body, movieId: "movie-2" },
+    "admin",
+    400,
+  );
+  await request(`admin/seasons/2027/award-types/${award.id}`, "PUT", {
+    ...rule,
+    nominationPoints: 7,
+  });
+  assert.equal(
+    (await request("seasons/2026/awards")).catalog[0].nominationPoints,
+    5,
+  );
+  assert.equal(
+    (await request("seasons/2027/awards")).catalog[0].nominationPoints,
+    7,
+  );
+  await request(
+    `admin/seasons/2027/award-entries/${entry.id}`,
+    "PUT",
+    body,
+    "admin",
+    404,
+  );
+  await request(
+    `admin/seasons/2025/award-types/${award.id}`,
+    "PUT",
+    rule,
+    "admin",
+    409,
+  );
+});
+
+test("CSV preserves immutable IDs and validates every row before importing", () => {
+  const csv =
+    'Award ID,Award,Nomination Points,Winner Points\r\nabc,"Academy, Renamed",5,25\r\n,New Award,0,10';
+  const rows = parseAwardCatalogCsv(csv);
+  const plan = planAwardCatalogImport(rows, [{ id: "abc", name: "Old Name" }]);
+  assert.equal(plan[0].id, "abc");
+  assert.equal(plan[0].name, "Academy, Renamed");
+  assert.equal(plan[1].id, "");
+  assert.throws(() => planAwardCatalogImport(rows, []), /Unknown Award ID/);
+  assert.throws(
+    () =>
+      parseAwardCatalogCsv("Award,Nomination Points,Winner Points\nTest,,5"),
+    /Invalid/,
+  );
+  assert.throws(
+    () =>
+      parseAwardCatalogCsv(
+        "Award,Nomination Points,Winner Points\nTest,5,25\nTest,5,25",
+      ),
+    /unique/,
+  );
+});
+
+test("CORS permits deleting award entries from the site", async () => {
+  const response = await worker.fetch(
+    new Request(
+      "https://example.test/api/admin/seasons/2026/award-entries/entry",
+      {
+        method: "OPTIONS",
+        headers: {
+          Origin: "https://wyattjones-wnc.github.io",
+          "Access-Control-Request-Method": "DELETE",
+        },
+      },
+    ),
+    { ALLOWED_ORIGINS: "https://wyattjones-wnc.github.io" },
+  );
+  assert.equal(response.status, 204);
+  assert.match(response.headers.get("Access-Control-Allow-Methods"), /DELETE/);
+});

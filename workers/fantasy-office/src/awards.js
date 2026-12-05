@@ -1,0 +1,186 @@
+function fail(status, message) {
+  throw Object.assign(new Error(message), { status });
+}
+function text(value, label, required = true) {
+  const result = String(value ?? "").trim();
+  if ((required && !result) || result.length > 200)
+    fail(400, `${label} is invalid.`);
+  return result;
+}
+function points(value) {
+  if (
+    value === "" ||
+    value === null ||
+    value === undefined ||
+    typeof value === "boolean"
+  )
+    fail(400, "Points are required.");
+  const number = Number(value);
+  if (!Number.isFinite(number) || number < 0 || number > 1000000)
+    fail(400, "Points must be a nonnegative number.");
+  return number;
+}
+export async function readAwards(env, year) {
+  const [types, rules, entries] = await Promise.all([
+    env.DB.prepare(
+      "SELECT id, name FROM fantasy_office_award_types ORDER BY name, id",
+    ).all(),
+    env.DB.prepare(
+      "SELECT award_id AS awardId, nomination_points AS nominationPoints, winner_points AS winnerPoints FROM fantasy_office_award_rules WHERE year = ?",
+    )
+      .bind(year)
+      .all(),
+    env.DB.prepare(
+      "SELECT id, movie_id AS movieId, award_id AS awardId, category, nominee, winner FROM fantasy_office_award_entries WHERE year = ? ORDER BY created_at, id",
+    )
+      .bind(year)
+      .all(),
+  ]);
+  const catalog = (types.results || []).map((type) => ({
+    ...type,
+    ...(rules.results || []).find((rule) => rule.awardId === type.id),
+  }));
+  return {
+    catalog,
+    entries: (entries.results || []).map((entry) => {
+      const rule = catalog.find((type) => type.id === entry.awardId);
+      return {
+        ...entry,
+        winner: Boolean(entry.winner),
+        points: entry.winner ? rule.winnerPoints : rule.nominationPoints,
+      };
+    }),
+  };
+}
+export async function saveAward(
+  env,
+  year,
+  resource,
+  id,
+  body,
+  actor,
+  remove = false,
+) {
+  const season = await env.DB.prepare(
+    "SELECT status FROM fantasy_office_seasons WHERE year = ?",
+  )
+    .bind(year)
+    .first();
+  if (!season) fail(404, "Season was not found.");
+  if (["complete", "frozen"].includes(season.status))
+    fail(409, "This season is locked.");
+  if (resource === "award-types") {
+    const name = text(body.name, "Award name");
+    const nominationPoints = points(body.nominationPoints);
+    const winnerPoints = points(body.winnerPoints);
+    const sameName = await env.DB.prepare(
+      "SELECT id FROM fantasy_office_award_types WHERE name = ? COLLATE NOCASE",
+    )
+      .bind(name)
+      .first();
+    if (sameName && sameName.id !== id)
+      fail(409, "An award with this name already exists.");
+    if (id) {
+      if (
+        !(await env.DB.prepare(
+          "SELECT id FROM fantasy_office_award_types WHERE id = ?",
+        )
+          .bind(id)
+          .first())
+      )
+        fail(404, "Award was not found.");
+    } else id = crypto.randomUUID();
+    // Rules and identity are updated atomically; the ID never comes from a display name.
+    const statements = [
+      env.DB.prepare(
+        "INSERT INTO fantasy_office_award_types (id, name) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name, updated_at = CURRENT_TIMESTAMP",
+      ).bind(id, name),
+      env.DB.prepare(
+        "INSERT INTO fantasy_office_award_rules (year, award_id, nomination_points, winner_points) VALUES (?, ?, ?, ?) ON CONFLICT(year, award_id) DO UPDATE SET nomination_points = excluded.nomination_points, winner_points = excluded.winner_points",
+      ).bind(year, id, nominationPoints, winnerPoints),
+      audit(env, year, actor, "save_award_type", {
+        id,
+        name,
+        nominationPoints,
+        winnerPoints,
+      }),
+    ];
+    await env.DB.batch(statements);
+  } else {
+    if (
+      id &&
+      !(await env.DB.prepare(
+        "SELECT id FROM fantasy_office_award_entries WHERE id = ? AND year = ?",
+      )
+        .bind(id, year)
+        .first())
+    )
+      fail(404, "Entry was not found.");
+    if (remove) {
+      await env.DB.batch([
+        env.DB.prepare(
+          "DELETE FROM fantasy_office_award_entries WHERE id = ? AND year = ?",
+        ).bind(id, year),
+        audit(env, year, actor, "delete_award_entry", { id }),
+      ]);
+      return { id };
+    }
+    const movieId = text(body.movieId, "Movie");
+    const awardId = text(body.awardId, "Award");
+    const category = text(body.category, "Category", false);
+    const nominee = text(body.nominee, "Nominee", false);
+    if (typeof body.winner !== "boolean")
+      fail(400, "Winner must be true or false.");
+    if (
+      !(await env.DB.prepare(
+        "SELECT id FROM fantasy_office_movies WHERE id = ? AND year = ?",
+      )
+        .bind(movieId, year)
+        .first())
+    )
+      fail(400, "Select a drafted movie from this season.");
+    if (
+      !(await env.DB.prepare(
+        "SELECT award_id FROM fantasy_office_award_rules WHERE year = ? AND award_id = ?",
+      )
+        .bind(year, awardId)
+        .first())
+    )
+      fail(400, "Configure this award's points for this season first.");
+    const duplicate = await env.DB.prepare(
+      "SELECT id FROM fantasy_office_award_entries WHERE year = ? AND movie_id = ? AND award_id = ? AND category = ? AND nominee = ?",
+    )
+      .bind(year, movieId, awardId, category, nominee)
+      .first();
+    if (duplicate && duplicate.id !== id)
+      fail(409, "This nomination already exists.");
+    id ||= crypto.randomUUID();
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO fantasy_office_award_entries (id, year, movie_id, award_id, category, nominee, winner) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET movie_id = excluded.movie_id, award_id = excluded.award_id, category = excluded.category, nominee = excluded.nominee, winner = excluded.winner, updated_at = CURRENT_TIMESTAMP",
+      ).bind(
+        id,
+        year,
+        movieId,
+        awardId,
+        category,
+        nominee,
+        body.winner ? 1 : 0,
+      ),
+      audit(env, year, actor, "save_award_entry", {
+        id,
+        movieId,
+        awardId,
+        category,
+        nominee,
+        winner: body.winner,
+      }),
+    ]);
+  }
+  return { id };
+}
+function audit(env, year, actor, action, details) {
+  return env.DB.prepare(
+    "INSERT INTO fantasy_office_audit_log (year, actor_manager_id, action, details_json) VALUES (?, ?, ?, ?)",
+  ).bind(year, actor, action, JSON.stringify(details));
+}

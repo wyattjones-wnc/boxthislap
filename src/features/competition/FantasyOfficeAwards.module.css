@@ -1,0 +1,54 @@
+.panel,
+.form,
+.entries {
+  display: grid;
+  gap: 16px;
+}
+.panel {
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 16px;
+}
+.actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.entries {
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+}
+.entries article,
+.catalogRow {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+.catalogRow {
+  margin-top: 12px;
+}
+.picker {
+  position: relative;
+}
+.options {
+  display: grid;
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+.options button {
+  background: var(--panel);
+  color: var(--text-primary);
+  border: 0;
+  padding: 12px;
+  text-align: left;
+  min-height: 44px;
+}
+.options button:hover,
+.options button[aria-selected="true"] {
+  background: var(--track);
+}

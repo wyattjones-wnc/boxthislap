@@ -1,0 +1,179 @@
+// @vitest-environment jsdom
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { FantasyOfficeAwards } from "./FantasyOfficeAwards";
+
+beforeEach(() => {
+  vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  window.boxThisLapGetManagerAccessToken = async () => "admin";
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+const catalog = [
+  {
+    id: "award-1",
+    name: "Academy Awards",
+    nominationPoints: 5,
+    winnerPoints: 25,
+  },
+];
+const movies = [
+  { id: "movie-1", movie: "Alpha", manager: "Manager One" },
+  { id: "movie-2", movie: "Beta", manager: "Manager Two" },
+];
+function renderAwards(entries: object[] = []) {
+  const writes: {
+    path: string;
+    method: string;
+    body: Record<string, unknown>;
+  }[] = [];
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (url, options) => {
+    if (options?.method !== "GET")
+      writes.push({
+        path: String(url),
+        method: options?.method || "GET",
+        body: JSON.parse(String(options?.body || "{}")),
+      });
+    return new Response(JSON.stringify({ ok: true, catalog, entries }));
+  });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  render(
+    <QueryClientProvider client={client}>
+      <FantasyOfficeAwards year={2027} movies={movies} />
+    </QueryClientProvider>,
+  );
+  return writes;
+}
+it("filters movies and awards, saves immutable IDs, and supports keyboard selection", async () => {
+  const user = userEvent.setup();
+  const writes = renderAwards();
+  await user.click(
+    await screen.findByRole("button", { name: "Add nomination" }),
+  );
+  const movie = screen.getByRole("combobox", { name: "Movie" });
+  await user.type(movie, "Alp");
+  expect(
+    screen.queryByRole("option", { name: "Beta · Manager Two" }),
+  ).toBeNull();
+  await user.keyboard("{ArrowDown}{Enter}");
+  await user.type(screen.getByRole("combobox", { name: "Award" }), "Acad");
+  await user.click(screen.getByRole("option", { name: "Academy Awards" }));
+  await user.type(screen.getByLabelText("Category"), "Best picture");
+  await user.click(screen.getByLabelText("Winner"));
+  expect(screen.getByText("25 points")).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(writes.length).toBe(1));
+  expect(writes[0]).toEqual({
+    path: expect.stringContaining("/api/admin/seasons/2027/award-entries"),
+    method: "POST",
+    body: {
+      movieId: "movie-1",
+      awardId: "award-1",
+      category: "Best picture",
+      nominee: "",
+      winner: true,
+    },
+  });
+});
+it("editing a selection as free text cannot save a stale movie ID", async () => {
+  const user = userEvent.setup();
+  const writes = renderAwards([
+    {
+      id: "entry-1",
+      movieId: "movie-1",
+      awardId: "award-1",
+      category: "Picture",
+      nominee: "",
+      winner: false,
+      points: 5,
+    },
+  ]);
+  await user.click(
+    await screen.findByRole("button", { name: "Edit nomination" }),
+  );
+  await user.clear(screen.getByRole("combobox", { name: "Movie" }));
+  await user.type(screen.getByRole("combobox", { name: "Movie" }), "Unknown");
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  expect(await screen.findByRole("alert")).toBeTruthy();
+  expect(writes).toHaveLength(0);
+});
+it("edits an existing nomination and requires confirmation before deletion", async () => {
+  const user = userEvent.setup();
+  const writes = renderAwards([
+    {
+      id: "entry-1",
+      movieId: "movie-1",
+      awardId: "award-1",
+      category: "Picture",
+      nominee: "",
+      winner: false,
+      points: 5,
+    },
+  ]);
+  await user.click(
+    await screen.findByRole("button", { name: "Edit nomination" }),
+  );
+  await user.click(screen.getByLabelText("Winner"));
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(writes).toHaveLength(1));
+  expect(writes[0].method).toBe("PUT");
+  expect(writes[0].path.endsWith("/entry-1")).toBe(true);
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  await user.click(screen.getByRole("button", { name: "Edit nomination" }));
+  await user.click(screen.getByRole("button", { name: "Delete nomination" }));
+  expect(writes).toHaveLength(1);
+  await user.click(screen.getByRole("button", { name: "Confirm delete" }));
+  await waitFor(() => expect(writes).toHaveLength(2));
+  expect(writes[1].method).toBe("DELETE");
+});
+it("renames an award without changing its ID", async () => {
+  const user = userEvent.setup();
+  const writes = renderAwards();
+  await screen.findByText("No nominations recorded.");
+  await user.click(screen.getByText("Award catalog"));
+  await user.click(screen.getByRole("button", { name: "Edit Academy Awards" }));
+  const dialog = screen.getByRole("dialog");
+  await user.clear(within(dialog).getByLabelText("Award name"));
+  await user.type(within(dialog).getByLabelText("Award name"), "Oscars");
+  await user.click(within(dialog).getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(writes).toHaveLength(1));
+  expect(writes[0].path.endsWith("/award-types/award-1")).toBe(true);
+  expect(writes[0].body.name).toBe("Oscars");
+});
+
+it("imports sheet point values and preserves award IDs on rename", async () => {
+  const user = userEvent.setup();
+  const writes = renderAwards();
+  await screen.findByText("No nominations recorded.");
+  await user.click(screen.getByText("Award catalog"));
+  const file = new File(
+    ["Award ID,Award,Nomination Points,Winner Points\naward-1,Oscars,10,50"],
+    "awards.csv",
+    { type: "text/csv" },
+  );
+  // jsdom does not implement Blob.text in all supported runtimes.
+  Object.defineProperty(file, "text", {
+    value: async () =>
+      "Award ID,Award,Nomination Points,Winner Points\naward-1,Oscars,10,50",
+  });
+  await user.upload(screen.getByLabelText("Import awards CSV"), file);
+  await waitFor(() => expect(writes).toHaveLength(1));
+  expect(writes[0].path.endsWith("/award-types/award-1")).toBe(true);
+  expect(writes[0].body).toMatchObject({
+    name: "Oscars",
+    nominationPoints: 10,
+    winnerPoints: 50,
+  });
+});

@@ -1,3 +1,4 @@
+import { FantasyOfficeAwards } from "./FantasyOfficeAwards";
 import { FloatingField } from "../../components/FloatingField/FloatingField";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type CSSProperties, type FormEvent } from "react";
@@ -42,6 +43,7 @@ interface MovieScore {
 }
 
 interface FantasyOfficeMovie {
+  manualAwardPoints?: number;
   active: boolean;
   nonTheatrical?: boolean;
   awardPoints: number;
@@ -422,6 +424,7 @@ function ManageView({ data }: { data: SeasonData }) {
   );
   return (
     <div className={styles.manage}>
+      <FantasyOfficeAwards year={2026} movies={data.movies} />
       <p className={styles.notice}>
         Source pages are discovered automatically from each movie title and the
         season year. Review the suggested matches below and mark each one as
@@ -788,9 +791,9 @@ function MovieAdminForm({
               />
             </FloatingField>
             <FloatingField>
-              <span>Award points</span>
+              <span>Award correction points</span>
               <input
-                defaultValue={movie.awardPoints}
+                defaultValue={movie.manualAwardPoints ?? movie.awardPoints}
                 min="0"
                 name="awardPoints"
                 step="1"

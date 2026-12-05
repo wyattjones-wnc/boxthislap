@@ -173,7 +173,7 @@ describe("FantasyOffice2026Page", () => {
     await userEvent.click(screen.getByText("Review sources and edit movie"));
     expect(screen.getByRole("textbox", { name: "Movie title" })).toBeTruthy();
     expect(
-      screen.getByRole("spinbutton", { name: "Award points" }),
+      screen.getByRole("spinbutton", { name: "Award correction points" }),
     ).toBeTruthy();
     expect(screen.getAllByLabelText("Override", { exact: true })).toHaveLength(
       4,

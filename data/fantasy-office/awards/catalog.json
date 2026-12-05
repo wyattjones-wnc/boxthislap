@@ -1,0 +1,1336 @@
+{
+  "sourceUrl": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSYSfJjflJkmjJBmS5zr08qfr0Ul3DdjUk4ER988JtWz5jy5P5-z7v4E4tMQzW6K06IswWas8CRl7Yn/pub?gid=1203728662&single=true&output=csv",
+  "sourceSeason": 2025,
+  "catalog": [
+    {
+      "id": "64505cf3-94da-4f3f-942a-5323e0df76e5",
+      "name": "BAFTA Awards",
+      "categories": [
+        {
+          "id": "a1e27c06-8f7c-48f4-bd98-9d0b6c8bc3b7",
+          "name": "Outstanding British Film",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 20
+        },
+        {
+          "id": "746ef367-effb-42c9-8281-5267a75cefaa",
+          "name": "Outstanding Debut by a British Writer",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 20
+        },
+        {
+          "id": "521c080e-a782-43d2-a0fc-e7eec2d73657",
+          "name": "Best Animated Film",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 20
+        },
+        {
+          "id": "d98bdaba-20f7-471b-b032-0666ee5ab6f2",
+          "name": "Best Documentary Film",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 20
+        },
+        {
+          "id": "87953189-8c5c-4096-88ea-dfd016dc3fc3",
+          "name": "Best Film Not in the English",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 20
+        },
+        {
+          "id": "48ffd3a2-5750-45a7-9e04-12b9f946ac3d",
+          "name": "Best Casting",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 20
+        },
+        {
+          "id": "d0757bf4-8fed-4b73-af23-c3d93b71275a",
+          "name": "Best Cinematography",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 20
+        },
+        {
+          "id": "c40da96a-546c-4619-9699-1fdc176ecb6d",
+          "name": "Best Editing",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 20
+        },
+        {
+          "id": "caa59e65-11ec-4474-acad-ff63d4fa8552",
+          "name": "Best Costume Design",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 20
+        },
+        {
+          "id": "e165ad98-0dcb-4b8d-ac1c-2371942a2e79",
+          "name": "Best Production Design",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 20
+        },
+        {
+          "id": "5060c9c2-172e-4e1b-98b9-0223f1743d85",
+          "name": "Best Original Score",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 20
+        },
+        {
+          "id": "a985203c-34bf-46dc-bac7-34f9eae48409",
+          "name": "Best Hair & Makeup",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 20
+        },
+        {
+          "id": "c4b0ac36-7403-4b97-a13e-8ddaee76d87a",
+          "name": "Best Special Effects",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 20
+        },
+        {
+          "id": "e609b7d0-c1b6-4446-a513-61b7098b9472",
+          "name": "Best Sound",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 20
+        },
+        {
+          "id": "122403ca-c71d-4eb4-8ed6-ca90835acf47",
+          "name": "Best Children's & Family Film",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 20
+        },
+        {
+          "id": "11239f21-9bc7-4343-9db0-d5233c5b0c46",
+          "name": "Best Film",
+          "pointClass": "A",
+          "nominationPoints": 20,
+          "winnerPoints": 35
+        },
+        {
+          "id": "0713686b-c0c8-4615-8f73-3043ee20e17b",
+          "name": "Best Director",
+          "pointClass": "A",
+          "nominationPoints": 20,
+          "winnerPoints": 35
+        },
+        {
+          "id": "9a57a81d-9eae-439b-b4d4-df8108990dff",
+          "name": "Best Actor",
+          "pointClass": "A",
+          "nominationPoints": 20,
+          "winnerPoints": 35
+        },
+        {
+          "id": "48990769-08ac-4474-b041-f8d88127b73b",
+          "name": "Best Actress",
+          "pointClass": "A",
+          "nominationPoints": 20,
+          "winnerPoints": 35
+        },
+        {
+          "id": "8099b20e-05cc-47be-a6f5-738371a609a4",
+          "name": "Best Supporting Actor",
+          "pointClass": "A",
+          "nominationPoints": 20,
+          "winnerPoints": 35
+        },
+        {
+          "id": "cff69013-7a6f-40f4-8b39-3988ec601232",
+          "name": "Best Supporting Actress",
+          "pointClass": "A",
+          "nominationPoints": 20,
+          "winnerPoints": 35
+        },
+        {
+          "id": "654e152d-1352-4322-88e9-3a89e68a9321",
+          "name": "Best Original Screenplay",
+          "pointClass": "A",
+          "nominationPoints": 20,
+          "winnerPoints": 35
+        },
+        {
+          "id": "02d55d28-266f-4a0b-acdd-e2dfa498baa6",
+          "name": "Best Adapted Screenplay",
+          "pointClass": "A",
+          "nominationPoints": 20,
+          "winnerPoints": 35
+        }
+      ]
+    },
+    {
+      "id": "530fd9cb-e45e-4eb6-ac69-413fe1390a78",
+      "name": "Critics' Choice Awards",
+      "categories": [
+        {
+          "id": "1f5fa41a-e0a2-4ac2-b44a-7a94fcdf953b",
+          "name": "Best Young Actor/Actress",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "7c1d8e05-b71d-4b48-9904-73a1ff79a51f",
+          "name": "Acting Ensemble",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "8282f683-fb89-4329-a5b4-dd3025795d17",
+          "name": "Best Stunt Design",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "4cef2e50-7813-45f1-9473-38451dcd3113",
+          "name": "Best Cinematography",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "d651a869-836b-4756-911c-f203aec44adc",
+          "name": "Best Editing",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "c1208e67-5fe9-4097-8039-260e35946bd6",
+          "name": "Best Costume Design",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "06dd3046-a812-4674-855e-7b938a2c14db",
+          "name": "Best Casting and Ensemble",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "59fd0a4d-32dd-4fc0-bce0-9d38bbb20e60",
+          "name": "Best Production Design",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "80c13358-bb96-4f31-acb6-62145ac2b362",
+          "name": "Best Score",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "760e51cf-8e8a-496c-b25b-afc03bd8e1d8",
+          "name": "Best Song",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "ac7bc2c8-1064-4b88-b6e2-73752f0822c5",
+          "name": "Best Sound",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "e45c540e-58a5-48dd-ac4f-7d1c2c47604c",
+          "name": "Best Hair/Makeup",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "c8dff786-7b73-4923-aaa1-db117d9a16e6",
+          "name": "Best Visual Effects",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "09ea4abe-0acf-4ad3-a952-fd8718dc7b80",
+          "name": "Best Animated Feature",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "e3db3e40-7d32-40ee-aab7-7b186525bac0",
+          "name": "Best Comedy",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "ba4ddbea-ea48-417c-840c-ae0b8fe35eef",
+          "name": "Foreign-Language Film",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "900fcba2-a893-49d0-8018-a4465b64fc1d",
+          "name": "Best Picture",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "bab9f730-25dd-4d6c-b762-260303d7db19",
+          "name": "Best Director",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "ef688a01-6477-4389-8bfd-95e2d5e340a9",
+          "name": "Best Actor",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "48e1c6ea-3b53-4045-a73c-4d8cd664a2ba",
+          "name": "Best Actress",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "8fe14792-f4df-4fb6-92d1-0125915b4271",
+          "name": "Best Supporting Actor",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "e73159cb-0766-40e4-b39f-3618439ad2fa",
+          "name": "Best Supporting Actress",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "ec08f04c-7a86-41e4-9420-d2a5838ce715",
+          "name": "Best Original Screenplay",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "5c5cab4e-d57e-40b4-99b1-0940c91abd8b",
+          "name": "Best Adapted Screenplay",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        }
+      ]
+    },
+    {
+      "id": "c3d3122a-a88b-454e-873d-f7d646a4c016",
+      "name": "Directors Guild Awards",
+      "categories": [
+        {
+          "id": "985c11db-c7c6-45e9-8343-d09ebabe4e5a",
+          "name": "Best Feature Film",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 30
+        },
+        {
+          "id": "bd81fe89-c7c2-4201-8fe0-d5a4d51b45c0",
+          "name": "Best Documentaries",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 30
+        },
+        {
+          "id": "80c85d2e-b252-41b8-8cdd-e1f338c32d01",
+          "name": "Best First-Time Feature Film",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 30
+        }
+      ]
+    },
+    {
+      "id": "fbb6fef1-80e5-4066-8812-433f979b2913",
+      "name": "Film Independent Spirit Awards",
+      "categories": [
+        {
+          "id": "952a43de-9f15-4477-a37d-0d0fd6f52894",
+          "name": "First Feature",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "e2a87ab1-9160-4226-8ef3-b0e02c982bb2",
+          "name": "First Screenplay",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "c65edbeb-3ac3-4657-b459-056cc53880fc",
+          "name": "Documentary Feature",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "956de7e8-8636-488b-af4c-1e4838058447",
+          "name": "International Feature",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "8ab7d12a-57db-4b61-9f12-e67046c818ee",
+          "name": "Cinematography",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "724ae16f-d2d9-48c2-99b3-aed470213a0f",
+          "name": "Editing",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "ca7cf6ac-ebeb-46d2-b6d6-b95ea319d231",
+          "name": "John Cassavetes Award",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "d15cc68e-96e3-4619-b416-258c8329d9d4",
+          "name": "Best Feature",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "19725256-2c25-4f33-b3fc-1a046416acc4",
+          "name": "Best Director",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "50d6ac27-0033-4e88-9651-cea2e4b7f4d2",
+          "name": "Best Lead Performance",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "f2fc5d33-3692-4b70-81e2-66af1e1486df",
+          "name": "Best Supporting Performance",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "996747bb-55b4-4ec0-8321-0483b0090db4",
+          "name": "Best Breakthrough Performance",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "29dac36b-68bb-4085-bc36-21ae695b2d4c",
+          "name": "Best Screenplay",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        }
+      ]
+    },
+    {
+      "id": "d5396344-9f15-4764-9bf2-94214e526f81",
+      "name": "Golden Globe Awards",
+      "categories": [
+        {
+          "id": "86ec5d53-02da-4650-b2c1-3f251f0dba01",
+          "name": "Best Director",
+          "pointClass": "B",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "ac4fde3d-df3c-42c5-b640-e298c67da8ef",
+          "name": "Best Actor",
+          "pointClass": "B",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "ea838cd7-77c8-46a5-9c69-f4c5552e50a9",
+          "name": "Best Actress",
+          "pointClass": "B",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "f03aad28-33b4-43b1-a6f2-ad19481b1a0c",
+          "name": "Best Supporting Actor",
+          "pointClass": "B",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "b35d4e41-a81c-46bd-8bc7-0a6e40d68ad4",
+          "name": "Best Supporting Actress",
+          "pointClass": "B",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "8d2b1227-585d-4e9c-a3b4-82521afa0455",
+          "name": "Best Screenplay",
+          "pointClass": "B",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "5302a322-f38a-4471-b650-30a1b65d05de",
+          "name": "Best Foreign Film",
+          "pointClass": "B",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "de772729-5bdc-4e7c-bc90-f1da7e14be96",
+          "name": "Best Animated Feature",
+          "pointClass": "B",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "f74c8687-f811-4b0c-9cff-a830d724532d",
+          "name": "Best Original Score",
+          "pointClass": "B",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "27f60d8c-28fe-4bab-bcb5-6119f0c4017c",
+          "name": "Best Original Song",
+          "pointClass": "B",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "e283f1c0-f41e-4d97-8da0-e6c45b94f605",
+          "name": "Cinematic and Box Office Achievement",
+          "pointClass": "B",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "9645daf1-e986-4309-899a-a51bdd43efd3",
+          "name": "Best Picture",
+          "pointClass": "A",
+          "nominationPoints": 20,
+          "winnerPoints": 35
+        }
+      ]
+    },
+    {
+      "id": "0fb1954c-4bfa-4697-acb0-30d402aaccf4",
+      "name": "Gotham Awards",
+      "categories": [
+        {
+          "id": "c67e2694-e3cc-45fc-807a-7ecc24a0c9b1",
+          "name": "Best Original Screenplay",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 15
+        },
+        {
+          "id": "b2d8dd16-1ea8-4e64-8b6e-6186e64224c6",
+          "name": "Best Adapted Screenplay",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 15
+        },
+        {
+          "id": "bb687b7d-0f24-47ea-8419-71ee65783f51",
+          "name": "Best Director",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 15
+        },
+        {
+          "id": "2680c184-068b-4302-9d58-723239cc146b",
+          "name": "Breakthrough Director",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 15
+        },
+        {
+          "id": "b7d03a9c-8fc5-4cfc-9596-1a5013eca1b5",
+          "name": "Breakthrough Performer",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 15
+        },
+        {
+          "id": "501483e1-a6ea-403f-9e48-7409d7e11138",
+          "name": "Documentary Feature",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 15
+        },
+        {
+          "id": "1c3112b0-a349-476d-b677-0c9a4b1657b5",
+          "name": "International Feature",
+          "pointClass": "B",
+          "nominationPoints": 10,
+          "winnerPoints": 15
+        },
+        {
+          "id": "ef9cc8b7-c404-412e-90db-e25c5c8b02e8",
+          "name": "Best Feature",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "6a1d559e-9bf4-4261-b605-81debb44aa41",
+          "name": "Outstanding Lead",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        },
+        {
+          "id": "1a7d3de9-bf6a-4285-bf52-e91c167cd7f2",
+          "name": "Outstanding Supporting Performance",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 25
+        }
+      ]
+    },
+    {
+      "id": "fa97df1d-2494-4427-8624-f37b210ddb2d",
+      "name": "LAFCA Awards",
+      "categories": [
+        {
+          "id": "a5df6299-3f71-480f-bcaa-cd0b76247c44",
+          "name": "Best Director",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 15
+        },
+        {
+          "id": "71846cd5-b6d1-4670-9dd8-b85e2778a45e",
+          "name": "Best Lead Performance",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 15
+        },
+        {
+          "id": "d6b31865-91ee-4735-8371-c5e25581eda6",
+          "name": "Best Supporting Performance",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 15
+        },
+        {
+          "id": "d1b4e381-b3ee-4b79-a50c-12fa7bbb5529",
+          "name": "Best Original Screenplay",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 15
+        },
+        {
+          "id": "1fdca8b9-7dc5-46bd-9d86-57a62e81ffdb",
+          "name": "Best Adapted Screenplay",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 15
+        },
+        {
+          "id": "38aecff0-0b06-4f4a-975a-600382edd6ae",
+          "name": "Best Animated Feature",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 15
+        },
+        {
+          "id": "c83301f9-644c-4fcf-a763-7ffdee5ffe74",
+          "name": "Breakthrough Performance",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 15
+        },
+        {
+          "id": "497ffa5e-e9d6-4355-a7c3-9444de298379",
+          "name": "Best Directorial Debut",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 15
+        },
+        {
+          "id": "fa841a14-0ce1-4c6a-a6af-a5c323372cc8",
+          "name": "Best Foreign-Language Film",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 15
+        },
+        {
+          "id": "3db66b69-fd6c-486d-b82f-e9da7a9e6537",
+          "name": "Best Documentary",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 15
+        },
+        {
+          "id": "59230129-f2e7-48bc-a45f-8ec82dc835d4",
+          "name": "Best Ensemble",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 15
+        },
+        {
+          "id": "ca0d108e-b2ab-40fe-9a9d-586197479d35",
+          "name": "Best Editing",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 15
+        },
+        {
+          "id": "fe9b9d81-ddfd-4104-8ef5-fdfc5193dbce",
+          "name": "Best Music Score",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 15
+        },
+        {
+          "id": "80ad189d-0bd9-4038-828a-126323c4f7ac",
+          "name": "Best Cinematography",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 15
+        },
+        {
+          "id": "7ebbce7d-7bb3-486b-8646-a4b73ff55fcc",
+          "name": "Best Production Design",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 15
+        },
+        {
+          "id": "c5d8e73c-c5a6-4f38-92fb-6e82d0d6ac74",
+          "name": "Outstanding Achievement in Cinematography",
+          "pointClass": "B",
+          "nominationPoints": 5,
+          "winnerPoints": 15
+        },
+        {
+          "id": "7d6259ba-3a16-4b86-aafd-1710542cc690",
+          "name": "Best Film",
+          "pointClass": "A",
+          "nominationPoints": 10,
+          "winnerPoints": 30
+        }
+      ]
+    },
+    {
+      "id": "19d1d93b-3812-4c28-a1d2-7373de881166",
+      "name": "National Board of Review Awards",
+      "categories": [
+        {
+          "id": "c97f0c71-27c0-4009-96d1-1acdaab5616f",
+          "name": "Outstanding Achievement in Stunt Artistry",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "939d7739-302c-4169-b186-8eece18b9803",
+          "name": "Breakthrough Performance",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "3110a526-7cd0-4ebb-af4d-bbc1bb7dae8d",
+          "name": "Best Director",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "cc5504eb-facd-4f16-9498-c8f3a0afa88d",
+          "name": "Best Actor",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "96c8411c-39ba-435d-b61b-cf28cd41ce4f",
+          "name": "Best Actress",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "c1c86a94-511e-4d70-a895-6f35c311524a",
+          "name": "Best Supporting Actor",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "ba5d7548-9f38-46d9-96b8-5736a733d828",
+          "name": "Best Supporting Actress",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "eb35e40f-5cbf-412b-a397-e88a53d7b304",
+          "name": "Best Original Screenplay",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "0d83e1cb-53df-404c-8c77-f896c792ff37",
+          "name": "Best Adapted Screenplay",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "5f70f9e6-1df6-4e6c-9e5d-68978c46e44f",
+          "name": "Best Cinematography",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "3d767d44-d5ed-4d6f-984f-f31b34aaea1b",
+          "name": "Best Stunt Artistry",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "7cef0d81-9a43-42c8-878a-3bcad02b1abb",
+          "name": "Best Editing",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "055ab07e-008a-4a93-8cfd-c4ab406f8d9d",
+          "name": "Best Production Design",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "aa92605b-68ea-4ac8-b15d-3344c3822f85",
+          "name": "Best Music Score",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "f61a352f-d244-4cc2-b669-f66d7d378784",
+          "name": "Best International Film",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "80313e9f-066f-40cf-8b2a-8b59d9b9b767",
+          "name": "Best Documentary/Nonfiction",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "69e2fef0-7035-4442-8bc8-f882d157602d",
+          "name": "Best Animation",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "0af554e0-5dce-46b3-9cfd-5f1c671211ff",
+          "name": "Top 5 Foreign Films",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "3b2a0aa7-af7a-4470-b519-24b658a7bd1c",
+          "name": "Top 5 Documentaries",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "3b200f72-1c60-438a-b478-009ba4d1ccb9",
+          "name": "Top 10 Independent Films",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "1b12b3f6-91f4-4e93-9b76-522eb9c1fd23",
+          "name": "NBR Freedom of Expression",
+          "pointClass": "C",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "7f7f2171-e6c8-4aa1-9bbe-83c5556aef8c",
+          "name": "Spot on the Top 10 Best Films List",
+          "pointClass": "B",
+          "nominationPoints": null,
+          "winnerPoints": 15
+        },
+        {
+          "id": "ac42656f-ca26-4e0b-828c-9f0fd6367e4e",
+          "name": "Best Film",
+          "pointClass": "A",
+          "nominationPoints": null,
+          "winnerPoints": 20
+        }
+      ]
+    },
+    {
+      "id": "a6350d8e-2dd3-4cca-a6f3-b9671f834aa0",
+      "name": "National Society of Film Critic Awards",
+      "categories": [
+        {
+          "id": "9090fa9d-6f09-4b56-8dad-444fb00cd044",
+          "name": "Best Director",
+          "pointClass": "B",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "4b1bc31e-0382-4514-a330-4440b055ed8a",
+          "name": "Best Actor",
+          "pointClass": "B",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "971f46c0-bd5f-495b-80aa-4205df33e749",
+          "name": "Best Actress",
+          "pointClass": "B",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "50903630-4664-43d4-82da-1650ec2c302d",
+          "name": "Best Supporting Actor",
+          "pointClass": "B",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "7374bca8-4673-47b2-a908-02572a2764db",
+          "name": "Best Supporting Actress",
+          "pointClass": "B",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "d9fd7cc5-88b2-41c3-aedb-647290c3a73b",
+          "name": "Best Screenplay",
+          "pointClass": "B",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "9ae79b19-f223-4910-9264-ca73107d1b55",
+          "name": "Best Cinematography",
+          "pointClass": "B",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "cfab9fa0-a52f-4060-b985-784020b478d6",
+          "name": "Best Picture",
+          "pointClass": "A",
+          "nominationPoints": null,
+          "winnerPoints": 20
+        }
+      ]
+    },
+    {
+      "id": "e5ab0231-7a8c-498e-a58a-0612e22498f3",
+      "name": "NYFCC Awards",
+      "categories": [
+        {
+          "id": "5fb9a76e-8efc-4183-81f2-94870fb3a596",
+          "name": "Best Director",
+          "pointClass": "B",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "1b587c1a-04fc-4a0b-9870-70d20827d69f",
+          "name": "Best Actor",
+          "pointClass": "B",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "daa8b776-d258-4985-be16-9abf1e089ae1",
+          "name": "Best Actress",
+          "pointClass": "B",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "dd64706b-228f-47ee-94e6-bad14c5d9fdb",
+          "name": "Best Supporting Actor",
+          "pointClass": "B",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "ec57f962-7b78-4c38-9ccd-34d5e297aab7",
+          "name": "Best Supporting Actress",
+          "pointClass": "B",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "0475709f-2836-48d1-8425-f1316a015bb9",
+          "name": "Best Screenplay",
+          "pointClass": "B",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "345e02b8-9d8c-47ee-ba87-6f422fe7374d",
+          "name": "Best Animated Film",
+          "pointClass": "B",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "e0cbc084-7f4e-42cb-8d24-00aa54235c5c",
+          "name": "Best Cinematography",
+          "pointClass": "B",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "6c65c41d-243b-46d5-aafd-d0fdb841de94",
+          "name": "Best Nonfiction Film",
+          "pointClass": "B",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "7cb4a82b-397f-4e2b-8723-fa0450098b6a",
+          "name": "Best Foreign-Language Film",
+          "pointClass": "B",
+          "nominationPoints": null,
+          "winnerPoints": 10
+        },
+        {
+          "id": "de05761e-9d27-4a5b-ad67-fc4d81fc0f53",
+          "name": "Best Film",
+          "pointClass": "A",
+          "nominationPoints": null,
+          "winnerPoints": 20
+        }
+      ]
+    },
+    {
+      "id": "a63a583b-b8bf-4565-a515-021bd92e3049",
+      "name": "Oscars",
+      "categories": [
+        {
+          "id": "e69dd097-0a7f-48b8-9571-3f166f30ec96",
+          "name": "Shortlist",
+          "pointClass": "D",
+          "nominationPoints": 5,
+          "winnerPoints": null
+        },
+        {
+          "id": "d1d8742d-386f-4b82-bdcc-217a9f0a767e",
+          "name": "Best Cinemtography",
+          "pointClass": "C",
+          "nominationPoints": 15,
+          "winnerPoints": 50
+        },
+        {
+          "id": "78cd589b-0943-4010-80c8-dca1f731828c",
+          "name": "Best Costume Design",
+          "pointClass": "C",
+          "nominationPoints": 15,
+          "winnerPoints": 50
+        },
+        {
+          "id": "239df908-3e4c-4d17-8369-d713d23b51e9",
+          "name": "Best Production Design",
+          "pointClass": "C",
+          "nominationPoints": 15,
+          "winnerPoints": 50
+        },
+        {
+          "id": "2e902763-6f9d-4f83-9775-9311752cd995",
+          "name": "Best Hair and Makeup",
+          "pointClass": "C",
+          "nominationPoints": 15,
+          "winnerPoints": 50
+        },
+        {
+          "id": "f265638b-6dab-46c2-8904-284459fd9474",
+          "name": "Best Casting",
+          "pointClass": "C",
+          "nominationPoints": 15,
+          "winnerPoints": 50
+        },
+        {
+          "id": "01e7b52e-a83f-410f-b977-4bbf45408ba5",
+          "name": "Best Sound",
+          "pointClass": "C",
+          "nominationPoints": 15,
+          "winnerPoints": 50
+        },
+        {
+          "id": "57e30a88-c79a-4b04-84ee-5765fc28a339",
+          "name": "Best Visual Effects",
+          "pointClass": "C",
+          "nominationPoints": 15,
+          "winnerPoints": 50
+        },
+        {
+          "id": "2ab18083-3ab8-4441-b4ae-7ed6ec2e7436",
+          "name": "Best Film Editing",
+          "pointClass": "C",
+          "nominationPoints": 15,
+          "winnerPoints": 50
+        },
+        {
+          "id": "4cc925a8-5468-4b73-87be-3cba7637c8ac",
+          "name": "Best Original Song",
+          "pointClass": "C",
+          "nominationPoints": 15,
+          "winnerPoints": 50
+        },
+        {
+          "id": "2df3351d-3e06-46cd-918f-1ad41d71f170",
+          "name": "Best Original Score",
+          "pointClass": "C",
+          "nominationPoints": 15,
+          "winnerPoints": 50
+        },
+        {
+          "id": "80e98e31-0963-4c77-ad71-d951ca5a82e5",
+          "name": "Best Director",
+          "pointClass": "B",
+          "nominationPoints": 25,
+          "winnerPoints": 75
+        },
+        {
+          "id": "2dc18ac7-76fc-4f74-a3a9-eb83c9acf6aa",
+          "name": "Best Actor",
+          "pointClass": "B",
+          "nominationPoints": 25,
+          "winnerPoints": 75
+        },
+        {
+          "id": "b71d5f7c-1a3a-48a7-87bf-96248d9a9562",
+          "name": "Best Actress",
+          "pointClass": "B",
+          "nominationPoints": 25,
+          "winnerPoints": 75
+        },
+        {
+          "id": "2ecebebe-da6c-4640-9ae7-2e4ab7041708",
+          "name": "Best Supporting Actor",
+          "pointClass": "B",
+          "nominationPoints": 25,
+          "winnerPoints": 75
+        },
+        {
+          "id": "8f70cd7f-123f-48ee-9574-c70f7aaad6a6",
+          "name": "Best Supporting Actress",
+          "pointClass": "B",
+          "nominationPoints": 25,
+          "winnerPoints": 75
+        },
+        {
+          "id": "d7c5b301-9570-4771-aef3-33bbcacf0812",
+          "name": "Best Original Screenplay",
+          "pointClass": "B",
+          "nominationPoints": 25,
+          "winnerPoints": 75
+        },
+        {
+          "id": "e946c094-9025-4e87-8457-7c5d722f8fbb",
+          "name": "Best Adapted Screenplay",
+          "pointClass": "B",
+          "nominationPoints": 25,
+          "winnerPoints": 75
+        },
+        {
+          "id": "7a5cfced-342e-472e-9ecd-387fff5cad5b",
+          "name": "Best Animated Feature",
+          "pointClass": "B",
+          "nominationPoints": 25,
+          "winnerPoints": 75
+        },
+        {
+          "id": "4fb106e6-a864-41df-a71b-12ba06cc9fcd",
+          "name": "Best Documentary Feature",
+          "pointClass": "B",
+          "nominationPoints": 25,
+          "winnerPoints": 75
+        },
+        {
+          "id": "493f2737-7ff1-4a73-a05b-6c82c41a536f",
+          "name": "Best International Feature",
+          "pointClass": "B",
+          "nominationPoints": 25,
+          "winnerPoints": 75
+        },
+        {
+          "id": "e92a342e-e16f-491a-8397-73536e0aa981",
+          "name": "Best Picture",
+          "pointClass": "A",
+          "nominationPoints": 50,
+          "winnerPoints": 100
+        }
+      ]
+    },
+    {
+      "id": "22e9216d-874e-4f99-aca8-008a685129da",
+      "name": "Producers Guild Awards",
+      "categories": [
+        {
+          "id": "8609097f-4736-4ed8-9bba-98efae59c844",
+          "name": "Darryl F. Zanuck Award for Outstanding Producer",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 30
+        },
+        {
+          "id": "e77848c3-ddcc-4003-98e9-43e26e8941cf",
+          "name": "Outstanding Producer of Animated Theatrical Motion Pictures",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 30
+        },
+        {
+          "id": "691ad7c3-2cd4-4a82-980a-da3b9aeacca7",
+          "name": "Outstanding Producer of Documentary Theatrical Motion Pictures",
+          "pointClass": "A",
+          "nominationPoints": 15,
+          "winnerPoints": 30
+        }
+      ]
+    },
+    {
+      "id": "4f954121-7542-4529-8b75-ff1188915431",
+      "name": "Screen Actors Guild Awards",
+      "categories": [
+        {
+          "id": "c85b1ad8-44ae-41aa-9c29-b2458e584275",
+          "name": "Outstanding Performance by a Stunt Ensemble",
+          "pointClass": "C",
+          "nominationPoints": 5,
+          "winnerPoints": 10
+        },
+        {
+          "id": "da0ddac6-a186-4b42-9bb4-47751a738ead",
+          "name": "Best Male Actor",
+          "pointClass": "B",
+          "nominationPoints": 20,
+          "winnerPoints": 35
+        },
+        {
+          "id": "1d00c8e7-7287-479c-b37d-3b9e7ebad43a",
+          "name": "Best Female Actor",
+          "pointClass": "B",
+          "nominationPoints": 20,
+          "winnerPoints": 35
+        },
+        {
+          "id": "b0f6c407-7a3a-4bf5-a0cd-71552cafbe64",
+          "name": "Best Supporting Male Actor",
+          "pointClass": "B",
+          "nominationPoints": 20,
+          "winnerPoints": 35
+        },
+        {
+          "id": "42d4f7fa-c8d9-4398-aadf-d560eff180a0",
+          "name": "Best Supporting Female Actor",
+          "pointClass": "B",
+          "nominationPoints": 20,
+          "winnerPoints": 35
+        },
+        {
+          "id": "1a82cf52-96c6-466a-a87b-0b2326c1b750",
+          "name": "Best Ensemble Cast",
+          "pointClass": "A",
+          "nominationPoints": 25,
+          "winnerPoints": 50
+        }
+      ]
+    },
+    {
+      "id": "a4b8f934-ac02-46ea-abc2-a38ca147a874",
+      "name": "Writers Guild Awards",
+      "categories": [
+        {
+          "id": "2fd85eb4-ddef-4b10-86a9-4de6936a4d01",
+          "name": "Best Original Screenplay",
+          "pointClass": "A",
+          "nominationPoints": 10,
+          "winnerPoints": 20
+        },
+        {
+          "id": "898a1619-db0a-488b-94c8-d8d594577385",
+          "name": "Best Adapted Screenplay",
+          "pointClass": "A",
+          "nominationPoints": 10,
+          "winnerPoints": 20
+        },
+        {
+          "id": "e52ca6a5-145b-48a6-b2a7-c6996fdd4771",
+          "name": "Best Documentary Screenplay",
+          "pointClass": "A",
+          "nominationPoints": 10,
+          "winnerPoints": 20
+        }
+      ]
+    }
+  ]
+}

@@ -259,3 +259,138 @@ test("CORS permits deleting award entries from the site", async () => {
   assert.equal(response.status, 204);
   assert.match(response.headers.get("Access-Control-Allow-Methods"), /DELETE/);
 });
+
+test("published category import is idempotent, preserves IDs, and scores categories and N/A outcomes", async (t) => {
+  const { request, sqlite } = await setup(t);
+  const seed = await readFile(
+    new URL(
+      "../../../data/fantasy-office/awards/import-2026.sql",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  sqlite.exec(seed);
+  sqlite.exec(seed);
+  const data = await request("seasons/2026/awards");
+  assert.equal(data.catalog.length, 14);
+  assert.equal(data.catalog.flatMap((award) => award.categories).length, 178);
+  assert.equal(data.entries.length, 0);
+  const oscars = data.catalog.find((award) => award.name === "Oscars");
+  const picture = oscars.categories.find(
+    (category) => category.name === "Best Picture",
+  );
+  const song = oscars.categories.find(
+    (category) => category.name === "Best Original Song",
+  );
+  assert.equal(picture.nominationPoints, 50);
+  assert.equal(picture.winnerPoints, 100);
+  assert.equal(song.nominationPoints, 15);
+  assert.equal(song.winnerPoints, 50);
+  const body = {
+    movieId: "movie-1",
+    awardId: oscars.id,
+    categoryId: picture.id,
+    category: "Ignored client text",
+    nominee: "",
+    winner: false,
+  };
+  const entry = await request("admin/seasons/2026/award-entries", "POST", body);
+  assert.equal((await request("seasons/2026")).movies[0].awardPoints, 53);
+  assert.equal(
+    (await request("seasons/2026/awards")).entries[0].category,
+    "Best Picture",
+  );
+  await request(`admin/seasons/2026/award-entries/${entry.id}`, "PUT", {
+    ...body,
+    winner: true,
+  });
+  assert.equal((await request("seasons/2026")).movies[0].awardPoints, 103);
+  const nyfcc = data.catalog.find((award) => award.name === "NYFCC Awards");
+  const nyfilm = nyfcc.categories.find(
+    (category) => category.name === "Best Film",
+  );
+  assert.equal(nyfilm.nominationPoints, null);
+  await request(
+    "admin/seasons/2026/award-entries",
+    "POST",
+    { ...body, awardId: nyfcc.id, categoryId: nyfilm.id },
+    "admin",
+    400,
+  );
+  await request("admin/seasons/2026/award-entries", "POST", {
+    ...body,
+    awardId: nyfcc.id,
+    categoryId: nyfilm.id,
+    winner: true,
+  });
+  await request(
+    "admin/seasons/2026/award-entries",
+    "POST",
+    { ...body, categoryId: nyfilm.id },
+    "admin",
+    400,
+  );
+  await request(
+    "admin/seasons/2026/award-entries",
+    "POST",
+    { ...body, categoryId: undefined },
+    "admin",
+    400,
+  );
+  // A category rename retains the linked entry and prevents duplicate nominations.
+  sqlite
+    .prepare("UPDATE fantasy_office_award_categories SET name = ? WHERE id = ?")
+    .run("Picture renamed", picture.id);
+  assert.equal(
+    (await request("seasons/2026/awards")).entries.find(
+      (row) => row.id === entry.id,
+    ).category,
+    "Picture renamed",
+  );
+  await request("admin/seasons/2026/award-entries", "POST", body, "admin", 409);
+  const future = await request("seasons/2027/awards");
+  assert.ok(future.catalog.every((award) => !award.categories.length));
+  assert.equal((await request("seasons/2025")).standings[0].points, 12663);
+});
+
+test("published rules normalize duplicates, retain IDs, and reproduce reviewed SQL", async () => {
+  const { parseAwardRules, buildAwardImportSql } =
+    await import("../../../scripts/build-fantasy-office-awards.mjs");
+  const directory = new URL(
+    "../../../data/fantasy-office/awards/",
+    import.meta.url,
+  );
+  const csv = await readFile(new URL("rules.csv", directory), "utf8");
+  const { catalog } = JSON.parse(
+    await readFile(new URL("catalog.json", directory), "utf8"),
+  );
+  const parsed = parseAwardRules(csv, catalog);
+  assert.deepEqual(parsed, catalog);
+  assert.equal(
+    buildAwardImportSql(parsed, 2026),
+    await readFile(new URL("import-2026.sql", directory), "utf8"),
+  );
+  assert.throws(
+    () => parseAwardRules("Award,Category,Class"),
+    /No award rules/,
+  );
+});
+
+test("category CSV export preserves rules and cannot be accidentally flattened", async () => {
+  const { exportAwardCatalogCsv } =
+    await import("../../../modules/fantasyOfficeAwardCatalog.js");
+  const { catalog } = JSON.parse(
+    await readFile(
+      new URL(
+        "../../../data/fantasy-office/awards/catalog.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  const csv = exportAwardCatalogCsv(catalog);
+  assert.match(csv, /Category ID/);
+  assert.match(csv, /Best Picture/);
+  assert.match(csv, /N\/A/);
+  assert.throws(() => parseAwardCatalogCsv(csv), /cannot be flattened/);
+});

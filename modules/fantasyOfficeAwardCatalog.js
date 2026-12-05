@@ -36,6 +36,10 @@ export function parseAwardCatalogCsv(csv) {
     throw new Error(
       "Use CSV columns: Award ID, Award, Nomination Points, Winner Points.",
     );
+  if (field("category") >= 0 && rows.some((row) => row[field("category")]))
+    throw new Error(
+      "Category rules must be imported from the reviewed Rules source; they cannot be flattened into giver points.",
+    );
   const seen = new Set();
   const ids = new Set();
   const awards = rows.map((row) => {
@@ -86,4 +90,43 @@ export function planAwardCatalogImport(rows, catalog) {
       );
     return { ...row, id: existing?.id || "" };
   });
+}
+
+export function exportAwardCatalogCsv(catalog) {
+  const quote = (value) => `"${String(value).replaceAll('"', '""')}"`;
+  const hasCategories = catalog.some((award) => award.categories?.length);
+  const rows = [
+    hasCategories
+      ? [
+          "Award ID",
+          "Award",
+          "Nomination Points",
+          "Winner Points",
+          "Category ID",
+          "Category",
+          "Class",
+        ]
+      : ["Award ID", "Award", "Nomination Points", "Winner Points"],
+  ];
+  for (const award of catalog) {
+    if (award.categories?.length) {
+      for (const category of award.categories)
+        rows.push([
+          award.id,
+          award.name,
+          category.nominationPoints ?? "N/A",
+          category.winnerPoints ?? "N/A",
+          category.id,
+          category.name,
+          category.pointClass,
+        ]);
+    } else
+      rows.push([
+        award.id,
+        award.name,
+        award.nominationPoints ?? "",
+        award.winnerPoints ?? "",
+      ]);
+  }
+  return rows.map((row) => row.map(quote).join(",")).join("\r\n");
 }

@@ -21,7 +21,7 @@ function points(value) {
   return number;
 }
 export async function readAwards(env, year) {
-  const [types, rules, entries] = await Promise.all([
+  const [types, rules, entries, categoryQuery] = await Promise.all([
     env.DB.prepare(
       "SELECT id, name FROM fantasy_office_award_types ORDER BY name, id",
     ).all(),
@@ -31,21 +31,34 @@ export async function readAwards(env, year) {
       .bind(year)
       .all(),
     env.DB.prepare(
-      "SELECT id, movie_id AS movieId, award_id AS awardId, category, nominee, winner FROM fantasy_office_award_entries WHERE year = ? ORDER BY created_at, id",
+      "SELECT id, movie_id AS movieId, award_id AS awardId, category_id AS categoryId, category, nominee, winner FROM fantasy_office_award_entries WHERE year = ? ORDER BY created_at, id",
+    )
+      .bind(year)
+      .all(),
+    env.DB.prepare(
+      "SELECT c.id, c.award_id AS awardId, c.name, r.point_class AS pointClass, r.nomination_points AS nominationPoints, r.winner_points AS winnerPoints FROM fantasy_office_award_categories c JOIN fantasy_office_award_category_rules r ON r.category_id = c.id WHERE r.year = ? ORDER BY c.name, c.id",
     )
       .bind(year)
       .all(),
   ]);
   const catalog = (types.results || []).map((type) => ({
     ...type,
+    categories: (categoryQuery.results || []).filter(
+      (category) => category.awardId === type.id,
+    ),
     ...(rules.results || []).find((rule) => rule.awardId === type.id),
   }));
   return {
     catalog,
     entries: (entries.results || []).map((entry) => {
-      const rule = catalog.find((type) => type.id === entry.awardId);
+      const award = catalog.find((type) => type.id === entry.awardId);
+      const category = award.categories.find(
+        (category) => category.id === entry.categoryId,
+      );
+      const rule = category || award;
       return {
         ...entry,
+        category: category?.name || entry.category,
         winner: Boolean(entry.winner),
         points: entry.winner ? rule.winnerPoints : rule.nominationPoints,
       };
@@ -127,7 +140,8 @@ export async function saveAward(
     }
     const movieId = text(body.movieId, "Movie");
     const awardId = text(body.awardId, "Award");
-    const category = text(body.category, "Category", false);
+    let category = text(body.category, "Category", false);
+    let categoryId = null;
     const nominee = text(body.nominee, "Nominee", false);
     if (typeof body.winner !== "boolean")
       fail(400, "Winner must be true or false.");
@@ -147,23 +161,43 @@ export async function saveAward(
         .first())
     )
       fail(400, "Configure this award's points for this season first.");
-    const duplicate = await env.DB.prepare(
-      "SELECT id FROM fantasy_office_award_entries WHERE year = ? AND movie_id = ? AND award_id = ? AND category = ? AND nominee = ?",
+    const categoryRules = await env.DB.prepare(
+      "SELECT c.id, c.name, r.nomination_points, r.winner_points FROM fantasy_office_award_categories c JOIN fantasy_office_award_category_rules r ON r.category_id = c.id WHERE c.award_id = ? AND r.year = ?",
     )
-      .bind(year, movieId, awardId, category, nominee)
+      .bind(awardId, year)
+      .all();
+    if (categoryRules.results?.length) {
+      const selected = categoryRules.results.find(
+        (rule) => rule.id === body.categoryId,
+      );
+      if (!selected) fail(400, "Select a category for this award giver.");
+      if (
+        (body.winner ? selected.winner_points : selected.nomination_points) ===
+        null
+      )
+        fail(400, "This category does not support that outcome.");
+      categoryId = selected.id;
+      category = selected.name;
+    } else if (body.categoryId)
+      fail(400, "Category is not configured for this award giver and season.");
+    const duplicate = await env.DB.prepare(
+      "SELECT id FROM fantasy_office_award_entries WHERE year = ? AND movie_id = ? AND award_id = ? AND (category = ? OR (category_id IS NOT NULL AND category_id = ?)) AND nominee = ?",
+    )
+      .bind(year, movieId, awardId, category, categoryId, nominee)
       .first();
     if (duplicate && duplicate.id !== id)
       fail(409, "This nomination already exists.");
     id ||= crypto.randomUUID();
     await env.DB.batch([
       env.DB.prepare(
-        "INSERT INTO fantasy_office_award_entries (id, year, movie_id, award_id, category, nominee, winner) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET movie_id = excluded.movie_id, award_id = excluded.award_id, category = excluded.category, nominee = excluded.nominee, winner = excluded.winner, updated_at = CURRENT_TIMESTAMP",
+        "INSERT INTO fantasy_office_award_entries (id, year, movie_id, award_id, category, category_id, nominee, winner) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET movie_id = excluded.movie_id, award_id = excluded.award_id, category = excluded.category, category_id = excluded.category_id, nominee = excluded.nominee, winner = excluded.winner, updated_at = CURRENT_TIMESTAMP",
       ).bind(
         id,
         year,
         movieId,
         awardId,
         category,
+        categoryId,
         nominee,
         body.winner ? 1 : 0,
       ),
@@ -172,6 +206,7 @@ export async function saveAward(
         movieId,
         awardId,
         category,
+        categoryId,
         nominee,
         winner: body.winner,
       }),

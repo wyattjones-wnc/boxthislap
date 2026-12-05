@@ -1,5 +1,6 @@
 import { ListFilter } from "lucide-react";
 import {
+  exportAwardCatalogCsv,
   parseAwardCatalogCsv,
   planAwardCatalogImport,
 } from "../../../modules/fantasyOfficeAwardCatalog.js";
@@ -15,9 +16,17 @@ interface Movie {
   movie: string;
   manager: string;
 }
+interface AwardCategory {
+  id: string;
+  name: string;
+  pointClass: string;
+  nominationPoints: number | null;
+  winnerPoints: number | null;
+}
 interface Award {
   id: string;
   name: string;
+  categories?: AwardCategory[];
   nominationPoints?: number;
   winnerPoints?: number;
 }
@@ -26,6 +35,7 @@ interface Entry {
   movieId: string;
   awardId: string;
   category: string;
+  categoryId?: string | null;
   nominee: string;
   winner: boolean;
   points: number;
@@ -422,21 +432,7 @@ export function FantasyOfficeAwards({
               type="button"
               className="action-button secondary-action"
               onClick={() => {
-                const csv = [
-                  "Award ID,Award,Nomination Points,Winner Points",
-                  ...data.catalog.map((award) =>
-                    [
-                      award.id,
-                      award.name,
-                      award.nominationPoints ?? "",
-                      award.winnerPoints ?? "",
-                    ]
-                      .map(
-                        (value) => `"${String(value).replaceAll('"', '""')}"`,
-                      )
-                      .join(","),
-                  ),
-                ].join("\r\n");
+                const csv = exportAwardCatalogCsv(data.catalog);
                 const url = URL.createObjectURL(
                   new Blob([csv], { type: "text/csv" }),
                 );
@@ -454,10 +450,26 @@ export function FantasyOfficeAwards({
               <div className={styles.catalogRow} key={award.id}>
                 <strong>{award.name}</strong>
                 <span>
-                  {award.nominationPoints === undefined
-                    ? "Points not configured for this season"
-                    : `${award.nominationPoints} nominated · ${award.winnerPoints} winner`}
+                  {award.categories?.length
+                    ? `${award.categories.length} categories`
+                    : award.nominationPoints === undefined
+                      ? "Points not configured for this season"
+                      : `${award.nominationPoints} nominated · ${award.winnerPoints} winner`}
                 </span>
+                {!!award.categories?.length && (
+                  <details>
+                    <summary>Category points</summary>
+                    {award.categories.map((category) => (
+                      <div className={styles.catalogRow} key={category.id}>
+                        <strong>{category.name}</strong>
+                        <span>
+                          {category.nominationPoints ?? "N/A"} nominated ·{" "}
+                          {category.winnerPoints ?? "N/A"} winner
+                        </span>
+                      </div>
+                    ))}
+                  </details>
+                )}
                 {canEdit && (
                   <button
                     type="button"
@@ -542,10 +554,17 @@ function AwardEditor({
   const [awardId, setAwardId] = useState(
     editor.kind === "entry" ? editor.entry?.awardId || "" : "",
   );
+  const [categoryId, setCategoryId] = useState(
+    editor.kind === "entry" ? editor.entry?.categoryId || "" : "",
+  );
   const [winner, setWinner] = useState(
     editor.kind === "entry" && Boolean(editor.entry?.winner),
   );
   const selectedAward = data.catalog.find((award) => award.id === awardId);
+  const selectedCategory = selectedAward?.categories?.find(
+    (category) => category.id === categoryId,
+  );
+  const selectedRule = selectedCategory || selectedAward;
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setMessage("");
@@ -561,10 +580,23 @@ function AwardEditor({
         setMessage("Select a drafted movie and an award from the options.");
         return;
       }
+      if (selectedAward?.categories?.length && !selectedCategory) {
+        setMessage("Select a category for this award giver.");
+        return;
+      }
+      if (
+        selectedRule &&
+        (winner ? selectedRule.winnerPoints : selectedRule.nominationPoints) ===
+          null
+      ) {
+        setMessage("This category does not support that outcome.");
+        return;
+      }
       save({
         movieId,
         awardId,
-        category: form.get("category"),
+        ...(selectedCategory ? { categoryId: selectedCategory.id } : {}),
+        category: selectedCategory?.name || form.get("category"),
         nominee: form.get("nominee"),
         winner,
       });
@@ -616,28 +648,33 @@ function AwardEditor({
                 defaultValue={editor.award?.name || ""}
               />
             </FloatingField>
-            <FloatingField label="Nomination points">
-              <input
-                name="nominationPoints"
-                type="number"
-                min={0}
-                max={1000000}
-                step="any"
-                required
-                defaultValue={editor.award?.nominationPoints}
-              />
-            </FloatingField>
-            <FloatingField label="Winner points">
-              <input
-                name="winnerPoints"
-                type="number"
-                min={0}
-                max={1000000}
-                step="any"
-                required
-                defaultValue={editor.award?.winnerPoints}
-              />
-            </FloatingField>
+            {!!editor.award?.categories?.length && (
+              <p>Points are configured separately for each category.</p>
+            )}
+            <div hidden={Boolean(editor.award?.categories?.length)}>
+              <FloatingField label="Nomination points">
+                <input
+                  name="nominationPoints"
+                  type="number"
+                  min={0}
+                  max={1000000}
+                  step="any"
+                  required
+                  defaultValue={editor.award?.nominationPoints}
+                />
+              </FloatingField>
+              <FloatingField label="Winner points">
+                <input
+                  name="winnerPoints"
+                  type="number"
+                  min={0}
+                  max={1000000}
+                  step="any"
+                  required
+                  defaultValue={editor.award?.winnerPoints}
+                />
+              </FloatingField>
+            </div>
             <p>
               Winner points are the total for a winning entry, replacing
               nomination points.
@@ -677,15 +714,39 @@ function AwardEditor({
                 .filter((award) => award.nominationPoints !== undefined)
                 .map((award) => ({ id: award.id, label: award.name }))}
               value={awardId}
-              change={setAwardId}
+              change={(id) => {
+                setAwardId(id);
+                setCategoryId("");
+                setWinner(false);
+              }}
             />
-            <FloatingField label="Category">
-              <input
-                name="category"
-                maxLength={200}
-                defaultValue={editor.entry?.category || ""}
+            {selectedAward?.categories?.length ? (
+              <SearchPicker
+                key={awardId}
+                label="Category"
+                options={selectedAward.categories.map((category) => ({
+                  id: category.id,
+                  label: category.name,
+                }))}
+                value={categoryId}
+                change={(id) => {
+                  setCategoryId(id);
+                  const rule = selectedAward.categories?.find(
+                    (category) => category.id === id,
+                  );
+                  if (rule?.nominationPoints === null) setWinner(true);
+                  else if (rule?.winnerPoints === null) setWinner(false);
+                }}
               />
-            </FloatingField>
+            ) : (
+              <FloatingField label="Category">
+                <input
+                  name="category"
+                  maxLength={200}
+                  defaultValue={editor.entry?.category || ""}
+                />
+              </FloatingField>
+            )}
             <FloatingField label="Nominee">
               <input
                 name="nominee"
@@ -697,17 +758,26 @@ function AwardEditor({
               <input
                 type="checkbox"
                 checked={winner}
+                disabled={Boolean(
+                  selectedCategory &&
+                  (selectedCategory.nominationPoints === null ||
+                    selectedCategory.winnerPoints === null),
+                )}
                 onChange={(event) => setWinner(event.target.checked)}
               />{" "}
               Winner
             </label>
-            {selectedAward && (
-              <p>
-                {winner
-                  ? selectedAward.winnerPoints
-                  : selectedAward.nominationPoints}{" "}
-                points
-              </p>
+            {selectedAward?.categories?.length && !selectedCategory ? (
+              <p>Select a category to see its points.</p>
+            ) : (
+              selectedRule && (
+                <p>
+                  {(winner
+                    ? selectedRule.winnerPoints
+                    : selectedRule.nominationPoints) ?? "N/A"}{" "}
+                  points
+                </p>
+              )
             )}
           </>
         )}

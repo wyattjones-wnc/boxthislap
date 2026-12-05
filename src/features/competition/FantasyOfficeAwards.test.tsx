@@ -361,3 +361,83 @@ it("reveals filters, combines them, and restores groups when cleared", async () 
   expect(screen.getByLabelText("Academy Awards nominations")).toBeTruthy();
   expect(screen.getByLabelText("Festival nominations")).toBeTruthy();
 });
+
+it("searches imported categories and saves category IDs with the correct points", async () => {
+  const user = userEvent.setup();
+  const awards = [
+    {
+      ...catalog[0],
+      nominationPoints: 0,
+      winnerPoints: 0,
+      categories: [
+        {
+          id: "picture",
+          name: "Best Picture",
+          pointClass: "A",
+          nominationPoints: 50,
+          winnerPoints: 100,
+        },
+        {
+          id: "sound",
+          name: "Best Sound",
+          pointClass: "C",
+          nominationPoints: 15,
+          winnerPoints: 50,
+        },
+      ],
+    },
+  ];
+  const writes = renderAwards([], true, awards);
+  await screen.findByText("No nominations recorded.");
+  await user.click(screen.getByRole("button", { name: "Add nomination" }));
+  await user.type(screen.getByRole("combobox", { name: "Movie" }), "Alpha");
+  await user.click(screen.getByRole("option", { name: "Alpha · Manager One" }));
+  await user.type(screen.getByRole("combobox", { name: "Award" }), "Acad");
+  await user.click(screen.getByRole("option", { name: "Academy Awards" }));
+  await user.type(
+    screen.getByRole("combobox", { name: "Category" }),
+    "Picture",
+  );
+  expect(screen.queryByRole("option", { name: "Best Sound" })).toBeNull();
+  await user.click(screen.getByRole("option", { name: "Best Picture" }));
+  expect(screen.getByText("50 points")).toBeTruthy();
+  await user.click(screen.getByLabelText("Winner"));
+  expect(screen.getByText("100 points")).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(writes).toHaveLength(1));
+  expect(writes[0].body).toMatchObject({
+    awardId: "award-1",
+    categoryId: "picture",
+    category: "Best Picture",
+    winner: true,
+  });
+});
+
+it("sets winner-only categories to the supported outcome", async () => {
+  const user = userEvent.setup();
+  const awards = [
+    {
+      ...catalog[0],
+      categories: [
+        {
+          id: "film",
+          name: "Best Film",
+          pointClass: "A",
+          nominationPoints: null,
+          winnerPoints: 20,
+        },
+      ],
+    },
+  ];
+  renderAwards([], true, awards);
+  await screen.findByText("No nominations recorded.");
+  await user.click(screen.getByRole("button", { name: "Add nomination" }));
+  await user.type(screen.getByRole("combobox", { name: "Award" }), "Acad");
+  await user.click(screen.getByRole("option", { name: "Academy Awards" }));
+  await user.type(screen.getByRole("combobox", { name: "Category" }), "Film");
+  await user.click(screen.getByRole("option", { name: "Best Film" }));
+  const winner = screen.getByLabelText("Winner") as HTMLInputElement;
+  expect(winner.checked).toBe(true);
+  expect(winner.disabled).toBe(true);
+  expect(screen.getByText("20 points")).toBeTruthy();
+});

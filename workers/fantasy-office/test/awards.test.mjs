@@ -394,3 +394,92 @@ test("category CSV export preserves rules and cannot be accidentally flattened",
   assert.match(csv, /N\/A/);
   assert.throws(() => parseAwardCatalogCsv(csv), /cannot be flattened/);
 });
+
+test("award settings edit stable category identities and season-specific points with administrator protection", async (t) => {
+  const { request, sqlite } = await setup(t);
+  const organization = await request("admin/seasons/2026/award-types", "POST", {
+    name: "Organization",
+    nominationPoints: 0,
+    winnerPoints: 0,
+  });
+  const rule = {
+    awardId: organization.id,
+    name: "Best Picture",
+    nominationPoints: 50,
+    winnerPoints: 100,
+  };
+  await request("admin/seasons/2026/award-categories", "POST", rule, "", 401);
+  const category = await request(
+    "admin/seasons/2026/award-categories",
+    "POST",
+    rule,
+  );
+  const entry = await request("admin/seasons/2026/award-entries", "POST", {
+    movieId: "movie-1",
+    awardId: organization.id,
+    categoryId: category.id,
+    winner: false,
+    nominee: "",
+  });
+  await request(`admin/seasons/2026/award-categories/${category.id}`, "PUT", {
+    ...rule,
+    name: "Renamed Picture",
+    nominationPoints: 60,
+    winnerPoints: 120,
+  });
+  const data = await request("seasons/2026/awards");
+  assert.equal(data.catalog[0].categories[0].id, category.id);
+  assert.equal(data.entries[0].id, entry.id);
+  assert.equal(data.entries[0].category, "Renamed Picture");
+  assert.equal(data.entries[0].points, 60);
+  await request(
+    `admin/seasons/2026/award-categories/${category.id}`,
+    "PUT",
+    { ...rule, nominationPoints: null },
+    "admin",
+    409,
+  );
+  await request(
+    "admin/seasons/2026/award-categories",
+    "POST",
+    { ...rule, name: "renamed picture" },
+    "admin",
+    409,
+  );
+  await request(
+    "admin/seasons/2026/award-categories",
+    "POST",
+    { ...rule, nominationPoints: null, winnerPoints: null },
+    "admin",
+    400,
+  );
+  await request(
+    `admin/seasons/2025/award-categories/${category.id}`,
+    "PUT",
+    rule,
+    "admin",
+    409,
+  );
+  await request(`admin/seasons/2027/award-types/${organization.id}`, "PUT", {
+    name: "Organization",
+    nominationPoints: 0,
+    winnerPoints: 0,
+  });
+  await request(`admin/seasons/2027/award-categories/${category.id}`, "PUT", {
+    ...rule,
+    nominationPoints: 10,
+  });
+  assert.equal((await request("seasons/2026/awards")).entries[0].points, 60);
+  assert.equal(
+    (await request("seasons/2027/awards")).catalog[0].categories[0]
+      .nominationPoints,
+    10,
+  );
+  assert.ok(
+    sqlite
+      .prepare(
+        "SELECT COUNT(*) AS count FROM fantasy_office_audit_log WHERE action = 'save_award_category'",
+      )
+      .get().count >= 3,
+  );
+});

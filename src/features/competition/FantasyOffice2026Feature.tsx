@@ -215,7 +215,7 @@ export function FantasyOffice2026Page({
 
   return (
     <>
-      {heading(`2026 ${titleCase(mode)}`)}
+      {mode !== "awards" && heading(`2026 ${titleCase(mode)}`)}
       {mode === "draft" ? <DraftView draft={data.draft} /> : null}
       {mode === "movies" ? <MoviesView movies={data.movies} /> : null}
       {mode === "results" ? <ResultsView data={data} /> : null}

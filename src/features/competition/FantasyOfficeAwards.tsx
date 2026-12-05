@@ -1,4 +1,4 @@
-import { ListFilter } from "lucide-react";
+import { ArrowLeft, ListFilter, Pencil, Plus, Settings } from "lucide-react";
 import {
   exportAwardCatalogCsv,
   parseAwardCatalogCsv,
@@ -45,7 +45,9 @@ interface AwardsData {
   entries: Entry[];
 }
 type Editor =
-  { kind: "entry"; entry?: Entry } | { kind: "award"; award?: Award };
+  | { kind: "entry"; entry?: Entry }
+  | { kind: "award"; award?: Award }
+  | { kind: "category"; award: Award; category?: AwardCategory };
 async function request<T>(
   year: number,
   path = "awards",
@@ -89,6 +91,8 @@ export function FantasyOfficeAwards({
   movies: Movie[];
   canEdit?: boolean;
 }) {
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const inSettings = canEdit && settingsOpen;
   const filterId = useId();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [awardFilter, setAwardFilter] = useState("");
@@ -198,35 +202,79 @@ export function FantasyOfficeAwards({
 
   return (
     <section className={styles.panel} aria-label="Fantasy Office awards">
-      <header className={styles.actions}>
-        <h3>Awards</h3>
-        <div className={styles.actions}>
-          <button
-            type="button"
-            className={`icon-action-button${hasFilters ? " is-active" : ""}`}
-            aria-label="Filters"
-            title="Filters"
-            aria-expanded={filtersOpen}
-            aria-controls={filterId}
-            onClick={() => setFiltersOpen(!filtersOpen)}
-          >
-            <ListFilter aria-hidden="true" />
-          </button>
-          {canEdit && (
-            <button
-              type="button"
-              className="action-button"
-              onClick={() => open({ kind: "entry" })}
-              disabled={!data}
-            >
-              Add nomination
-            </button>
+      <header className={`league-detail-heading ${styles.header}`}>
+        <div>
+          <h2>Fantasy Office</h2>
+          <p>
+            {year} Awards{inSettings ? " Settings" : ""}
+          </p>
+        </div>
+        <div className={styles.headerActions}>
+          {inSettings ? (
+            <>
+              <button
+                type="button"
+                className="icon-action-button"
+                aria-label="Back to awards"
+                title="Back to awards"
+                onClick={() => setSettingsOpen(false)}
+              >
+                <ArrowLeft aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="icon-action-button"
+                aria-label="Add organization"
+                title="Add organization"
+                onClick={() => open({ kind: "award" })}
+              >
+                <Plus aria-hidden="true" />
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className={`icon-action-button${hasFilters ? " is-active" : ""}`}
+                aria-label="Filters"
+                title="Filters"
+                aria-expanded={filtersOpen}
+                aria-controls={filterId}
+                onClick={() => setFiltersOpen(!filtersOpen)}
+              >
+                <ListFilter aria-hidden="true" />
+              </button>
+              {canEdit && (
+                <>
+                  <button
+                    type="button"
+                    className="icon-action-button"
+                    aria-label="Add nomination"
+                    title="Add nomination"
+                    onClick={() => open({ kind: "entry" })}
+                    disabled={!data}
+                  >
+                    <Plus aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-action-button"
+                    aria-label="Award settings"
+                    title="Award settings"
+                    onClick={() => setSettingsOpen(true)}
+                    disabled={!data}
+                  >
+                    <Settings aria-hidden="true" />
+                  </button>
+                </>
+              )}
+            </>
           )}
         </div>
       </header>
       <div
         id={filterId}
-        hidden={!filtersOpen}
+        hidden={!filtersOpen || inSettings}
         role="group"
         aria-label="Award filters"
       >
@@ -323,171 +371,210 @@ export function FantasyOfficeAwards({
       {query.error && <p role="alert">{query.error.message}</p>}
       {data && (
         <>
-          {!data.entries.length && <p>No nominations recorded.</p>}
-          {data.entries.length > 0 && !filteredEntries.length && (
-            <p role="status">No nominations match these filters.</p>
-          )}
-          {hasFilters && (
-            <p role="status">
-              {filteredEntries.length} of {data.entries.length} nominations
-            </p>
-          )}
-          <div className={styles.groups}>
-            {awardGroups.map(([awardId, entries]) => (
-              <details key={awardId} className={styles.group}>
-                <summary
-                  aria-label={`${awardsById.get(awardId)?.name || "Award unavailable"} nominations`}
-                >
-                  <strong>
-                    {awardsById.get(awardId)?.name || "Award unavailable"}
-                  </strong>
-                  <span>
-                    {entries.length}{" "}
-                    {entries.length === 1 ? "nomination" : "nominations"} ·{" "}
-                    {entries.filter((entry) => entry.winner).length}{" "}
-                    {entries.filter((entry) => entry.winner).length === 1
-                      ? "winner"
-                      : "winners"}{" "}
-                    · {entries.reduce((sum, entry) => sum + entry.points, 0)}{" "}
-                    points
-                  </span>
-                </summary>
-                <div className={styles.entries}>
-                  {entries.map((entry) => (
-                    <article key={entry.id}>
+          {!inSettings && (
+            <>
+              {!data.entries.length && <p>No nominations recorded.</p>}
+              {data.entries.length > 0 && !filteredEntries.length && (
+                <p role="status">No nominations match these filters.</p>
+              )}
+              {hasFilters && (
+                <p role="status">
+                  {filteredEntries.length} of {data.entries.length} nominations
+                </p>
+              )}
+              <div className={styles.groups}>
+                {awardGroups.map(([awardId, entries]) => (
+                  <details key={awardId} className={styles.group}>
+                    <summary
+                      aria-label={`${awardsById.get(awardId)?.name || "Award unavailable"} nominations`}
+                    >
                       <strong>
-                        {movies.find((movie) => movie.id === entry.movieId)
-                          ?.movie || "Movie unavailable"}
+                        {awardsById.get(awardId)?.name || "Award unavailable"}
                       </strong>
-                      <span>{moviesById.get(entry.movieId)?.manager}</span>
                       <span>
-                        {[entry.category, entry.nominee]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </span>
-                      <span>
-                        {entry.winner ? "Winner" : "Nominated"} · {entry.points}{" "}
+                        {entries.length}{" "}
+                        {entries.length === 1 ? "nomination" : "nominations"} ·{" "}
+                        {entries.filter((entry) => entry.winner).length}{" "}
+                        {entries.filter((entry) => entry.winner).length === 1
+                          ? "winner"
+                          : "winners"}{" "}
+                        ·{" "}
+                        {entries.reduce((sum, entry) => sum + entry.points, 0)}{" "}
                         points
                       </span>
-                      {canEdit && (
-                        <button
-                          className="action-button secondary-action"
-                          type="button"
-                          onClick={() => open({ kind: "entry", entry })}
+                    </summary>
+                    <div className={styles.entries}>
+                      {entries.map((entry) => (
+                        <article
+                          className={styles.nominationRow}
+                          key={entry.id}
                         >
-                          Edit nomination
-                        </button>
+                          <div className={styles.movieTitle}>
+                            <strong>
+                              {movies.find(
+                                (movie) => movie.id === entry.movieId,
+                              )?.movie || "Movie unavailable"}
+                            </strong>
+                            <span>
+                              {moviesById.get(entry.movieId)?.manager}
+                            </span>
+                          </div>
+                          <span className={styles.nominationCategory}>
+                            {[entry.category, entry.nominee]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </span>
+                          <span className={styles.nominationScore}>
+                            {entry.winner ? "Winner" : "Nominated"} ·{" "}
+                            {entry.points} points
+                          </span>
+                          {canEdit && (
+                            <button
+                              className="icon-action-button"
+                              type="button"
+                              aria-label="Edit nomination"
+                              title="Edit nomination"
+                              onClick={() => open({ kind: "entry", entry })}
+                            >
+                              <Pencil aria-hidden="true" />
+                            </button>
+                          )}
+                        </article>
+                      ))}
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </>
+          )}
+          {inSettings && (
+            <section aria-label="Award catalog" className={styles.groups}>
+              {inSettings && (
+                <details>
+                  <summary>Import / export</summary>
+                  {canEdit && (
+                    <>
+                      <FloatingField label="Import awards CSV">
+                        <input
+                          type="file"
+                          accept=".csv,text/csv"
+                          disabled={importMutation.isPending}
+                          onChange={(event) => {
+                            const file = event.target.files?.[0];
+                            if (file) importMutation.mutate(file);
+                            event.target.value = "";
+                          }}
+                        />
+                      </FloatingField>
+                      <p>
+                        CSV columns: Award ID, Award, Nomination Points, Winner
+                        Points. Leave IDs blank for new awards. Keep existing
+                        IDs when renaming.
+                      </p>
+                      {importMutation.isPending && (
+                        <p role="status">Importing awards…</p>
                       )}
-                    </article>
-                  ))}
-                </div>
-              </details>
-            ))}
-          </div>
-          <details>
-            <summary>Award catalog</summary>
-            {canEdit && (
-              <>
-                <div className={styles.actions}>
+                      {importMutation.error && (
+                        <p role="alert">
+                          {importMutation.error.message} Earlier rows may have
+                          saved; reimport to continue.
+                        </p>
+                      )}
+                      {importMutation.isSuccess && (
+                        <p role="status">Awards imported.</p>
+                      )}
+                    </>
+                  )}
                   <button
                     type="button"
-                    className="action-button"
-                    onClick={() => open({ kind: "award" })}
-                  >
-                    Add award
-                  </button>
-                </div>
-                <FloatingField label="Import awards CSV">
-                  <input
-                    type="file"
-                    accept=".csv,text/csv"
-                    disabled={importMutation.isPending}
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      if (file) importMutation.mutate(file);
-                      event.target.value = "";
+                    className="action-button secondary-action"
+                    onClick={() => {
+                      const csv = exportAwardCatalogCsv(data.catalog);
+                      const url = URL.createObjectURL(
+                        new Blob([csv], { type: "text/csv" }),
+                      );
+                      const link = document.createElement("a");
+                      link.href = url;
+                      link.download = `fantasy-office-${year}-awards.csv`;
+                      link.click();
+                      URL.revokeObjectURL(url);
                     }}
-                  />
-                </FloatingField>
-                <p>
-                  CSV columns: Award ID, Award, Nomination Points, Winner
-                  Points. Leave IDs blank for new awards. Keep existing IDs when
-                  renaming.
-                </p>
-                {importMutation.isPending && (
-                  <p role="status">Importing awards…</p>
-                )}
-                {importMutation.error && (
-                  <p role="alert">
-                    {importMutation.error.message} Earlier rows may have saved;
-                    reimport to continue.
-                  </p>
-                )}
-                {importMutation.isSuccess && (
-                  <p role="status">Awards imported.</p>
-                )}
-              </>
-            )}
-            <button
-              type="button"
-              className="action-button secondary-action"
-              onClick={() => {
-                const csv = exportAwardCatalogCsv(data.catalog);
-                const url = URL.createObjectURL(
-                  new Blob([csv], { type: "text/csv" }),
-                );
-                const link = document.createElement("a");
-                link.href = url;
-                link.download = `fantasy-office-${year}-awards.csv`;
-                link.click();
-                URL.revokeObjectURL(url);
-              }}
-            >
-              Export awards CSV
-            </button>
-            {!data.catalog.length && <p>No awards configured.</p>}
-            {data.catalog.map((award) => (
-              <div className={styles.catalogRow} key={award.id}>
-                <strong>{award.name}</strong>
-                <span>
-                  {award.categories?.length
-                    ? `${award.categories.length} categories`
-                    : award.nominationPoints === undefined
-                      ? "Points not configured for this season"
-                      : `${award.nominationPoints} nominated · ${award.winnerPoints} winner`}
-                </span>
-                {!!award.categories?.length && (
-                  <details>
-                    <summary>Category points</summary>
-                    {award.categories.map((category) => (
-                      <div className={styles.catalogRow} key={category.id}>
+                  >
+                    Export awards CSV
+                  </button>
+                </details>
+              )}
+              {!data.catalog.length && <p>No awards configured.</p>}
+              {data.catalog.map((award) => (
+                <details className={styles.group} key={award.id}>
+                  <summary aria-label={`${award.name} awards`}>
+                    <strong>{award.name}</strong>
+                    <span>{award.categories?.length || 0} awards</span>
+                  </summary>
+                  {inSettings && (
+                    <div className={styles.organizationActions}>
+                      <button
+                        type="button"
+                        className="icon-action-button"
+                        aria-label={`Edit ${award.name}`}
+                        title="Edit organization"
+                        onClick={() => open({ kind: "award", award })}
+                      >
+                        <Pencil aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        className="icon-action-button"
+                        aria-label={`Add award to ${award.name}`}
+                        title="Add award"
+                        onClick={() => open({ kind: "category", award })}
+                      >
+                        <Plus aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+                  {award.categories?.length ? (
+                    award.categories.map((category) => (
+                      <div className={styles.awardRow} key={category.id}>
                         <strong>{category.name}</strong>
                         <span>
                           {category.nominationPoints ?? "N/A"} nominated ·{" "}
                           {category.winnerPoints ?? "N/A"} winner
                         </span>
+                        {inSettings && (
+                          <button
+                            type="button"
+                            className="icon-action-button"
+                            aria-label={`Edit ${category.name}`}
+                            title="Edit award"
+                            onClick={() =>
+                              open({ kind: "category", award, category })
+                            }
+                          >
+                            <Pencil aria-hidden="true" />
+                          </button>
+                        )}
                       </div>
-                    ))}
-                  </details>
-                )}
-                {canEdit && (
-                  <button
-                    type="button"
-                    className="action-button secondary-action"
-                    onClick={() => open({ kind: "award", award })}
-                  >
-                    Edit {award.name}
-                  </button>
-                )}
-              </div>
-            ))}
-          </details>
+                    ))
+                  ) : (
+                    <p className={styles.awardRow}>
+                      {award.nominationPoints === undefined
+                        ? "Points not configured for this season"
+                        : `${award.nominationPoints} nominated · ${award.winnerPoints} winner`}
+                    </p>
+                  )}
+                </details>
+              ))}
+            </section>
+          )}
           {canEdit && editor && (
             <AwardEditor
               key={
                 editor.kind === "entry"
                   ? editor.entry?.id || "new-entry"
-                  : editor.award?.id || "new-award"
+                  : editor.kind === "category"
+                    ? editor.category?.id || `new-category-${editor.award.id}`
+                    : editor.award?.id || "new-award"
               }
               editor={editor}
               movies={movies}
@@ -498,9 +585,17 @@ export function FantasyOfficeAwards({
               error={mutation.error?.message}
               save={(body) => {
                 const id =
-                  editor.kind === "entry" ? editor.entry?.id : editor.award?.id;
+                  editor.kind === "entry"
+                    ? editor.entry?.id
+                    : editor.kind === "category"
+                      ? editor.category?.id
+                      : editor.award?.id;
                 const resource =
-                  editor.kind === "entry" ? "award-entries" : "award-types";
+                  editor.kind === "entry"
+                    ? "award-entries"
+                    : editor.kind === "category"
+                      ? "award-categories"
+                      : "award-types";
                 mutation.mutate({
                   path: `${resource}${id ? `/${encodeURIComponent(id)}` : ""}`,
                   method: id ? "PUT" : "POST",
@@ -565,11 +660,26 @@ function AwardEditor({
     (category) => category.id === categoryId,
   );
   const selectedRule = selectedCategory || selectedAward;
+  const [nominationAvailable, setNominationAvailable] = useState(
+    editor.kind !== "category" || editor.category?.nominationPoints !== null,
+  );
+  const [winnerAvailable, setWinnerAvailable] = useState(
+    editor.kind !== "category" || editor.category?.winnerPoints !== null,
+  );
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setMessage("");
     const form = new FormData(event.currentTarget);
-    if (editor.kind === "award") {
+    if (editor.kind === "category") {
+      save({
+        awardId: editor.award.id,
+        name: form.get("name"),
+        nominationPoints: nominationAvailable
+          ? Number(form.get("nominationPoints"))
+          : null,
+        winnerPoints: winnerAvailable ? Number(form.get("winnerPoints")) : null,
+      });
+    } else if (editor.kind === "award") {
       save({
         name: form.get("name"),
         nominationPoints: Number(form.get("nominationPoints")),
@@ -604,7 +714,14 @@ function AwardEditor({
   };
   return (
     <ContainedDialog
-      title={editor.kind === "award" ? "Award" : "Nomination"}
+      title={
+        editor.kind === "category"
+          ? "Award settings"
+          : editor.kind === "award"
+            ? "Organization"
+            : "Nomination"
+      }
+      description={editor.kind === "category" ? editor.award.name : undefined}
       close={close}
       footer={
         <div className={styles.actions}>
@@ -638,9 +755,62 @@ function AwardEditor({
       }
     >
       <form id={formId} className={styles.form} onSubmit={submit}>
-        {editor.kind === "award" ? (
+        {editor.kind === "category" ? (
           <>
             <FloatingField label="Award name">
+              <input
+                name="name"
+                required
+                maxLength={200}
+                defaultValue={editor.category?.name || ""}
+              />
+            </FloatingField>
+            <label>
+              <input
+                type="checkbox"
+                checked={nominationAvailable}
+                onChange={(event) =>
+                  setNominationAvailable(event.target.checked)
+                }
+              />{" "}
+              Nominations available
+            </label>
+            <FloatingField label="Nomination points">
+              <input
+                name="nominationPoints"
+                type="number"
+                min={0}
+                max={1000000}
+                step="any"
+                disabled={!nominationAvailable}
+                required={nominationAvailable}
+                defaultValue={editor.category?.nominationPoints ?? ""}
+              />
+            </FloatingField>
+            <label>
+              <input
+                type="checkbox"
+                checked={winnerAvailable}
+                onChange={(event) => setWinnerAvailable(event.target.checked)}
+              />{" "}
+              Wins available
+            </label>
+            <FloatingField label="Winner points">
+              <input
+                name="winnerPoints"
+                type="number"
+                min={0}
+                max={1000000}
+                step="any"
+                disabled={!winnerAvailable}
+                required={winnerAvailable}
+                defaultValue={editor.category?.winnerPoints ?? ""}
+              />
+            </FloatingField>
+          </>
+        ) : editor.kind === "award" ? (
+          <>
+            <FloatingField label="Organization name">
               <input
                 name="name"
                 required
@@ -651,7 +821,9 @@ function AwardEditor({
             {!!editor.award?.categories?.length && (
               <p>Points are configured separately for each category.</p>
             )}
-            <div hidden={Boolean(editor.award?.categories?.length)}>
+            <div
+              hidden={!editor.award || Boolean(editor.award.categories?.length)}
+            >
               <FloatingField label="Nomination points">
                 <input
                   name="nominationPoints"
@@ -659,8 +831,10 @@ function AwardEditor({
                   min={0}
                   max={1000000}
                   step="any"
-                  required
-                  defaultValue={editor.award?.nominationPoints}
+                  required={Boolean(
+                    editor.award && !editor.award.categories?.length,
+                  )}
+                  defaultValue={editor.award?.nominationPoints ?? 0}
                 />
               </FloatingField>
               <FloatingField label="Winner points">
@@ -670,15 +844,16 @@ function AwardEditor({
                   min={0}
                   max={1000000}
                   step="any"
-                  required
-                  defaultValue={editor.award?.winnerPoints}
+                  required={Boolean(
+                    editor.award && !editor.award.categories?.length,
+                  )}
+                  defaultValue={editor.award?.winnerPoints ?? 0}
                 />
               </FloatingField>
             </div>
-            <p>
-              Winner points are the total for a winning entry, replacing
-              nomination points.
-            </p>
+            {!!editor.award && !editor.award.categories?.length && (
+              <p>Winner points replace nomination points.</p>
+            )}
           </>
         ) : (
           <>
@@ -695,7 +870,7 @@ function AwardEditor({
                   className="action-button"
                   onClick={addAward}
                 >
-                  Add award
+                  Add organization
                 </button>
               </div>
             )}

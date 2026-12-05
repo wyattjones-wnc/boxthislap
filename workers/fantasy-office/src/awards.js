@@ -82,6 +82,70 @@ export async function saveAward(
   if (!season) fail(404, "Season was not found.");
   if (["complete", "frozen"].includes(season.status))
     fail(409, "This season is locked.");
+  if (resource === "award-categories") {
+    const awardId = text(body.awardId, "Organization");
+    const name = text(body.name, "Award name");
+    const nominationPoints =
+      body.nominationPoints === null ? null : points(body.nominationPoints);
+    const winnerPoints =
+      body.winnerPoints === null ? null : points(body.winnerPoints);
+    if (nominationPoints === null && winnerPoints === null)
+      fail(400, "Enable at least one award outcome.");
+    if (
+      !(await env.DB.prepare(
+        "SELECT award_id FROM fantasy_office_award_rules WHERE year = ? AND award_id = ?",
+      )
+        .bind(year, awardId)
+        .first())
+    )
+      fail(400, "Configure this organization for this season first.");
+    if (id) {
+      const existing = await env.DB.prepare(
+        "SELECT award_id FROM fantasy_office_award_categories WHERE id = ?",
+      )
+        .bind(id)
+        .first();
+      if (!existing) fail(404, "Award was not found.");
+      if (existing.award_id !== awardId)
+        fail(400, "An award cannot move to another organization.");
+    }
+    if (id && (nominationPoints === null || winnerPoints === null)) {
+      const used = await env.DB.prepare(
+        "SELECT id FROM fantasy_office_award_entries WHERE year = ? AND category_id = ? AND winner = ? LIMIT 1",
+      )
+        .bind(year, id, nominationPoints === null ? 0 : 1)
+        .first();
+      if (used)
+        fail(
+          409,
+          "Existing nominations use this outcome. Update those entries first.",
+        );
+    }
+    const duplicate = await env.DB.prepare(
+      "SELECT id FROM fantasy_office_award_categories WHERE award_id = ? AND name = ? COLLATE NOCASE",
+    )
+      .bind(awardId, name)
+      .first();
+    if (duplicate && duplicate.id !== id)
+      fail(409, "This organization already has an award with that name.");
+    id ||= crypto.randomUUID();
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO fantasy_office_award_categories (id, award_id, name) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name",
+      ).bind(id, awardId, name),
+      env.DB.prepare(
+        "INSERT INTO fantasy_office_award_category_rules (year, category_id, nomination_points, winner_points) VALUES (?, ?, ?, ?) ON CONFLICT(year, category_id) DO UPDATE SET nomination_points = excluded.nomination_points, winner_points = excluded.winner_points",
+      ).bind(year, id, nominationPoints, winnerPoints),
+      audit(env, year, actor, "save_award_category", {
+        id,
+        awardId,
+        name,
+        nominationPoints,
+        winnerPoints,
+      }),
+    ]);
+    return { id };
+  }
   if (resource === "award-types") {
     const name = text(body.name, "Award name");
     const nominationPoints = points(body.nominationPoints);

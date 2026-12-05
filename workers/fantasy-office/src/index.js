@@ -55,7 +55,7 @@ export default {
       }
 
       const awardsMatch = url.pathname.match(
-        /^\/api\/(admin\/)?seasons\/(\d{4})\/(awards|award-types|award-entries)(?:\/([^/]+))?$/,
+        /^\/api\/(admin\/)?seasons\/(\d{4})\/(awards|award-types|award-entries|award-categories)(?:\/([^/]+))?$/,
       );
       if (awardsMatch) {
         const [, adminPath, yearValue, resource, rawId] = awardsMatch;

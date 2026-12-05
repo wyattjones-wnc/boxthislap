@@ -151,11 +151,12 @@ it("renames an award without changing its ID", async () => {
   const user = userEvent.setup();
   const writes = renderAwards();
   await screen.findByText("No nominations recorded.");
-  await user.click(screen.getByText("Award catalog"));
+  await user.click(screen.getByRole("button", { name: "Award settings" }));
+  await user.click(screen.getByLabelText("Academy Awards awards"));
   await user.click(screen.getByRole("button", { name: "Edit Academy Awards" }));
   const dialog = screen.getByRole("dialog");
-  await user.clear(within(dialog).getByLabelText("Award name"));
-  await user.type(within(dialog).getByLabelText("Award name"), "Oscars");
+  await user.clear(within(dialog).getByLabelText("Organization name"));
+  await user.type(within(dialog).getByLabelText("Organization name"), "Oscars");
   await user.click(within(dialog).getByRole("button", { name: "Save" }));
   await waitFor(() => expect(writes).toHaveLength(1));
   expect(writes[0].path.endsWith("/award-types/award-1")).toBe(true);
@@ -166,7 +167,8 @@ it("imports sheet point values and preserves award IDs on rename", async () => {
   const user = userEvent.setup();
   const writes = renderAwards();
   await screen.findByText("No nominations recorded.");
-  await user.click(screen.getByText("Award catalog"));
+  await user.click(screen.getByRole("button", { name: "Award settings" }));
+  await user.click(screen.getByText("Import / export"));
   const file = new File(
     ["Award ID,Award,Nomination Points,Winner Points\naward-1,Oscars,10,50"],
     "awards.csv",
@@ -187,8 +189,7 @@ it("imports sheet point values and preserves award IDs on rename", async () => {
   });
 });
 
-it("shows nominations, winners, points, and the catalog without editing controls for visitors", async () => {
-  const user = userEvent.setup();
+it("shows nominations, winners, and points without editing controls for visitors", async () => {
   const writes = renderAwards(
     [
       {
@@ -206,8 +207,7 @@ it("shows nominations, winners, points, and the catalog without editing controls
   expect(await screen.findByText("Alpha")).toBeTruthy();
   expect(screen.getByText("Winner · 25 points")).toBeTruthy();
   expect(screen.getByText("Best picture · Producer")).toBeTruthy();
-  await user.click(screen.getByText("Award catalog"));
-  expect(screen.getByText("5 nominated · 25 winner")).toBeTruthy();
+
   expect(screen.queryByRole("button", { name: "Add nomination" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Edit nomination" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Add award" })).toBeNull();
@@ -238,19 +238,21 @@ it("opens Add nomination for an empty catalog and offers first-award setup", asy
     ).disabled,
   ).toBe(true);
   await user.click(
-    within(nomination).getByRole("button", { name: "Add award" }),
+    within(nomination).getByRole("button", { name: "Add organization" }),
   );
-  const award = screen.getByRole("dialog", { name: "Award" });
-  await user.type(within(award).getByLabelText("Award name"), "Festival");
-  await user.type(within(award).getByLabelText("Nomination points"), "5");
-  await user.type(within(award).getByLabelText("Winner points"), "20");
+  const award = screen.getByRole("dialog", { name: "Organization" });
+  await user.type(
+    within(award).getByLabelText("Organization name"),
+    "Festival",
+  );
+
   await user.click(within(award).getByRole("button", { name: "Save" }));
   await waitFor(() => expect(writes).toHaveLength(1));
   expect(writes[0].path.endsWith("/award-types")).toBe(true);
   expect(writes[0].body).toEqual({
     name: "Festival",
-    nominationPoints: 5,
-    winnerPoints: 20,
+    nominationPoints: 0,
+    winnerPoints: 0,
   });
 });
 
@@ -440,4 +442,79 @@ it("sets winner-only categories to the supported outcome", async () => {
   expect(winner.checked).toBe(true);
   expect(winner.disabled).toBe(true);
   expect(screen.getByText("20 points")).toBeTruthy();
+});
+
+it("uses icon-only nomination actions and opens editable award settings", async () => {
+  const user = userEvent.setup();
+  const awards = [
+    {
+      ...catalog[0],
+      categories: [
+        {
+          id: "picture",
+          name: "Best Picture",
+          pointClass: "A",
+          nominationPoints: 50,
+          winnerPoints: 100,
+        },
+      ],
+    },
+  ];
+  const writes = renderAwards(
+    [
+      {
+        id: "entry",
+        movieId: "movie-1",
+        awardId: "award-1",
+        category: "Best Picture",
+        categoryId: "picture",
+        nominee: "",
+        winner: false,
+        points: 50,
+      },
+    ],
+    true,
+    awards,
+  );
+  const add = await screen.findByRole("button", { name: "Add nomination" });
+  expect(add.textContent).toBe("");
+  expect(add.querySelector("svg")).toBeTruthy();
+  await user.click(await screen.findByLabelText("Academy Awards nominations"));
+  const edit = screen.getByRole("button", { name: "Edit nomination" });
+  expect(edit.textContent).toBe("");
+  expect(edit.querySelector("svg")).toBeTruthy();
+  const settings = screen.getByRole("button", { name: "Award settings" });
+  expect(settings.closest("header")).toBe(add.closest("header"));
+  await user.click(settings);
+  expect(screen.getByText("2027 Awards Settings")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Add nomination" })).toBeNull();
+  await user.click(screen.getByLabelText("Academy Awards awards"));
+  await user.click(screen.getByRole("button", { name: "Edit Best Picture" }));
+  const dialog = screen.getByRole("dialog", { name: "Award settings" });
+  await user.clear(within(dialog).getByLabelText("Award name"));
+  await user.type(
+    within(dialog).getByLabelText("Award name"),
+    "Picture renamed",
+  );
+  await user.clear(within(dialog).getByLabelText("Winner points"));
+  await user.type(within(dialog).getByLabelText("Winner points"), "125");
+  await user.click(within(dialog).getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(writes).toHaveLength(1));
+  expect(writes[0].path.endsWith("/award-categories/picture")).toBe(true);
+  expect(writes[0].body).toEqual({
+    awardId: "award-1",
+    name: "Picture renamed",
+    nominationPoints: 50,
+    winnerPoints: 125,
+  });
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  await user.click(screen.getByRole("button", { name: "Back to awards" }));
+  expect(screen.getByRole("button", { name: "Add nomination" })).toBeTruthy();
+});
+
+it("keeps editable settings unavailable to visitors", async () => {
+  renderAwards([], false);
+  await screen.findByText("No nominations recorded.");
+  expect(screen.queryByRole("button", { name: "Award settings" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Add organization" })).toBeNull();
 });

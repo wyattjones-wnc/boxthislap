@@ -357,3 +357,67 @@ describe("FantasyOffice2026Page", () => {
     expect(screen.getAllByRole("columnheader")).toHaveLength(8);
   });
 });
+
+it.each(["visitor", "manager", "admin"])(
+  "opens the Awards page with appropriate controls for %s",
+  async (role) => {
+    window.location.hash = "#fantasy-office-2026-awards";
+    if (role !== "visitor")
+      localStorage.setItem(
+        "boxThisLapManagerSession",
+        JSON.stringify({ managerId: "6", isAdmin: role === "admin" }),
+      );
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(
+      async (url) =>
+        new Response(
+          JSON.stringify(
+            String(url).endsWith("/awards")
+              ? {
+                  ok: true,
+                  catalog: [
+                    {
+                      id: "award",
+                      name: "Festival",
+                      nominationPoints: 5,
+                      winnerPoints: 20,
+                    },
+                  ],
+                  entries: [
+                    {
+                      id: "entry",
+                      movieId: "movie",
+                      awardId: "award",
+                      category: "Picture",
+                      nominee: "",
+                      winner: true,
+                      points: 20,
+                    },
+                  ],
+                }
+              : {
+                  ok: true,
+                  draft: [],
+                  movies: [{ id: "movie", movie: "Alpha", manager: "Manager" }],
+                  standings: [],
+                },
+          ),
+        ),
+    );
+    render(
+      <AppProviders>
+        <FantasyOffice2026Page mode="awards" />
+      </AppProviders>,
+    );
+    expect(await screen.findByText("Winner · 20 points")).toBeTruthy();
+    expect(screen.getByText("2026 Awards")).toBeTruthy();
+    expect(
+      Boolean(screen.queryByRole("button", { name: "Add nomination" })),
+    ).toBe(role === "admin");
+    expect(
+      Boolean(screen.queryByRole("button", { name: "Edit nomination" })),
+    ).toBe(role === "admin");
+    expect(
+      fetchMock.mock.calls.some(([url]) => String(url).includes("/api/admin/")),
+    ).toBe(false);
+  },
+);

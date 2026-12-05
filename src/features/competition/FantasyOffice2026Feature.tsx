@@ -171,7 +171,7 @@ function formatGross(value: number | null) {
 export function FantasyOffice2026Page({
   mode,
 }: {
-  mode: "draft" | "movies" | "results" | "manage";
+  mode: "draft" | "movies" | "results" | "manage" | "awards";
 }) {
   const { route, session } = useAppState();
   const admin = mode === "manage";
@@ -219,6 +219,13 @@ export function FantasyOffice2026Page({
       {mode === "draft" ? <DraftView draft={data.draft} /> : null}
       {mode === "movies" ? <MoviesView movies={data.movies} /> : null}
       {mode === "results" ? <ResultsView data={data} /> : null}
+      {mode === "awards" ? (
+        <FantasyOfficeAwards
+          year={2026}
+          movies={data.movies}
+          canEdit={isAdmin}
+        />
+      ) : null}
       {mode === "manage" ? <ManageView data={data} /> : null}
     </>
   );
@@ -424,7 +431,6 @@ function ManageView({ data }: { data: SeasonData }) {
   );
   return (
     <div className={styles.manage}>
-      <FantasyOfficeAwards year={2026} movies={data.movies} />
       <p className={styles.notice}>
         Source pages are discovered automatically from each movie title and the
         season year. Review the suggested matches below and mark each one as

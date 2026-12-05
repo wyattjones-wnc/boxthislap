@@ -72,9 +72,11 @@ async function request<T>(
 export function FantasyOfficeAwards({
   year,
   movies,
+  canEdit = false,
 }: {
   year: number;
   movies: Movie[];
+  canEdit?: boolean;
 }) {
   const [editor, setEditor] = useState<Editor | null>(null);
   const queryClient = useQueryClient();
@@ -129,16 +131,20 @@ export function FantasyOfficeAwards({
     <section className={styles.panel} aria-label="Fantasy Office awards">
       <header className={styles.actions}>
         <h3>Awards</h3>
-        <button
-          type="button"
-          className="action-button"
-          onClick={() => open({ kind: "entry" })}
-          disabled={
-            !data?.catalog.some((award) => award.nominationPoints !== undefined)
-          }
-        >
-          Add nomination
-        </button>
+        {canEdit && (
+          <button
+            type="button"
+            className="action-button"
+            onClick={() => open({ kind: "entry" })}
+            disabled={
+              !data?.catalog.some(
+                (award) => award.nominationPoints !== undefined,
+              )
+            }
+          >
+            Add nomination
+          </button>
+        )}
       </header>
       {query.isPending && <p role="status">Loading awards…</p>}
       {query.error && <p role="alert">{query.error.message}</p>}
@@ -165,51 +171,62 @@ export function FantasyOfficeAwards({
                   {entry.winner ? "Winner" : "Nominated"} · {entry.points}{" "}
                   points
                 </span>
-                <button
-                  className="action-button secondary-action"
-                  type="button"
-                  onClick={() => open({ kind: "entry", entry })}
-                >
-                  Edit nomination
-                </button>
+                {canEdit && (
+                  <button
+                    className="action-button secondary-action"
+                    type="button"
+                    onClick={() => open({ kind: "entry", entry })}
+                  >
+                    Edit nomination
+                  </button>
+                )}
               </article>
             ))}
           </div>
           <details>
             <summary>Award catalog</summary>
-            <div className={styles.actions}>
-              <button
-                type="button"
-                className="action-button"
-                onClick={() => open({ kind: "award" })}
-              >
-                Add award
-              </button>
-            </div>
-            <FloatingField label="Import awards CSV">
-              <input
-                type="file"
-                accept=".csv,text/csv"
-                disabled={importMutation.isPending}
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  if (file) importMutation.mutate(file);
-                  event.target.value = "";
-                }}
-              />
-            </FloatingField>
-            <p>
-              CSV columns: Award ID, Award, Nomination Points, Winner Points.
-              Leave IDs blank for new awards. Keep existing IDs when renaming.
-            </p>
-            {importMutation.isPending && <p role="status">Importing awards…</p>}
-            {importMutation.error && (
-              <p role="alert">
-                {importMutation.error.message} Earlier rows may have saved;
-                reimport to continue.
-              </p>
+            {canEdit && (
+              <>
+                <div className={styles.actions}>
+                  <button
+                    type="button"
+                    className="action-button"
+                    onClick={() => open({ kind: "award" })}
+                  >
+                    Add award
+                  </button>
+                </div>
+                <FloatingField label="Import awards CSV">
+                  <input
+                    type="file"
+                    accept=".csv,text/csv"
+                    disabled={importMutation.isPending}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) importMutation.mutate(file);
+                      event.target.value = "";
+                    }}
+                  />
+                </FloatingField>
+                <p>
+                  CSV columns: Award ID, Award, Nomination Points, Winner
+                  Points. Leave IDs blank for new awards. Keep existing IDs when
+                  renaming.
+                </p>
+                {importMutation.isPending && (
+                  <p role="status">Importing awards…</p>
+                )}
+                {importMutation.error && (
+                  <p role="alert">
+                    {importMutation.error.message} Earlier rows may have saved;
+                    reimport to continue.
+                  </p>
+                )}
+                {importMutation.isSuccess && (
+                  <p role="status">Awards imported.</p>
+                )}
+              </>
             )}
-            {importMutation.isSuccess && <p role="status">Awards imported.</p>}
             <button
               type="button"
               className="action-button secondary-action"
@@ -250,17 +267,19 @@ export function FantasyOfficeAwards({
                     ? "Points not configured for this season"
                     : `${award.nominationPoints} nominated · ${award.winnerPoints} winner`}
                 </span>
-                <button
-                  type="button"
-                  className="action-button secondary-action"
-                  onClick={() => open({ kind: "award", award })}
-                >
-                  Edit {award.name}
-                </button>
+                {canEdit && (
+                  <button
+                    type="button"
+                    className="action-button secondary-action"
+                    onClick={() => open({ kind: "award", award })}
+                  >
+                    Edit {award.name}
+                  </button>
+                )}
               </div>
             ))}
           </details>
-          {editor && (
+          {canEdit && editor && (
             <AwardEditor
               key={
                 editor.kind === "entry"

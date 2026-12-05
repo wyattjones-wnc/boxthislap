@@ -45,7 +45,7 @@ Migration `0005_archive_2025.sql` imports the completed season into the existing
 
 ### Award nominations and winners
 
-The current season's **Manage → Awards** section records nominations against drafted movie IDs and a shared award catalog. Movie and award inputs filter existing options; free text cannot create an accidental movie or award. Entries support category, nominee (for multiple people nominated for the same category/movie), winner status, editing, and confirmed deletion.
+The current season's **Awards** tab (immediately left of Settings) records nominations against drafted movie IDs and a shared award catalog. Movie and award inputs filter existing options; free text cannot create an accidental movie or award. Everyone can view nominations, winners, points, and the award catalog. Administrators can add and edit records, import point values, and delete nominations. Entries support category, nominee (for multiple people nominated for the same category/movie), and winner status.
 
 Apply `0006_award_entries.sql` before deploying the updated Worker. This creates empty award identity, season scoring, and nomination tables, plus an index on the new entries table; it does not backfill existing movie scores. Award IDs are generated once and remain unchanged on rename. Names are shared across seasons; nomination and winner point values belong to each season. Future seasons can reuse an existing award ID and configure new point values. API routes accept years 2025–2100; the reusable React awards component accepts a season year. Frozen/completed seasons reject changes.
 

@@ -51,3 +51,14 @@ describe("getNavScope", () => {
     }
   });
 });
+
+it("places public Fantasy Office Awards immediately before administrator settings", () => {
+  const tabs = navItems["fantasy-office-2026"];
+  const index = tabs.findIndex(
+    (item) => item.route === "fantasy-office-2026-awards",
+  );
+  expect(index).toBeGreaterThan(-1);
+  expect(tabs[index].adminOnly).not.toBe(true);
+  expect(tabs[index + 1].route).toBe("fantasy-office-2026-manage");
+  expect(getNavScope("fantasy-office-2026-awards")).toBe("fantasy-office-2026");
+});

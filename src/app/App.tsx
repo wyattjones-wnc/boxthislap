@@ -129,7 +129,7 @@ const HelpPage = lazy(() => import("./HelpPage"));
 function DeferredFantasyOffice2026Page({
   mode,
 }: {
-  mode: "draft" | "manage" | "movies" | "results";
+  mode: "draft" | "manage" | "movies" | "results" | "awards";
 }) {
   const { route } = useAppState();
   if (route !== `fantasy-office-2026-${mode}`) return null;
@@ -248,6 +248,7 @@ export interface CompetitionRoots {
   fantasyOffice2026Draft: Element;
   fantasyOffice2026Movies: Element;
   fantasyOffice2026Results: Element;
+  fantasyOffice2026Awards: Element;
   fantasyOffice2026Manage: Element;
   formulaOne2024Questions: Element;
   formulaOne2024Results: Element;
@@ -496,6 +497,10 @@ export function App({
         {createPortal(
           <DeferredFantasyOffice2026Page mode="results" />,
           competitionRoots.fantasyOffice2026Results,
+        )}
+        {createPortal(
+          <DeferredFantasyOffice2026Page mode="awards" />,
+          competitionRoots.fantasyOffice2026Awards,
         )}
         {createPortal(
           <DeferredFantasyOffice2026Page mode="manage" />,

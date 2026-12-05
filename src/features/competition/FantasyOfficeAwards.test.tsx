@@ -31,7 +31,7 @@ const movies = [
   { id: "movie-1", movie: "Alpha", manager: "Manager One" },
   { id: "movie-2", movie: "Beta", manager: "Manager Two" },
 ];
-function renderAwards(entries: object[] = []) {
+function renderAwards(entries: object[] = [], canEdit = true) {
   const writes: {
     path: string;
     method: string;
@@ -51,7 +51,7 @@ function renderAwards(entries: object[] = []) {
   });
   render(
     <QueryClientProvider client={client}>
-      <FantasyOfficeAwards year={2027} movies={movies} />
+      <FantasyOfficeAwards year={2027} movies={movies} canEdit={canEdit} />
     </QueryClientProvider>,
   );
   return writes;
@@ -176,4 +176,36 @@ it("imports sheet point values and preserves award IDs on rename", async () => {
     nominationPoints: 10,
     winnerPoints: 50,
   });
+});
+
+it("shows nominations, winners, points, and the catalog without editing controls for visitors", async () => {
+  const user = userEvent.setup();
+  const writes = renderAwards(
+    [
+      {
+        id: "entry-1",
+        movieId: "movie-1",
+        awardId: "award-1",
+        category: "Best picture",
+        nominee: "Producer",
+        winner: true,
+        points: 25,
+      },
+    ],
+    false,
+  );
+  expect(await screen.findByText("Alpha")).toBeTruthy();
+  expect(screen.getByText("Winner · 25 points")).toBeTruthy();
+  expect(screen.getByText("Best picture · Producer")).toBeTruthy();
+  await user.click(screen.getByText("Award catalog"));
+  expect(screen.getByText("5 nominated · 25 winner")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Add nomination" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Edit nomination" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Add award" })).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Edit Academy Awards" }),
+  ).toBeNull();
+  expect(screen.queryByLabelText("Import awards CSV")).toBeNull();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(writes).toHaveLength(0);
 });

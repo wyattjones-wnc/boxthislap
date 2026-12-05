@@ -74,7 +74,10 @@ it("filters movies and awards, saves immutable IDs, and supports keyboard select
   await user.keyboard("{ArrowDown}{Enter}");
   await user.type(screen.getByRole("combobox", { name: "Award" }), "Acad");
   await user.click(screen.getByRole("option", { name: "Academy Awards" }));
-  await user.type(screen.getByLabelText("Category"), "Best picture");
+  await user.type(
+    screen.getByRole("textbox", { name: "Category" }),
+    "Best picture",
+  );
   await user.click(screen.getByLabelText("Winner"));
   expect(screen.getByText("25 points")).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "Save" }));
@@ -104,6 +107,7 @@ it("editing a selection as free text cannot save a stale movie ID", async () => 
       points: 5,
     },
   ]);
+  await user.click(await screen.findByLabelText("Academy Awards nominations"));
   await user.click(
     await screen.findByRole("button", { name: "Edit nomination" }),
   );
@@ -126,6 +130,7 @@ it("edits an existing nomination and requires confirmation before deletion", asy
       points: 5,
     },
   ]);
+  await user.click(await screen.findByLabelText("Academy Awards nominations"));
   await user.click(
     await screen.findByRole("button", { name: "Edit nomination" }),
   );
@@ -247,4 +252,112 @@ it("opens Add nomination for an empty catalog and offers first-award setup", asy
     nominationPoints: 5,
     winnerPoints: 20,
   });
+});
+
+it("groups nominations by giver in collapsed expandable lists", async () => {
+  const user = userEvent.setup();
+  renderAwards([
+    {
+      id: "one",
+      movieId: "movie-1",
+      awardId: "award-1",
+      category: "Picture",
+      nominee: "Producer",
+      winner: true,
+      points: 25,
+    },
+    {
+      id: "two",
+      movieId: "movie-2",
+      awardId: "award-1",
+      category: "Acting",
+      nominee: "Actor",
+      winner: false,
+      points: 5,
+    },
+  ]);
+  const summary = await screen.findByLabelText("Academy Awards nominations");
+  expect(screen.getByText("2 nominations · 1 winner · 30 points")).toBeTruthy();
+  expect((summary.closest("details") as HTMLDetailsElement).open).toBe(false);
+  await user.click(summary);
+  expect(
+    screen.getAllByRole("button", { name: "Edit nomination" }),
+  ).toHaveLength(2);
+  await user.click(summary);
+  expect((summary.closest("details") as HTMLDetailsElement).open).toBe(false);
+});
+
+it("reveals filters, combines them, and restores groups when cleared", async () => {
+  const user = userEvent.setup();
+  renderAwards(
+    [
+      {
+        id: "one",
+        movieId: "movie-1",
+        awardId: "award-1",
+        category: "Picture",
+        nominee: "Producer",
+        winner: true,
+        points: 25,
+      },
+      {
+        id: "two",
+        movieId: "movie-2",
+        awardId: "award-2",
+        category: "Acting",
+        nominee: "Actor",
+        winner: false,
+        points: 5,
+      },
+    ],
+    false,
+    [
+      ...catalog,
+      {
+        id: "award-2",
+        name: "Festival",
+        nominationPoints: 5,
+        winnerPoints: 20,
+      },
+    ],
+  );
+  await screen.findByLabelText("Academy Awards nominations");
+  expect(screen.queryByRole("combobox", { name: "Award giver" })).toBeNull();
+  const toggle = screen.getByRole("button", { name: "Filters" });
+  await user.click(toggle);
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Status" }),
+    "winner",
+  );
+  expect(screen.queryByLabelText("Festival nominations")).toBeNull();
+  expect(screen.getByText("1 of 2 nominations")).toBeTruthy();
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Manager" }),
+    "Manager Two",
+  );
+  expect(screen.getByText("No nominations match these filters.")).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Clear filters" }));
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Award giver" }),
+    "award-2",
+  );
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Movie" }),
+    "movie-2",
+  );
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Category" }),
+    "Acting",
+  );
+  await user.type(screen.getByRole("searchbox", { name: "Search" }), "Actor");
+  expect(screen.getByLabelText("Festival nominations")).toBeTruthy();
+  expect(screen.queryByLabelText("Academy Awards nominations")).toBeNull();
+  await user.click(toggle);
+  expect(screen.queryByRole("combobox", { name: "Status" })).toBeNull();
+  expect(screen.getByText("1 of 2 nominations")).toBeTruthy();
+  await user.click(toggle);
+  await user.click(screen.getByRole("button", { name: "Clear filters" }));
+  expect(screen.getByLabelText("Academy Awards nominations")).toBeTruthy();
+  expect(screen.getByLabelText("Festival nominations")).toBeTruthy();
 });

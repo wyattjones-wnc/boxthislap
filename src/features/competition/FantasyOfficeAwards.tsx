@@ -1,3 +1,4 @@
+import { ListFilter } from "lucide-react";
 import {
   parseAwardCatalogCsv,
   planAwardCatalogImport,
@@ -78,6 +79,14 @@ export function FantasyOfficeAwards({
   movies: Movie[];
   canEdit?: boolean;
 }) {
+  const filterId = useId();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [awardFilter, setAwardFilter] = useState("");
+  const [movieFilter, setMovieFilter] = useState("");
+  const [managerFilter, setManagerFilter] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [search, setSearch] = useState("");
   const [editor, setEditor] = useState<Editor | null>(null);
   const queryClient = useQueryClient();
   const query = useQuery({
@@ -127,56 +136,242 @@ export function FantasyOfficeAwards({
     setEditor(next);
   };
   const data = query.data;
+  const moviesById = new Map(movies.map((movie) => [movie.id, movie]));
+  const awardsById = new Map(
+    data?.catalog.map((award) => [award.id, award]) || [],
+  );
+  const filteredEntries = (data?.entries || []).filter((entry) => {
+    const movie = moviesById.get(entry.movieId);
+    return (
+      (!awardFilter || entry.awardId === awardFilter) &&
+      (!movieFilter || entry.movieId === movieFilter) &&
+      (!categoryFilter || entry.category === categoryFilter) &&
+      (!managerFilter || movie?.manager === managerFilter) &&
+      (!statusFilter || entry.winner === (statusFilter === "winner")) &&
+      (!search.trim() ||
+        [
+          movie?.movie,
+          movie?.manager,
+          awardsById.get(entry.awardId)?.name,
+          entry.category,
+          entry.nominee,
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(search.trim().toLowerCase()))
+    );
+  });
+  const groups = new Map<string, Entry[]>();
+  for (const entry of filteredEntries)
+    groups.set(entry.awardId, [...(groups.get(entry.awardId) || []), entry]);
+  const awardGroups = [...groups].sort(([left], [right]) =>
+    (awardsById.get(left)?.name || left).localeCompare(
+      awardsById.get(right)?.name || right,
+    ),
+  );
+  const hasFilters = Boolean(
+    awardFilter ||
+    movieFilter ||
+    managerFilter ||
+    categoryFilter ||
+    statusFilter ||
+    search,
+  );
+  const categories = [
+    ...new Set(
+      data?.entries.map((entry) => entry.category).filter(Boolean) || [],
+    ),
+  ].sort((a, b) => a.localeCompare(b));
+  const managers = [...new Set(movies.map((movie) => movie.manager))].sort(
+    (a, b) => a.localeCompare(b),
+  );
+
   return (
     <section className={styles.panel} aria-label="Fantasy Office awards">
       <header className={styles.actions}>
         <h3>Awards</h3>
-        {canEdit && (
+        <div className={styles.actions}>
           <button
             type="button"
-            className="action-button"
-            onClick={() => open({ kind: "entry" })}
-            disabled={!data}
+            className={`icon-action-button${hasFilters ? " is-active" : ""}`}
+            aria-label="Filters"
+            title="Filters"
+            aria-expanded={filtersOpen}
+            aria-controls={filterId}
+            onClick={() => setFiltersOpen(!filtersOpen)}
           >
-            Add nomination
+            <ListFilter aria-hidden="true" />
           </button>
-        )}
+          {canEdit && (
+            <button
+              type="button"
+              className="action-button"
+              onClick={() => open({ kind: "entry" })}
+              disabled={!data}
+            >
+              Add nomination
+            </button>
+          )}
+        </div>
       </header>
+      <div
+        id={filterId}
+        hidden={!filtersOpen}
+        role="group"
+        aria-label="Award filters"
+      >
+        <div className={styles.filters}>
+          <FloatingField label="Award giver">
+            <select
+              value={awardFilter}
+              onChange={(event) => setAwardFilter(event.target.value)}
+            >
+              <option value="">All award givers</option>
+              {data?.catalog.map((award) => (
+                <option value={award.id} key={award.id}>
+                  {award.name}
+                </option>
+              ))}
+            </select>
+          </FloatingField>
+          <FloatingField label="Movie">
+            <select
+              value={movieFilter}
+              onChange={(event) => setMovieFilter(event.target.value)}
+            >
+              <option value="">All movies</option>
+              {[...movies]
+                .sort((a, b) => a.movie.localeCompare(b.movie))
+                .map((movie) => (
+                  <option value={movie.id} key={movie.id}>
+                    {movie.movie} · {movie.manager}
+                  </option>
+                ))}
+            </select>
+          </FloatingField>
+          <FloatingField label="Manager">
+            <select
+              value={managerFilter}
+              onChange={(event) => setManagerFilter(event.target.value)}
+            >
+              <option value="">All managers</option>
+              {managers.map((manager) => (
+                <option value={manager} key={manager}>
+                  {manager}
+                </option>
+              ))}
+            </select>
+          </FloatingField>
+          <FloatingField label="Category">
+            <select
+              value={categoryFilter}
+              onChange={(event) => setCategoryFilter(event.target.value)}
+            >
+              <option value="">All categories</option>
+              {categories.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+          </FloatingField>
+          <FloatingField label="Status">
+            <select
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value)}
+            >
+              <option value="">All statuses</option>
+              <option value="nominated">Nominated</option>
+              <option value="winner">Winners</option>
+            </select>
+          </FloatingField>
+          <FloatingField label="Search">
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </FloatingField>
+          <button
+            type="button"
+            className="action-button secondary-action"
+            disabled={!hasFilters}
+            onClick={() => {
+              setAwardFilter("");
+              setMovieFilter("");
+              setManagerFilter("");
+              setStatusFilter("");
+              setCategoryFilter("");
+              setSearch("");
+            }}
+          >
+            Clear filters
+          </button>
+        </div>
+      </div>
       {query.isPending && <p role="status">Loading awards…</p>}
       {query.error && <p role="alert">{query.error.message}</p>}
       {data && (
         <>
           {!data.entries.length && <p>No nominations recorded.</p>}
-          <div className={styles.entries}>
-            {data.entries.map((entry) => (
-              <article key={entry.id}>
-                <strong>
-                  {movies.find((movie) => movie.id === entry.movieId)?.movie ||
-                    "Movie unavailable"}
-                </strong>
-                <span>
-                  {
-                    data.catalog.find((award) => award.id === entry.awardId)
-                      ?.name
-                  }
-                </span>
-                <span>
-                  {[entry.category, entry.nominee].filter(Boolean).join(" · ")}
-                </span>
-                <span>
-                  {entry.winner ? "Winner" : "Nominated"} · {entry.points}{" "}
-                  points
-                </span>
-                {canEdit && (
-                  <button
-                    className="action-button secondary-action"
-                    type="button"
-                    onClick={() => open({ kind: "entry", entry })}
-                  >
-                    Edit nomination
-                  </button>
-                )}
-              </article>
+          {data.entries.length > 0 && !filteredEntries.length && (
+            <p role="status">No nominations match these filters.</p>
+          )}
+          {hasFilters && (
+            <p role="status">
+              {filteredEntries.length} of {data.entries.length} nominations
+            </p>
+          )}
+          <div className={styles.groups}>
+            {awardGroups.map(([awardId, entries]) => (
+              <details key={awardId} className={styles.group}>
+                <summary
+                  aria-label={`${awardsById.get(awardId)?.name || "Award unavailable"} nominations`}
+                >
+                  <strong>
+                    {awardsById.get(awardId)?.name || "Award unavailable"}
+                  </strong>
+                  <span>
+                    {entries.length}{" "}
+                    {entries.length === 1 ? "nomination" : "nominations"} ·{" "}
+                    {entries.filter((entry) => entry.winner).length}{" "}
+                    {entries.filter((entry) => entry.winner).length === 1
+                      ? "winner"
+                      : "winners"}{" "}
+                    · {entries.reduce((sum, entry) => sum + entry.points, 0)}{" "}
+                    points
+                  </span>
+                </summary>
+                <div className={styles.entries}>
+                  {entries.map((entry) => (
+                    <article key={entry.id}>
+                      <strong>
+                        {movies.find((movie) => movie.id === entry.movieId)
+                          ?.movie || "Movie unavailable"}
+                      </strong>
+                      <span>{moviesById.get(entry.movieId)?.manager}</span>
+                      <span>
+                        {[entry.category, entry.nominee]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                      <span>
+                        {entry.winner ? "Winner" : "Nominated"} · {entry.points}{" "}
+                        points
+                      </span>
+                      {canEdit && (
+                        <button
+                          className="action-button secondary-action"
+                          type="button"
+                          onClick={() => open({ kind: "entry", entry })}
+                        >
+                          Edit nomination
+                        </button>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              </details>
             ))}
           </div>
           <details>

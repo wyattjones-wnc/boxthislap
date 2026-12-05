@@ -408,6 +408,9 @@ it.each(["visitor", "manager", "admin"])(
         <FantasyOffice2026Page mode="awards" />
       </AppProviders>,
     );
+    await userEvent
+      .setup()
+      .click(await screen.findByLabelText("Festival nominations"));
     expect(await screen.findByText("Winner · 20 points")).toBeTruthy();
     expect(screen.getByText("2026 Awards")).toBeTruthy();
     expect(

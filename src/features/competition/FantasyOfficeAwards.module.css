@@ -52,3 +52,33 @@
 .options button[aria-selected="true"] {
   background: var(--track);
 }
+
+.groups {
+  display: grid;
+  gap: 12px;
+}
+.group {
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  min-width: 0;
+}
+.group summary {
+  cursor: pointer;
+  padding: 14px;
+  min-height: 44px;
+}
+.group summary strong {
+  margin-right: 12px;
+}
+.group summary span {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+.group .entries {
+  padding: 0 12px 12px;
+}
+.filters {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+}

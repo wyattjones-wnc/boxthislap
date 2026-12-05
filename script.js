@@ -1,3 +1,4 @@
+import { normalizeFantasyOfficeArchive } from "./modules/fantasyOfficeArchive.js";
 import { isAppOnline } from "./modules/connectivity.js";
 import { bundledRankingImages, clearSharedRankingImages, loadSharedRankingImages, sharedRankingImages } from './modules/rankingImages.js';
 
@@ -19128,20 +19129,13 @@ function ensureFantasyCriticData(year) {
 
 function ensureFantasyOfficeData(year, view) {
   const yearKey = String(year);
-  const sourceName = view === "draft" ? `fantasyOffice${yearKey}Draft` : `fantasyOffice${yearKey}Results`;
-
   if (yearKey === "2026") {
     return Promise.resolve(siteData.fantasyOffice2026);
   }
 
   return ensureSharedData(`fantasy-office:${yearKey}:${view}`, async () => {
-    if (view === "draft") {
-      const csvText = await loadSheetText(sourceName);
-      siteData[`fantasyOffice${yearKey}`].draft = parseFantasyOfficeDraft(csvText);
-    } else {
-      const csvText = await loadSheetText(sourceName);
-      siteData[`fantasyOffice${yearKey}`].results = parseFantasyOfficeResults(csvText);
-    }
+    const archive = await loadJson("data/fantasy-office/2025/archive.json");
+    siteData[`fantasyOffice${yearKey}`] = normalizeFantasyOfficeArchive(archive);
 
     const data = siteData[`fantasyOffice${yearKey}`];
     if (view === "draft") {

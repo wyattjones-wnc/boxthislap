@@ -225,7 +225,7 @@
   }
 }
 
-:global(.nav-links[data-nav-scope="home"] a) {
+:global(.topbar .nav-links a) {
   min-width: var(--control-touch);
   min-height: var(--control-touch);
   justify-content: center;

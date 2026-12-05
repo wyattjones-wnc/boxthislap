@@ -203,7 +203,7 @@ async function readSeason(env, year, options = {}) {
       .bind(year)
       .first(),
     env.DB.prepare(
-      "SELECT id, year, manager_name, draft_number, title, active, non_theatrical, substitute, letterboxd_url, letterboxd_verified, rotten_tomatoes_url, rotten_tomatoes_verified, box_office_mojo_url, box_office_mojo_release_id, box_office_mojo_verified, source_discovery_json, source_discovered_at, award_points, updated_at FROM fantasy_office_movies WHERE year = ? ORDER BY manager_name, substitute, draft_number",
+      "SELECT id, year, manager_name, draft_number, title, active, non_theatrical, substitute, letterboxd_url, letterboxd_verified, rotten_tomatoes_url, rotten_tomatoes_verified, box_office_mojo_url, box_office_mojo_release_id, box_office_mojo_verified, source_discovery_json, source_discovered_at, award_points, final_score_json, updated_at FROM fantasy_office_movies WHERE year = ? ORDER BY manager_name, substitute, draft_number",
     )
       .bind(year)
       .all(),
@@ -244,6 +244,8 @@ async function readSeason(env, year, options = {}) {
       active: Boolean(record.active),
       nonTheatrical: Boolean(record.non_theatrical),
       awardPoints: record.award_points,
+      finalScore:
+        year === 2025 ? parseJson(record.final_score_json, null) : null,
       boxOfficeMojoReleaseId: record.box_office_mojo_release_id,
       boxOfficeMojoUrl: record.box_office_mojo_url,
       boxOfficeMojoVerified: Boolean(record.box_office_mojo_verified),

@@ -301,15 +301,14 @@ function NavLink({
         Boolean(item.testOnly)
       }
       aria-current={route.split("?")[0] === item.route ? "page" : undefined}
-      aria-label={item.iconOnly ? item.label : undefined}
-      title={item.iconOnly ? item.label : undefined}
+      aria-label={item.label}
+      title={item.label}
       role="tab"
     >
       <Icon className="nav-link-icon" aria-hidden="true" />
-      {!item.iconOnly && <span>{item.label}</span>}
     </a>
   );
-  return item.iconOnly ? (
+  return (
     <Tooltip.Root>
       <Tooltip.Trigger asChild>{link}</Tooltip.Trigger>
       <Tooltip.Portal>
@@ -319,8 +318,6 @@ function NavLink({
         </Tooltip.Content>
       </Tooltip.Portal>
     </Tooltip.Root>
-  ) : (
-    link
   );
 }
 

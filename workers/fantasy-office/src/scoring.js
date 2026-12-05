@@ -40,6 +40,18 @@ export function scoreFantasyOfficeMovie(movie) {
     tomatometer === null ? 0 : Math.round(tomatometer) * 5;
   const criticalPoints = letterboxdPoints + rottenTomatoesPoints;
 
+  if (movie.finalScore) {
+    return {
+      ...movie.finalScore,
+      grossBase,
+      grossBonus,
+      numberOneBonus,
+      letterboxdPoints,
+      rottenTomatoesPoints,
+      provisional: false,
+    };
+  }
+
   return {
     awardPoints,
     boxOfficePoints,

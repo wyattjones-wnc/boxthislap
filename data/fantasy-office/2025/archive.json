@@ -1,0 +1,805 @@
+{
+  "year": 2025,
+  "movies": [
+    {
+      "active": true,
+      "draftNumber": "D1",
+      "manager": "Sean Anderson",
+      "substitute": false,
+      "title": "Frankenstein",
+      "id": "2025-sean-anderson-d1",
+      "movie": "Frankenstein",
+      "domesticGross": 0,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 3.8,
+      "tomatometer": 85,
+      "awardPoints": 740,
+      "finalScore": {
+        "boxOfficePoints": 0,
+        "criticalPoints": 805,
+        "awardPoints": 740,
+        "points": 1545
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D2",
+      "manager": "Sean Anderson",
+      "substitute": false,
+      "title": "Mickey 17",
+      "id": "2025-sean-anderson-d2",
+      "movie": "Mickey 17",
+      "domesticGross": 46142263,
+      "numberOneWeekends": 1,
+      "letterboxdRating": 3.6,
+      "tomatometer": 78,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 61,
+        "criticalPoints": 750,
+        "awardPoints": 0,
+        "points": 811
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D3",
+      "manager": "Sean Anderson",
+      "substitute": false,
+      "title": "Sinners",
+      "id": "2025-sean-anderson-d3",
+      "movie": "Sinners",
+      "domesticGross": 279989632,
+      "numberOneWeekends": 2,
+      "letterboxdRating": 4.1,
+      "tomatometer": 97,
+      "awardPoints": 1285,
+      "finalScore": {
+        "boxOfficePoints": 405,
+        "criticalPoints": 895,
+        "awardPoints": 1285,
+        "points": 2585
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D4",
+      "manager": "Sean Anderson",
+      "substitute": false,
+      "title": "Friendship",
+      "id": "2025-sean-anderson-d4",
+      "movie": "Friendship",
+      "domesticGross": 16252948,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 3.4,
+      "tomatometer": 88,
+      "awardPoints": 5,
+      "finalScore": {
+        "boxOfficePoints": 16,
+        "criticalPoints": 780,
+        "awardPoints": 5,
+        "points": 801
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D5",
+      "manager": "Sean Anderson",
+      "substitute": false,
+      "title": "Wake Up Dead Man: A Knives Out Mystery",
+      "id": "2025-sean-anderson-d5",
+      "movie": "Wake Up Dead Man: A Knives Out Mystery",
+      "domesticGross": 1600000,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 3.8,
+      "tomatometer": 92,
+      "awardPoints": 15,
+      "finalScore": {
+        "boxOfficePoints": 2,
+        "criticalPoints": 840,
+        "awardPoints": 15,
+        "points": 857
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D6",
+      "manager": "Sean Anderson",
+      "substitute": false,
+      "title": "Eddington",
+      "id": "2025-sean-anderson-d6",
+      "movie": "Eddington",
+      "domesticGross": 10223277,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 3.4,
+      "tomatometer": 69,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 10,
+        "criticalPoints": 685,
+        "awardPoints": 0,
+        "points": 695
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D7",
+      "manager": "Sean Anderson",
+      "substitute": false,
+      "title": "The Running Man",
+      "id": "2025-sean-anderson-d7",
+      "movie": "The Running Man",
+      "domesticGross": 37815641,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 3.1,
+      "tomatometer": 62,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 43,
+        "criticalPoints": 620,
+        "awardPoints": 0,
+        "points": 663
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D8",
+      "manager": "Sean Anderson",
+      "substitute": false,
+      "title": "Wolf Man",
+      "id": "2025-sean-anderson-d8",
+      "movie": "Wolf Man",
+      "domesticGross": 20707280,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 2.4,
+      "tomatometer": 48,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 21,
+        "criticalPoints": 480,
+        "awardPoints": 0,
+        "points": 501
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D9",
+      "manager": "Sean Anderson",
+      "substitute": false,
+      "title": "Elio",
+      "id": "2025-sean-anderson-d9",
+      "movie": "Elio",
+      "domesticGross": 72987454,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 3.3,
+      "tomatometer": 83,
+      "awardPoints": 70,
+      "finalScore": {
+        "boxOfficePoints": 88,
+        "criticalPoints": 745,
+        "awardPoints": 70,
+        "points": 903
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D10",
+      "manager": "Sean Anderson",
+      "substitute": false,
+      "title": "Companion",
+      "id": "2025-sean-anderson-d10",
+      "movie": "Companion",
+      "domesticGross": 20869122,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 3.4,
+      "tomatometer": 93,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 21,
+        "criticalPoints": 805,
+        "awardPoints": 0,
+        "points": 826
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D1",
+      "manager": "Michael Vargas",
+      "substitute": false,
+      "title": "Superman",
+      "id": "2025-michael-vargas-d1",
+      "movie": "Superman",
+      "domesticGross": 354223803,
+      "numberOneWeekends": 2,
+      "letterboxdRating": 3.8,
+      "tomatometer": 83,
+      "awardPoints": 5,
+      "finalScore": {
+        "boxOfficePoints": 479,
+        "criticalPoints": 795,
+        "awardPoints": 5,
+        "points": 1279
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D2",
+      "manager": "Michael Vargas",
+      "substitute": false,
+      "title": "28 Years Later",
+      "id": "2025-michael-vargas-d2",
+      "movie": "28 Years Later",
+      "domesticGross": 70446897,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 3.4,
+      "tomatometer": 88,
+      "awardPoints": 15,
+      "finalScore": {
+        "boxOfficePoints": 85,
+        "criticalPoints": 780,
+        "awardPoints": 15,
+        "points": 880
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D3",
+      "manager": "Michael Vargas",
+      "substitute": false,
+      "title": "F1",
+      "id": "2025-michael-vargas-d3",
+      "movie": "F1",
+      "domesticGross": 189642436,
+      "numberOneWeekends": 1,
+      "letterboxdRating": 3.7,
+      "tomatometer": 82,
+      "awardPoints": 280,
+      "finalScore": {
+        "boxOfficePoints": 280,
+        "criticalPoints": 780,
+        "awardPoints": 280,
+        "points": 1340
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D4",
+      "manager": "Michael Vargas",
+      "substitute": false,
+      "title": "Mission Impossible - The Final Reckoning",
+      "id": "2025-michael-vargas-d4",
+      "movie": "Mission Impossible - The Final Reckoning",
+      "domesticGross": 197413515,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 3.5,
+      "tomatometer": 80,
+      "awardPoints": 50,
+      "finalScore": {
+        "boxOfficePoints": 277,
+        "criticalPoints": 750,
+        "awardPoints": 50,
+        "points": 1077
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D5",
+      "manager": "Michael Vargas",
+      "substitute": false,
+      "title": "Fantastic Four: First Steps",
+      "id": "2025-michael-vargas-d5",
+      "movie": "Fantastic Four: First Steps",
+      "domesticGross": 274286610,
+      "numberOneWeekends": 2,
+      "letterboxdRating": 3.4,
+      "tomatometer": 86,
+      "awardPoints": 5,
+      "finalScore": {
+        "boxOfficePoints": 399,
+        "criticalPoints": 770,
+        "awardPoints": 5,
+        "points": 1174
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D6",
+      "manager": "Michael Vargas",
+      "substitute": false,
+      "title": "The Electric State",
+      "id": "2025-michael-vargas-d6",
+      "movie": "The Electric State",
+      "domesticGross": 0,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 2.2,
+      "tomatometer": 14,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 0,
+        "criticalPoints": 290,
+        "awardPoints": 0,
+        "points": 290
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D7",
+      "manager": "Michael Vargas",
+      "substitute": false,
+      "title": "Karate Kid: Legends",
+      "id": "2025-michael-vargas-d7",
+      "movie": "Karate Kid: Legends",
+      "domesticGross": 52547391,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 2.8,
+      "tomatometer": 57,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 68,
+        "criticalPoints": 565,
+        "awardPoints": 0,
+        "points": 633
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D8",
+      "manager": "Michael Vargas",
+      "substitute": false,
+      "title": "A Minecraft Movie",
+      "id": "2025-michael-vargas-d8",
+      "movie": "A Minecraft Movie",
+      "domesticGross": 424087780,
+      "numberOneWeekends": 2,
+      "letterboxdRating": 2.5,
+      "tomatometer": 47,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 549,
+        "criticalPoints": 485,
+        "awardPoints": 0,
+        "points": 1034
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D9",
+      "manager": "Michael Vargas",
+      "substitute": false,
+      "title": "Tron: Ares",
+      "id": "2025-michael-vargas-d9",
+      "movie": "Tron: Ares",
+      "domesticGross": 73161014,
+      "numberOneWeekends": 1,
+      "letterboxdRating": 2.6,
+      "tomatometer": 53,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 98,
+        "criticalPoints": 525,
+        "awardPoints": 0,
+        "points": 623
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D10",
+      "manager": "Michael Vargas",
+      "substitute": false,
+      "title": "Michael",
+      "id": "2025-michael-vargas-d10",
+      "movie": "Michael",
+      "domesticGross": 0,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 0,
+      "tomatometer": 0,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 0,
+        "criticalPoints": 0,
+        "awardPoints": 0,
+        "points": 0
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D1",
+      "manager": "Wyatt Jones",
+      "substitute": false,
+      "title": "Avatar: Fire and Ash",
+      "id": "2025-wyatt-jones-d1",
+      "movie": "Avatar: Fire and Ash",
+      "domesticGross": 403331012,
+      "numberOneWeekends": 5,
+      "letterboxdRating": 3.6,
+      "tomatometer": 66,
+      "awardPoints": 140,
+      "finalScore": {
+        "boxOfficePoints": 558,
+        "criticalPoints": 690,
+        "awardPoints": 140,
+        "points": 1388
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D2",
+      "manager": "Wyatt Jones",
+      "substitute": false,
+      "title": "Wicked: For Good",
+      "id": "2025-wyatt-jones-d2",
+      "movie": "Wicked: For Good",
+      "domesticGross": 342915090,
+      "numberOneWeekends": 1,
+      "letterboxdRating": 3.4,
+      "tomatometer": 66,
+      "awardPoints": 185,
+      "finalScore": {
+        "boxOfficePoints": 458,
+        "criticalPoints": 670,
+        "awardPoints": 185,
+        "points": 1313
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D3",
+      "manager": "Wyatt Jones",
+      "substitute": false,
+      "title": "Marty Supreme",
+      "id": "2025-wyatt-jones-d3",
+      "movie": "Marty Supreme",
+      "domesticGross": 95961356,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 4.1,
+      "tomatometer": 93,
+      "awardPoints": 650,
+      "finalScore": {
+        "boxOfficePoints": 121,
+        "criticalPoints": 875,
+        "awardPoints": 650,
+        "points": 1646
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D4",
+      "manager": "Wyatt Jones",
+      "substitute": false,
+      "title": "Zootopia 2",
+      "id": "2025-wyatt-jones-d4",
+      "movie": "Zootopia 2",
+      "domesticGross": 427796708,
+      "numberOneWeekends": 2,
+      "letterboxdRating": 3.7,
+      "tomatometer": 91,
+      "awardPoints": 105,
+      "finalScore": {
+        "boxOfficePoints": 553,
+        "criticalPoints": 825,
+        "awardPoints": 105,
+        "points": 1483
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D5",
+      "manager": "Wyatt Jones",
+      "substitute": false,
+      "title": "Thunderbolts*",
+      "id": "2025-wyatt-jones-d5",
+      "movie": "Thunderbolts*",
+      "domesticGross": 190274328,
+      "numberOneWeekends": 2,
+      "letterboxdRating": 3.6,
+      "tomatometer": 88,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 290,
+        "criticalPoints": 800,
+        "awardPoints": 0,
+        "points": 1090
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D6",
+      "manager": "Wyatt Jones",
+      "substitute": false,
+      "title": "One Battle After Another",
+      "id": "2025-wyatt-jones-d6",
+      "movie": "One Battle After Another",
+      "domesticGross": 72286604,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 4.2,
+      "tomatometer": 94,
+      "awardPoints": 1685,
+      "finalScore": {
+        "boxOfficePoints": 87,
+        "criticalPoints": 890,
+        "awardPoints": 1685,
+        "points": 2662
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D7",
+      "manager": "Wyatt Jones",
+      "substitute": false,
+      "title": "The Bad Guys 2",
+      "id": "2025-wyatt-jones-d7",
+      "movie": "The Bad Guys 2",
+      "domesticGross": 82593605,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 3.5,
+      "tomatometer": 87,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 108,
+        "criticalPoints": 785,
+        "awardPoints": 0,
+        "points": 893
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D8",
+      "manager": "Wyatt Jones",
+      "substitute": false,
+      "title": "A Big Bold Beautiful Journey",
+      "id": "2025-wyatt-jones-d8",
+      "movie": "A Big Bold Beautiful Journey",
+      "domesticGross": 6671082,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 2.8,
+      "tomatometer": 37,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 7,
+        "criticalPoints": 465,
+        "awardPoints": 0,
+        "points": 472
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D9",
+      "manager": "Wyatt Jones",
+      "substitute": false,
+      "title": "After the Hunt",
+      "id": "2025-wyatt-jones-d9",
+      "movie": "After the Hunt",
+      "domesticGross": 3258830,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 2.9,
+      "tomatometer": 37,
+      "awardPoints": 15,
+      "finalScore": {
+        "boxOfficePoints": 3,
+        "criticalPoints": 475,
+        "awardPoints": 15,
+        "points": 493
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D10",
+      "manager": "Wyatt Jones",
+      "substitute": false,
+      "title": "Bugonia",
+      "id": "2025-wyatt-jones-d10",
+      "movie": "Bugonia",
+      "domesticGross": 17692390,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 3.9,
+      "tomatometer": 87,
+      "awardPoints": 380,
+      "finalScore": {
+        "boxOfficePoints": 18,
+        "criticalPoints": 825,
+        "awardPoints": 380,
+        "points": 1223
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D1",
+      "manager": "Jonathan Ramos",
+      "substitute": false,
+      "title": "Black Phone 2",
+      "id": "2025-jonathan-ramos-d1",
+      "movie": "Black Phone 2",
+      "domesticGross": 77378880,
+      "numberOneWeekends": 1,
+      "letterboxdRating": 3.1,
+      "tomatometer": 72,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 112,
+        "criticalPoints": 670,
+        "awardPoints": 0,
+        "points": 782
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D2",
+      "manager": "Jonathan Ramos",
+      "substitute": false,
+      "title": "Five Nights at Freddy's 2",
+      "id": "2025-jonathan-ramos-d2",
+      "movie": "Five Nights at Freddy's 2",
+      "domesticGross": 127730290,
+      "numberOneWeekends": 1,
+      "letterboxdRating": 2.6,
+      "tomatometer": 16,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 183,
+        "criticalPoints": 340,
+        "awardPoints": 0,
+        "points": 523
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D3",
+      "manager": "Jonathan Ramos",
+      "substitute": false,
+      "title": "The Monkey",
+      "id": "2025-jonathan-ramos-d3",
+      "movie": "The Monkey",
+      "domesticGross": 39724909,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 2.6,
+      "tomatometer": 77,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 45,
+        "criticalPoints": 645,
+        "awardPoints": 0,
+        "points": 690
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D4",
+      "manager": "Jonathan Ramos",
+      "substitute": false,
+      "title": "M3GAN 2.0",
+      "id": "2025-jonathan-ramos-d4",
+      "movie": "M3GAN 2.0",
+      "domesticGross": 24101280,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 2.6,
+      "tomatometer": 57,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 24,
+        "criticalPoints": 545,
+        "awardPoints": 0,
+        "points": 569
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D5",
+      "manager": "Jonathan Ramos",
+      "substitute": false,
+      "title": "Chainsaw Man: The Movie",
+      "id": "2025-jonathan-ramos-d5",
+      "movie": "Chainsaw Man: The Movie",
+      "domesticGross": 43438461,
+      "numberOneWeekends": 1,
+      "letterboxdRating": 4.4,
+      "tomatometer": 96,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 58,
+        "criticalPoints": 920,
+        "awardPoints": 0,
+        "points": 978
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D6",
+      "manager": "Jonathan Ramos",
+      "substitute": false,
+      "title": "The Twits",
+      "id": "2025-jonathan-ramos-d6",
+      "movie": "The Twits",
+      "domesticGross": 0,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 2.3,
+      "tomatometer": 50,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 0,
+        "criticalPoints": 480,
+        "awardPoints": 0,
+        "points": 480
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D7",
+      "manager": "Jonathan Ramos",
+      "substitute": false,
+      "title": "Outcome",
+      "id": "2025-jonathan-ramos-d7",
+      "movie": "Outcome",
+      "domesticGross": 0,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 0,
+      "tomatometer": 0,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 0,
+        "criticalPoints": 0,
+        "awardPoints": 0,
+        "points": 0
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D8",
+      "manager": "Jonathan Ramos",
+      "substitute": false,
+      "title": "The Rose of Versailles",
+      "id": "2025-jonathan-ramos-d8",
+      "movie": "The Rose of Versailles",
+      "domesticGross": 0,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 2.6,
+      "tomatometer": 29,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 0,
+        "criticalPoints": 405,
+        "awardPoints": 0,
+        "points": 405
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D9",
+      "manager": "Jonathan Ramos",
+      "substitute": false,
+      "title": "Game Changer",
+      "id": "2025-jonathan-ramos-d9",
+      "movie": "Game Changer",
+      "domesticGross": 2100000,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 2,
+      "tomatometer": 25,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 2,
+        "criticalPoints": 325,
+        "awardPoints": 0,
+        "points": 327
+      }
+    },
+    {
+      "active": true,
+      "draftNumber": "D10",
+      "manager": "Jonathan Ramos",
+      "substitute": false,
+      "title": "Mononoke Second Chapter: Hinezumi",
+      "id": "2025-jonathan-ramos-d10",
+      "movie": "Mononoke Second Chapter: Hinezumi",
+      "domesticGross": 0,
+      "numberOneWeekends": 0,
+      "letterboxdRating": 4,
+      "tomatometer": 100,
+      "awardPoints": 0,
+      "finalScore": {
+        "boxOfficePoints": 0,
+        "criticalPoints": 900,
+        "awardPoints": 0,
+        "points": 900
+      }
+    }
+  ]
+}

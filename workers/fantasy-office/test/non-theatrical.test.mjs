@@ -112,7 +112,7 @@ test("the release setting persists, masks obsolete box office health, and can be
   assert.equal(
     sqlite
       .prepare(
-        "SELECT automatic_value FROM fantasy_office_metrics WHERE metric = 'domestic_gross'",
+        "SELECT automatic_value FROM fantasy_office_metrics WHERE movie_id = 'movie-1' AND metric = 'domestic_gross'",
       )
       .get().automatic_value,
     100000000,
@@ -151,7 +151,7 @@ test("in-flight box office errors from an older collector cannot update a non-th
   assert.equal(
     sqlite
       .prepare(
-        "SELECT last_error_type FROM fantasy_office_metrics WHERE metric = 'domestic_gross'",
+        "SELECT last_error_type FROM fantasy_office_metrics WHERE movie_id = 'movie-1' AND metric = 'domestic_gross'",
       )
       .get().last_error_type,
     "",
@@ -201,4 +201,21 @@ test("source discovery does not search Box Office Mojo for a non-theatrical movi
   assert.equal(sources.boxOfficeMojo, null);
   assert.ok(sources.letterboxd.url.includes("letterboxd"));
   assert.ok(fetched.every((url) => !url.includes("boxofficemojo")));
+});
+
+test("completed 2025 season exposes frozen standings through the season API", async (t) => {
+  const { request } = await setup(t);
+  const season = await request("/api/seasons/2025");
+  assert.equal(season.season.status, "complete");
+  assert.equal(season.movies.length, 40);
+  assert.equal(season.provisional, false);
+  assert.deepEqual(
+    season.standings.map((row) => [row.manager, row.points]),
+    [
+      ["Wyatt Jones", 12663],
+      ["Sean Anderson", 10187],
+      ["Michael Vargas", 8330],
+      ["Jonathan Ramos", 5654],
+    ],
+  );
 });

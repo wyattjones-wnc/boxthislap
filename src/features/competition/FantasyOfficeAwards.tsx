@@ -136,11 +136,7 @@ export function FantasyOfficeAwards({
             type="button"
             className="action-button"
             onClick={() => open({ kind: "entry" })}
-            disabled={
-              !data?.catalog.some(
-                (award) => award.nominationPoints !== undefined,
-              )
-            }
+            disabled={!data}
           >
             Add nomination
           </button>
@@ -290,6 +286,7 @@ export function FantasyOfficeAwards({
               movies={movies}
               data={data}
               close={() => setEditor(null)}
+              addAward={() => open({ kind: "award" })}
               pending={mutation.isPending}
               error={mutation.error?.message}
               save={(body) => {
@@ -325,6 +322,7 @@ function AwardEditor({
   movies,
   data,
   close,
+  addAward,
   save,
   remove,
   pending,
@@ -334,6 +332,7 @@ function AwardEditor({
   movies: Movie[];
   data: AwardsData;
   close: () => void;
+  addAward: () => void;
   save: (body: object) => void;
   remove?: () => void;
   pending: boolean;
@@ -397,7 +396,13 @@ function AwardEditor({
           <button
             type="submit"
             form={formId}
-            disabled={pending}
+            disabled={
+              pending ||
+              (editor.kind === "entry" &&
+                !data.catalog.some(
+                  (award) => award.nominationPoints !== undefined,
+                ))
+            }
             className="action-button"
           >
             {pending ? "Saving…" : "Save"}
@@ -445,6 +450,23 @@ function AwardEditor({
           </>
         ) : (
           <>
+            {!data.catalog.some(
+              (award) => award.nominationPoints !== undefined,
+            ) && (
+              <div>
+                <p>
+                  Add an award and its point values before recording a
+                  nomination.
+                </p>
+                <button
+                  type="button"
+                  className="action-button"
+                  onClick={addAward}
+                >
+                  Add award
+                </button>
+              </div>
+            )}
             <SearchPicker
               label="Movie"
               options={movies.map((movie) => ({

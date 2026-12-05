@@ -31,7 +31,11 @@ const movies = [
   { id: "movie-1", movie: "Alpha", manager: "Manager One" },
   { id: "movie-2", movie: "Beta", manager: "Manager Two" },
 ];
-function renderAwards(entries: object[] = [], canEdit = true) {
+function renderAwards(
+  entries: object[] = [],
+  canEdit = true,
+  awards = catalog,
+) {
   const writes: {
     path: string;
     method: string;
@@ -44,7 +48,7 @@ function renderAwards(entries: object[] = [], canEdit = true) {
         method: options?.method || "GET",
         body: JSON.parse(String(options?.body || "{}")),
       });
-    return new Response(JSON.stringify({ ok: true, catalog, entries }));
+    return new Response(JSON.stringify({ ok: true, catalog: awards, entries }));
   });
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -208,4 +212,39 @@ it("shows nominations, winners, points, and the catalog without editing controls
   expect(screen.queryByLabelText("Import awards CSV")).toBeNull();
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(writes).toHaveLength(0);
+});
+
+it("opens Add nomination for an empty catalog and offers first-award setup", async () => {
+  const user = userEvent.setup();
+  const writes = renderAwards([], true, []);
+  await screen.findByText("No nominations recorded.");
+  await user.click(screen.getByRole("button", { name: "Add nomination" }));
+  const nomination = screen.getByRole("dialog", { name: "Nomination" });
+  expect(
+    within(nomination).getByText(
+      "Add an award and its point values before recording a nomination.",
+    ),
+  ).toBeTruthy();
+  expect(
+    (
+      within(nomination).getByRole("button", {
+        name: "Save",
+      }) as HTMLButtonElement
+    ).disabled,
+  ).toBe(true);
+  await user.click(
+    within(nomination).getByRole("button", { name: "Add award" }),
+  );
+  const award = screen.getByRole("dialog", { name: "Award" });
+  await user.type(within(award).getByLabelText("Award name"), "Festival");
+  await user.type(within(award).getByLabelText("Nomination points"), "5");
+  await user.type(within(award).getByLabelText("Winner points"), "20");
+  await user.click(within(award).getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(writes).toHaveLength(1));
+  expect(writes[0].path.endsWith("/award-types")).toBe(true);
+  expect(writes[0].body).toEqual({
+    name: "Festival",
+    nominationPoints: 5,
+    winnerPoints: 20,
+  });
 });

@@ -701,14 +701,7 @@ export function FantasyOfficeAwards({
                   {award.categories?.length ? (
                     award.categories.map((category) => (
                       <div className={styles.awardRow} key={category.id}>
-                        <strong>
-                          {category.name}{" "}
-                          <AwardDateStatus
-                            events={data.events || []}
-                            awardId={award.id}
-                            categoryId={category.id}
-                          />
-                        </strong>
+                        <strong>{category.name}</strong>
                         <span>
                           {category.nominationPoints ?? "N/A"} nominated ·{" "}
                           {category.winnerPoints ?? "N/A"} winner

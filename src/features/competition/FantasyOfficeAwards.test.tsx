@@ -624,7 +624,33 @@ it("adds manual announcement dates and persists admin completion checkboxes", as
   await user.click(entered);
   await waitFor(() => expect(writes).toHaveLength(2));
   expect(writes[1].body).toEqual({ completed: true });
-  await waitFor(() => expect((entered as HTMLInputElement).checked).toBe(true));
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("checkbox", {
+        name: "Academy Awards winner announcement entered",
+      }),
+    ).toBeNull(),
+  );
+  await user.click(screen.getByRole("button", { name: "Filters" }));
+  const showCompleted = screen.getByRole("checkbox", {
+    name: "Show completed",
+  });
+  expect((showCompleted as HTMLInputElement).checked).toBe(false);
+  await user.click(showCompleted);
+  expect(
+    (
+      (await screen.findByRole("checkbox", {
+        name: "Academy Awards winner announcement entered",
+      })) as HTMLInputElement
+    ).checked,
+  ).toBe(true);
+  await user.click(screen.getByRole("button", { name: "Clear filters" }));
+  expect(
+    screen.queryByRole("checkbox", {
+      name: "Academy Awards winner announcement entered",
+    }),
+  ).toBeNull();
+  expect((showCompleted as HTMLInputElement).checked).toBe(false);
 });
 
 it("keeps date-list filters behind the filter button when switching views", async () => {

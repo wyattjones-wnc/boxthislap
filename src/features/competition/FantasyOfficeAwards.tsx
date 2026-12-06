@@ -113,7 +113,7 @@ export function FantasyOfficeAwards({
   >(undefined);
   const [dateType, setDateType] = useState("");
   const [dateRange, setDateRange] = useState("");
-  const [completionFilter, setCompletionFilter] = useState("");
+  const [completionFilter, setCompletionFilter] = useState("pending");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const inSettings = canEdit && settingsOpen;
   const filterId = useId();
@@ -246,7 +246,11 @@ export function FantasyOfficeAwards({
   );
   const hasFilters = dateView
     ? Boolean(
-        awardFilter || search || dateType || dateRange || completionFilter,
+        awardFilter ||
+        search ||
+        dateType ||
+        dateRange ||
+        completionFilter !== "pending",
       )
     : Boolean(
         awardFilter ||
@@ -462,18 +466,16 @@ export function FantasyOfficeAwards({
                     <option value="upcoming">Upcoming</option>
                   </select>
                 </FloatingField>
-                <FloatingField label="Completion">
-                  <select
-                    value={completionFilter}
+                <label className={styles.completionFilter}>
+                  <input
+                    type="checkbox"
+                    checked={completionFilter === ""}
                     onChange={(event) =>
-                      setCompletionFilter(event.target.value)
+                      setCompletionFilter(event.target.checked ? "" : "pending")
                     }
-                  >
-                    <option value="">All entries</option>
-                    <option value="entered">Entered</option>
-                    <option value="pending">Not entered</option>
-                  </select>
-                </FloatingField>
+                  />
+                  Show completed
+                </label>
               </>
             )}
             <FloatingField label="Search">
@@ -496,7 +498,7 @@ export function FantasyOfficeAwards({
                 setSearch("");
                 setDateType("");
                 setDateRange("");
-                setCompletionFilter("");
+                setCompletionFilter("pending");
               }}
             >
               Clear filters

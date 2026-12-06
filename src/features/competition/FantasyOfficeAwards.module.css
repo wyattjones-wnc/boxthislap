@@ -282,3 +282,15 @@
 .group .dateIndicator[data-dates="2"] {
   color: light-dark(#18743a, #74d89b);
 }
+
+.completionFilter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.completionFilter input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}

@@ -1,6 +1,6 @@
 import {
   isAppOnline,
-  reportConnectivity,
+  checkConnectivity,
   isConnectionFailure,
   withConnectionDeadline,
   initializeConnectivity,
@@ -116,7 +116,7 @@ async function loadSnapshot(key, loader) {
     data = await withConnectionDeadline(loader);
   } catch (error) {
     if (!isConnectionFailure(error)) throw error;
-    reportConnectivity(false);
+    void checkConnectivity();
     saved = await readSnapshot(key);
     if (!saved) throw error;
     return restore();

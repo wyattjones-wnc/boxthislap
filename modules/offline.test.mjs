@@ -1,7 +1,11 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { loadOfflineSnapshot } from "./offline.js";
-import { reportConnectivity, isAppOnline } from "./connectivity.js";
+import {
+  checkConnectivity,
+  reportConnectivity,
+  isAppOnline,
+} from "./connectivity.js";
 const values = new Map();
 Object.defineProperty(globalThis, "navigator", {
   value: { onLine: true },
@@ -162,7 +166,21 @@ test("online loads replace old snapshots and server errors never restore them", 
   );
 });
 
-test("transport failure restores saved data while the browser still reports online", async () => {
+/** @param {import("node:test").TestContext} t */
+function mockUnreachableSite(t) {
+  const originalFetch = globalThis.fetch;
+  globalThis.document = { baseURI: "https://site.test/dev/" };
+  globalThis.fetch = async () => {
+    throw new TypeError("Site unreachable");
+  };
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+    delete globalThis.document;
+  });
+}
+
+test("transport failure restores saved data while the browser still reports online", async (t) => {
+  mockUnreachableSite(t);
   const data = { items: ["saved"] };
   await loadOfflineSnapshot("weak-signal", async () => data);
   assert.deepEqual(
@@ -171,6 +189,7 @@ test("transport failure restores saved data while the browser still reports onli
     }),
     data,
   );
+  await checkConnectivity();
   assert.equal(navigator.onLine, true);
   assert.equal(isAppOnline(), false);
   assert.deepEqual(
@@ -182,6 +201,7 @@ test("transport failure restores saved data while the browser still reports onli
 });
 
 test("stalled loads restore saved data in four seconds and late responses cannot overwrite it", async (t) => {
+  mockUnreachableSite(t);
   const data = { items: ["saved"] };
   await loadOfflineSnapshot("stalled", async () => data);
   let complete;
@@ -196,6 +216,7 @@ test("stalled loads restore saved data in four seconds and late responses cannot
   await Promise.resolve();
   t.mock.timers.tick(4000);
   assert.deepEqual(await pending, data);
+  await checkConnectivity();
   assert.equal(isAppOnline(), false);
   complete({ items: ["late"] });
   await Promise.resolve();
@@ -203,4 +224,32 @@ test("stalled loads restore saved data in four seconds and late responses cannot
     JSON.parse(values.get("boxthislap-offline-v1:stalled")).data,
     data,
   );
+});
+
+test("a failed data endpoint does not disable unrelated online pages", async () => {
+  const data = { items: ["saved"] };
+  const originalFetch = globalThis.fetch;
+  globalThis.document = { baseURI: "https://site.test/dev/" };
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => ({ name: "Box This Lap" }),
+  });
+  try {
+    await loadOfflineSnapshot("isolated-outage", async () => data);
+    assert.deepEqual(
+      await loadOfflineSnapshot("isolated-outage", async () => {
+        throw new TypeError("Failed to fetch");
+      }),
+      data,
+    );
+    await checkConnectivity();
+    assert.equal(isAppOnline(), true);
+    assert.deepEqual(
+      await loadOfflineSnapshot("unrelated-page", async () => ({ items: [] })),
+      { items: [] },
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+    delete globalThis.document;
+  }
 });

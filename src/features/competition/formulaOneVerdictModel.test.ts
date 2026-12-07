@@ -1,3 +1,5 @@
+import { defaultQuestionVerdict } from "../../../modules/formulaOneQuestionRules.js";
+import { scoreQuestionVerdict } from "../../../modules/formulaOneQuestions.js";
 import { describe, expect, it } from "vitest";
 import {
   suggestedVerdictAnswer,
@@ -134,6 +136,67 @@ describe("verdict answer model", () => {
       "British Grand Prix: 25",
     );
   });
+  it("includes zero points for approved races without Hadjar while keeping incomplete races pending", () => {
+    const completed = [
+      {
+        id: 12,
+        name: "Dutch Grand Prix",
+        complete: true,
+        race: [{ driverId: "lawson", points: 6 }],
+        sprint: [],
+      },
+      {
+        id: 13,
+        name: "Italian Grand Prix",
+        complete: true,
+        race: [{ driverId: "lawson", points: 0 }],
+        sprint: [],
+      },
+      {
+        id: 14,
+        name: "Spanish Grand Prix",
+        complete: true,
+        race: [{ driverId: "lawson", points: 8 }],
+        sprint: [],
+      },
+    ];
+    const snapshot = {
+      ...season,
+      rounds: [
+        season.rounds[0],
+        ...completed,
+        {
+          id: 23,
+          name: "Abu Dhabi Grand Prix",
+          complete: false,
+          race: [],
+          sprint: [],
+        },
+      ],
+    };
+    const question = {
+      ...q(12),
+      bets: [
+        {
+          manager: "Manager",
+          bet: "Netherlands, Italy, Spain, Australia",
+          points: 0,
+        },
+      ],
+    };
+    const answer = suggestedVerdictAnswer(question, snapshot)!;
+    expect(answer).toContain("Dutch Grand Prix: 0");
+    expect(answer).toContain("Italian Grand Prix: 0");
+    expect(answer).toContain("Spanish Grand Prix: 0");
+    expect(answer).not.toContain("Abu Dhabi Grand Prix");
+    expect(
+      scoreQuestionVerdict(question, {
+        ...defaultQuestionVerdict(question),
+        answer,
+      }).bets[0].points,
+    ).toBe(10);
+  });
+
   it("keeps exact rounding boundaries stable for qualifying differences", () => {
     expect(
       suggestedVerdictAnswer(q(15), {

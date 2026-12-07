@@ -254,12 +254,9 @@ export function suggestedVerdictAnswer(
     const driver = find(n === 11 ? "Valtteri Bottas" : "Isack Hadjar");
     return driver
       ? completed
-          .filter((round) =>
-            round.race.some((row) => row.driverId === driver.id),
-          )
           .map(
             (round) =>
-              `${round.name}: ${round.race.find((row) => row.driverId === driver.id)!.points}`,
+              `${round.name}: ${round.race.find((row) => row.driverId === driver.id)?.points ?? 0}`,
           )
           .join("\n") || undefined
       : undefined;

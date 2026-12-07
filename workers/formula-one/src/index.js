@@ -626,6 +626,16 @@ async function readAdminWeekly(env, year) {
   };
 }
 
+function publicCompetitionManagerFilter(env) {
+  const testManagerIds = new Set(
+    String(env.TEST_MANAGER_IDS ?? "8")
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean),
+  );
+  return (entry) => !testManagerIds.has(String(entry.manager_id));
+}
+
 async function readPublicWeekly(env, year) {
   const [roundQuery, entryQuery, scoreQuery, driverQuery, resultQuery] =
     await Promise.all([
@@ -670,12 +680,13 @@ async function readPublicWeekly(env, year) {
       result.position ?? result.classified_position ?? "",
     ]),
   );
-  const scores = scoreQuery.results || [];
+  const isPublicManager = publicCompetitionManagerFilter(env);
+  const scores = (scoreQuery.results || []).filter(isPublicManager);
   const scoreByEntry = new Map(
     scores.map((score) => [`${score.round}:${score.manager_id}`, score]),
   );
   const races = [];
-  for (const entry of entryQuery.results || []) {
+  for (const entry of (entryQuery.results || []).filter(isPublicManager)) {
     const round = Number(entry.round);
     let race = races.find((item) => item.id === round);
     if (!race) {
@@ -2298,7 +2309,9 @@ async function readExportSnapshot(env, year, dataset) {
   if (dataset === "weekly")
     return {
       ...baseSnapshot,
-      standings: buildWeeklyStandings(allScores.results || []),
+      standings: buildWeeklyStandings(
+        (allScores.results || []).filter(publicCompetitionManagerFilter(env)),
+      ),
       wildcardScoring: Object.entries(WILDCARD_POINTS).map(
         ([position, points]) => ({ position: Number(position), points }),
       ),

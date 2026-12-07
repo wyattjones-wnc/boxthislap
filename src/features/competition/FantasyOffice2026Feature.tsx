@@ -396,12 +396,47 @@ function ResultsView({ data }: { data: SeasonData }) {
             </span>
           </div>
           <ul>
-            {standing.movies.map((movie) => (
-              <li key={movie.id}>
-                <span>{movie.movie}</span>
-                <strong>{movie.score.points}</strong>
-              </li>
-            ))}
+            {[
+              ...standing.movies,
+              ...data.movies.filter(
+                (movie) =>
+                  movie.manager === standing.manager &&
+                  !movie.active &&
+                  !standing.movies.some((pick) => pick.id === movie.id),
+              ),
+            ]
+              .sort(
+                (left, right) =>
+                  Number(Boolean(left.substitute)) -
+                    Number(Boolean(right.substitute)) ||
+                  (left.draftNumber || "").localeCompare(
+                    right.draftNumber || "",
+                    undefined,
+                    { numeric: true },
+                  ),
+              )
+              .map((movie) => (
+                <li key={movie.id} data-counted={movie.active !== false}>
+                  <span className={styles.resultMovie}>
+                    <span>{movie.movie}</span>
+                    {movie.substitute || movie.active === false ? (
+                      <small
+                        className={styles.resultStatus}
+                        data-active={movie.active}
+                      >
+                        {movie.substitute
+                          ? movie.active
+                            ? "Sub · Active · Counts in total"
+                            : "Sub · Reserve · Not counted"
+                          : "Inactive · Not counted"}
+                      </small>
+                    ) : null}
+                  </span>
+                  <strong>
+                    {movie.active === false ? "—" : movie.score.points}
+                  </strong>
+                </li>
+              ))}
           </ul>
         </article>
       ))}

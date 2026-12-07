@@ -424,3 +424,79 @@ it.each(["visitor", "manager", "admin"])(
     ).toBe(false);
   },
 );
+
+it("shows active and reserve Subs and excludes inactive points on Results", async () => {
+  window.location.hash = "#fantasy-office-2026-results";
+  const movie = (
+    id: string,
+    manager: string,
+    active: boolean,
+    substitute = false,
+  ) => ({
+    id,
+    manager,
+    movie: id,
+    active,
+    substitute,
+    draftNumber: substitute ? "Sub" : "D1",
+    score: { points: 50 },
+  });
+  const activeSub = movie("Active replacement", "Alpha", true, true);
+  const inactiveMain = movie("Delayed main", "Alpha", false);
+  const reserve = movie("Reserve replacement", "Bravo", false, true);
+  const main = movie("Regular main", "Bravo", true);
+  vi.spyOn(globalThis, "fetch").mockImplementation(
+    async () =>
+      new Response(
+        JSON.stringify({
+          ok: true,
+          movies: [activeSub, inactiveMain, reserve, main],
+          draft: [],
+          standings: [
+            {
+              manager: "Alpha",
+              rank: 1,
+              points: 50,
+              boxOfficePoints: 0,
+              criticalPoints: 50,
+              awardPoints: 0,
+              movies: [activeSub],
+            },
+            {
+              manager: "Bravo",
+              rank: 1,
+              points: 50,
+              boxOfficePoints: 0,
+              criticalPoints: 50,
+              awardPoints: 0,
+              movies: [main],
+            },
+          ],
+        }),
+      ),
+  );
+  render(
+    <AppProviders>
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
+        <FantasyOffice2026Page mode="results" />
+      </QueryClientProvider>
+    </AppProviders>,
+  );
+  await screen.findByText("Sub · Active · Counts in total");
+  const reserveRow = screen.getByText("Reserve replacement").closest("li")!;
+  expect(
+    within(reserveRow).getByText("Sub · Reserve · Not counted"),
+  ).toBeTruthy();
+  expect(within(reserveRow).getByText("—")).toBeTruthy();
+  expect(within(reserveRow).queryByText("50")).toBeNull();
+  const inactiveRow = screen.getByText("Delayed main").closest("li")!;
+  expect(within(inactiveRow).getByText("Inactive · Not counted")).toBeTruthy();
+  expect(within(inactiveRow).getByText("—")).toBeTruthy();
+  const activeRow = screen.getByText("Active replacement").closest("li")!;
+  expect(within(activeRow).getByText("50")).toBeTruthy();
+  expect(screen.getAllByText("50 pts")).toHaveLength(2);
+});

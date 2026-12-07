@@ -256,3 +256,18 @@
   gap: var(--space-2);
   margin: var(--space-3) 0;
 }
+
+.resultMovie {
+  display: grid;
+  gap: 2px;
+}
+.resultStatus {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.resultStatus[data-active="true"] {
+  color: light-dark(#18743a, #74d89b);
+}
+.resultCard li[data-counted="false"] {
+  color: var(--text-muted);
+}

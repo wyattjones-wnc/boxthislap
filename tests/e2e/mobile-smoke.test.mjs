@@ -3,6 +3,13 @@ import { expect, test } from "@playwright/test";
 const publicRoutes = ["footy", "next", "leagues", "formula-1-2026-results"];
 
 test.beforeEach(async ({ page }) => {
+  // Signed-in pages prefetch Next for offline use. The local preview origin
+  // is not allowed by the live Worker, and feature tests must not depend on it.
+  // Next-specific tests can override this default with a more recent route.
+  await page.route(
+    "https://box-this-lap-next.boxthislap.workers.dev/api/items",
+    (route) => route.fulfill({ json: { ok: true, items: [] } }),
+  );
   await page.route("https://visitor-badge.laobi.icu/**", (route) =>
     route.abort(),
   );
@@ -693,10 +700,14 @@ async function checkNextItemForm({ page, browserName }, widePreview) {
   await expect(dialog.getByRole("button", { name: "Cancel" })).toHaveClass(
     /secondary-action/,
   );
-  await expect(dialog.locator(".react-form-dialog-actions")).toHaveCSS(
-    "justify-content",
-    "flex-end",
-  );
+  const footerAlignment = await dialog.locator("footer").evaluate((footer) => {
+    const save = footer.querySelector('button[type="submit"]');
+    if (!save) throw new Error("Missing dialog save button");
+    const footerRight = footer.getBoundingClientRect().right;
+    const saveRight = save.getBoundingClientRect().right;
+    return Math.abs(footerRight - saveRight);
+  });
+  expect(footerAlignment).toBeLessThanOrEqual(1);
   expect(dialogBundleRequests).toHaveLength(1);
   expect(
     await thing.evaluate((input) =>

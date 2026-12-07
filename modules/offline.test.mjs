@@ -253,3 +253,38 @@ test("a failed data endpoint does not disable unrelated online pages", async () 
     delete globalThis.document;
   }
 });
+
+test("a page opened offline publishes recovery only after the site responds", async (t) => {
+  const originalWindow = globalThis.window;
+  globalThis.window = new EventTarget();
+  t.after(() => {
+    globalThis.window = originalWindow;
+  });
+  const events = [];
+  window.addEventListener("boxthislap:connectivity", () =>
+    events.push(isAppOnline()),
+  );
+  navigator.onLine = false;
+  await checkConnectivity();
+
+  const { promise: probe, resolve: finishProbe } = Promise.withResolvers();
+  const originalFetch = globalThis.fetch;
+  globalThis.document = { baseURI: "https://site.test/dev/" };
+  globalThis.fetch = () => probe;
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+    delete globalThis.document;
+  });
+
+  navigator.onLine = true;
+  const recovery = checkConnectivity();
+  const onlineBeforeProbe = isAppOnline();
+  finishProbe({
+    ok: true,
+    json: async () => ({ name: "Box This Lap" }),
+  });
+  await recovery;
+  assert.equal(onlineBeforeProbe, false);
+  assert.equal(isAppOnline(), true);
+  assert.deepEqual(events, [true]);
+});

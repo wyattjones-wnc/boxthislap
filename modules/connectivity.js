@@ -45,7 +45,13 @@ export async function withConnectionDeadline(loader) {
 }
 // One failing data endpoint does not establish that the site is unreachable.
 export async function checkConnectivity() {
-  if (!navigator.onLine || document.visibilityState === "hidden") return;
+  if (!navigator.onLine) {
+    // The app may have opened offline without receiving an offline event.
+    // Keep it offline until the site responds so recovery refreshes cached data.
+    reportConnectivity(false);
+    return;
+  }
+  if (document.visibilityState === "hidden") return;
   if (pendingCheck) return pendingCheck;
 
   pendingCheck = probeConnectivity().finally(() => {

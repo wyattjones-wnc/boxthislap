@@ -105,3 +105,29 @@ export function buildFantasyOfficeStandings(movies) {
   });
   return standings;
 }
+
+// Derive substitute eligibility without rewriting the draft or stored activity flags.
+export function applyAutomaticSubstitutes(movies) {
+  const managers = new Map();
+  for (const movie of movies) {
+    const group = managers.get(movie.manager) || [];
+    group.push(movie);
+    managers.set(movie.manager, group);
+  }
+  const selected = new Set();
+  for (const group of managers.values()) {
+    const main = group.filter((movie) => !movie.substitute);
+    if (
+      !main.some((movie) => !movie.active) ||
+      main.filter((movie) => movie.active).length >= 10
+    )
+      continue;
+    const substitute = group
+      .filter((movie) => movie.substitute)
+      .sort((a, b) => String(a.id).localeCompare(String(b.id)))[0];
+    if (substitute) selected.add(substitute);
+  }
+  return movies.map((movie) =>
+    movie.substitute ? { ...movie, active: selected.has(movie) } : movie,
+  );
+}

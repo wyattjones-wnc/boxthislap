@@ -716,11 +716,13 @@ function MovieAdminForm({
             </div>
             <label>
               <input
+                key={`${movie.id}:${movie.active}`}
                 defaultChecked={movie.active}
+                disabled={movie.substitute}
                 name="active"
                 type="checkbox"
               />{" "}
-              Active
+              {movie.substitute ? "Active automatically" : "Active"}
             </label>
           </header>
           {movie.nonTheatrical !== undefined ? (

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  applyAutomaticSubstitutes,
   buildFantasyOfficeStandings,
   grossBonusPoints,
   scoreFantasyOfficeMovie,
@@ -71,5 +72,70 @@ test("standings ignore substitutes and use competition ranks for ties", () => {
       { manager: "Alpha", rank: 1 },
       { manager: "Bravo", rank: 1 },
     ],
+  );
+});
+
+test("substitutes automatically fill one inactive main slot per manager and return to reserve", () => {
+  const main = Array.from({ length: 10 }, (_, index) => ({
+    id: `a${index}`,
+    manager: "Alpha",
+    active: true,
+    substitute: false,
+    awardPoints: 10,
+  }));
+  const reserve = {
+    id: "sub",
+    manager: "Alpha",
+    active: false,
+    substitute: true,
+    awardPoints: 25,
+  };
+  const other = {
+    id: "other",
+    manager: "Bravo",
+    active: false,
+    substitute: true,
+    awardPoints: 100,
+  };
+  const original = [...main, reserve, other];
+  assert.equal(
+    applyAutomaticSubstitutes(original).find((movie) => movie.id === "sub")
+      .active,
+    false,
+  );
+  const delayed = original.map((movie) =>
+    movie.id === "a0" ? { ...movie, active: false } : movie,
+  );
+  const resolved = applyAutomaticSubstitutes(delayed);
+  assert.equal(resolved.find((movie) => movie.id === "sub").active, true);
+  assert.equal(resolved.find((movie) => movie.id === "other").active, false);
+  const standing = buildFantasyOfficeStandings(resolved).find(
+    (row) => row.manager === "Alpha",
+  );
+  assert.equal(standing.movies.length, 10);
+  assert.equal(standing.points, 115);
+  assert.equal(reserve.active, false);
+  const restored = resolved.map((movie) =>
+    movie.id === "a0" ? { ...movie, active: true } : movie,
+  );
+  assert.equal(
+    applyAutomaticSubstitutes(restored).find((movie) => movie.id === "sub")
+      .active,
+    false,
+  );
+  const twoDelayed = delayed.map((movie) =>
+    movie.id === "a1" ? { ...movie, active: false } : movie,
+  );
+  assert.equal(
+    applyAutomaticSubstitutes(twoDelayed).filter(
+      (movie) => movie.manager === "Alpha" && movie.active,
+    ).length,
+    9,
+  );
+  assert.equal(
+    applyAutomaticSubstitutes([...main, { ...reserve, active: true }]).find(
+      (movie) => movie.id === "sub",
+    ).active,
+    false,
   );
 });

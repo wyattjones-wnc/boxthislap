@@ -219,3 +219,39 @@ test("completed 2025 season exposes frozen standings through the season API", as
     ],
   );
 });
+
+test("inactive main picks automatically substitute across movies, draft, and results", async (t) => {
+  const { sqlite, request } = await setup(t);
+  const insert = sqlite.prepare(
+    "INSERT INTO fantasy_office_movies (id,year,manager_name,draft_number,title,active,substitute,award_points) VALUES (?,2026,'Manager',?,?,1,?,?)",
+  );
+  for (let pick = 2; pick <= 10; pick++)
+    insert.run(`movie-${pick}`, `D${pick}`, `Movie ${pick}`, 0, 0);
+  // A previously manually active Sub must not count as an eleventh pick.
+  insert.run("sub", "Sub", "Reserve", 1, 25);
+  let season = await request("/api/seasons/2026");
+  assert.equal(season.movies.find((movie) => movie.id === "sub").active, false);
+  await request("/api/admin/seasons/2026/movies/movie-1", "PUT", {
+    active: false,
+  });
+  season = await request("/api/seasons/2026");
+  assert.equal(season.movies.find((movie) => movie.id === "sub").active, true);
+  assert.equal(
+    season.draft[0].picks.find((movie) => movie.id === "sub").active,
+    true,
+  );
+  assert.equal(season.standings[0].movies.length, 10);
+  assert.equal(season.standings[0].points, 25);
+  await request("/api/admin/seasons/2026/movies/sub", "PUT", {
+    active: false,
+    title: "Reserve updated",
+  });
+  season = await request("/api/seasons/2026");
+  assert.equal(season.movies.find((movie) => movie.id === "sub").active, true);
+  await request("/api/admin/seasons/2026/movies/movie-1", "PUT", {
+    active: true,
+  });
+  season = await request("/api/seasons/2026");
+  assert.equal(season.movies.find((movie) => movie.id === "sub").active, false);
+  assert.equal(season.standings[0].movies.length, 10);
+});

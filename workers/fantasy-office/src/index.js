@@ -1,5 +1,6 @@
 import { readAwards, saveAward } from "./awards.js";
 import {
+  applyAutomaticSubstitutes,
   buildFantasyOfficeStandings,
   scoreFantasyOfficeMovie,
 } from "./scoring.js";
@@ -259,7 +260,7 @@ async function readSeason(env, year, options = {}) {
     metricsByMovie.set(metric.movie_id, values);
   }
 
-  const movies = (movieQuery.results || []).map((record) => {
+  let movies = (movieQuery.results || []).map((record) => {
     const metricRecords = metricsByMovie.get(record.id) ?? {};
     const values = {};
     const health = {};
@@ -311,6 +312,7 @@ async function readSeason(env, year, options = {}) {
       score: scoreFantasyOfficeMovie(movie),
     };
   });
+  if (year >= 2026) movies = applyAutomaticSubstitutes(movies);
   movies.sort(
     (left, right) =>
       left.manager.localeCompare(right.manager) ||
@@ -975,7 +977,14 @@ async function updateMovie(env, year, movieId, body, managerId) {
     .first();
   if (!existing) throw httpError(404, "Movie was not found.");
   const next = {
-    active: body.active === undefined ? existing.active : body.active ? 1 : 0,
+    active:
+      existing.substitute && year >= 2026
+        ? existing.active
+        : body.active === undefined
+          ? existing.active
+          : body.active
+            ? 1
+            : 0,
     nonTheatrical:
       body.nonTheatrical === undefined
         ? existing.non_theatrical
@@ -1027,16 +1036,21 @@ async function updateMovie(env, year, movieId, body, managerId) {
   if (!next.letterboxdUrl) next.letterboxdVerified = 0;
   if (!next.rottenTomatoesUrl) next.rottenTomatoesVerified = 0;
   if (!next.boxOfficeMojoUrl) next.boxOfficeMojoVerified = 0;
-  if (next.active && !existing.active) {
+  if (
+    next.active &&
+    !existing.active &&
+    !(year >= 2026 && existing.substitute)
+  ) {
     const activeCount = await env.DB.prepare(
-      "SELECT COUNT(*) AS count FROM fantasy_office_movies WHERE year = ? AND manager_name = ? AND active = 1 AND id <> ?",
+      "SELECT COUNT(*) AS count FROM fantasy_office_movies WHERE year = ? AND manager_name = ? AND active = 1 AND id <> ?" +
+        (year >= 2026 ? " AND substitute = 0" : ""),
     )
       .bind(year, existing.manager_name, movieId)
       .first();
     if (Number(activeCount?.count || 0) >= 10) {
       throw httpError(
         409,
-        "Deactivate the replaced movie before activating this substitute.",
+        "Deactivate another movie before activating this pick.",
       );
     }
   }

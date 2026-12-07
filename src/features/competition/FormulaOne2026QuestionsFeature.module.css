@@ -118,3 +118,48 @@
   min-width: 0;
   max-width: 100%;
 }
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.heading > div:first-child {
+  flex: 1 0 160px;
+}
+.reviewActions {
+  justify-content: flex-end;
+}
+.reviewActions > :global(.action-button) {
+  margin: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: normal;
+  text-align: center;
+}
+.reviewActions > .secondaryAction {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+@media (max-width: 600px) {
+  .heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .reviewActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .reviewActions > :global(.action-button) {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .reviewActions > :first-child {
+    grid-column: 1 / -1;
+  }
+}

@@ -261,7 +261,7 @@ export function FormulaOne2026QuestionsPage() {
                 : "No Formula 1 questions match that filter.";
   return (
     <>
-      <div className="league-detail-heading formula-one-question-heading">
+      <div className={`league-detail-heading ${styles.heading}`}>
         <div>
           <h2>Formula 1</h2>
           <p>2026 Questions</p>
@@ -279,7 +279,7 @@ export function FormulaOne2026QuestionsPage() {
                 </button>
                 {canReviewSkipped ? (
                   <button
-                    className="action-button"
+                    className={`action-button ${styles.secondaryAction}`}
                     disabled={!skippedQueue.length}
                     onClick={() => startReview("skipped")}
                   >
@@ -289,7 +289,7 @@ export function FormulaOne2026QuestionsPage() {
               </>
             ) : null}
             <a
-              className="action-button formula-one-question-manage-link"
+              className={`action-button ${styles.secondaryAction}`}
               href="#formula-1-2026-manage"
               data-page-link="formula-1-2026-manage"
             >

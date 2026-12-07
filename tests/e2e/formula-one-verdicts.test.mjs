@@ -114,6 +114,43 @@ test("Formula 1 final verdicts preview, publish yearly standings, and reopen on 
   await page.goto("/#formula-1-2026-questions", {
     waitUntil: "domcontentloaded",
   });
+  const initialViewport = page.viewportSize();
+  for (const width of [320, 375, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    const header = page.locator(".league-detail-heading").filter({
+      has: page.getByRole("heading", { name: "Formula 1", exact: true }),
+    });
+    await expect(
+      header.getByRole("button", { name: "Review Skipped" }),
+    ).toBeVisible();
+    const layout = await header.evaluate((element) => {
+      const title = element.querySelector("h2").getBoundingClientRect();
+      const controls = [...element.querySelectorAll("button, a")].map((node) =>
+        node.getBoundingClientRect(),
+      );
+      return {
+        title: { width: title.width, bottom: title.bottom },
+        controls: controls.map((box) => ({
+          left: box.left,
+          right: box.right,
+          top: box.top,
+          height: box.height,
+        })),
+        overflow: document.documentElement.scrollWidth > innerWidth,
+      };
+    });
+    expect(layout.overflow).toBe(false);
+    expect(layout.title.width).toBeGreaterThan(150);
+    for (const control of layout.controls) {
+      expect(control.left).toBeGreaterThanOrEqual(0);
+      expect(control.right).toBeLessThanOrEqual(width);
+      expect(control.height).toBeGreaterThanOrEqual(44);
+      if (width < 600) expect(control.top).toBeGreaterThan(layout.title.bottom);
+    }
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.screenshot({ path: `/tmp/formula-one-header-${width}.png` });
+  }
+  await page.setViewportSize(initialViewport);
   await page.getByRole("button", { name: "Review answers" }).click();
   let dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("textbox")).toHaveCount(0);

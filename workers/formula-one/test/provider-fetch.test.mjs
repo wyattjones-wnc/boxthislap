@@ -13,7 +13,7 @@ function officialResponse(url, date, count = 1) {
   );
 }
 
-function database() {
+function database({ roster = [], raceDate = "", approvedRace = false } = {}) {
   const batches = [];
   return {
     batches,
@@ -25,12 +25,26 @@ function database() {
           return this;
         },
         async first() {
+          if (sql.includes("SELECT name, race_date, has_sprint"))
+            return {
+              name: "Abu Dhabi Grand Prix",
+              race_date: raceDate,
+              has_sprint: 0,
+            };
+          if (
+            approvedRace &&
+            sql.includes("SELECT status, source") &&
+            this.values?.[2] === "race"
+          )
+            return { status: "approved", source: "jolpica" };
           if (sql.includes("SELECT name, has_sprint"))
             return { name: "Canadian Grand Prix", has_sprint: 0 };
           return null;
         },
         async all() {
-          return { results: [] };
+          return {
+            results: sql.includes("JOIN f1_drivers drivers") ? roster : [],
+          };
         },
       };
     },
@@ -275,4 +289,252 @@ test("rate limits do not trigger immediate retries and report the provider coold
     assert.match(session.error, /Wait at least 120 seconds/);
   }
   assert.equal(DB.batches.length, 0);
+});
+
+const fallbackRoster = [
+  {
+    driver_id: "max_verstappen",
+    permanent_number: "3",
+    given_name: "Max",
+    family_name: "Verstappen",
+    display_name: "Max Verstappen",
+    code: "VER",
+    constructor_id: "red_bull",
+    constructor_name: "Red Bull",
+  },
+  {
+    driver_id: "norris",
+    permanent_number: "1",
+    given_name: "Lando",
+    family_name: "Norris",
+    display_name: "Lando Norris",
+    code: "NOR",
+    constructor_id: "mclaren",
+    constructor_name: "McLaren",
+  },
+];
+const fallbackIndex =
+  '<table><tr><td><a href="/en/results/2026/races/1302/abu-dhabi/race-result">Abu Dhabi</a></td><td>06 Dec</td></tr></table>';
+const fallbackHtml =
+  "<table><tr><td>1</td><td>3</td><td>Max VerstappenVER</td><td>Red Bull Racing</td><td>1:25.000</td><td>1:24.500</td><td>1:24.000</td><td>15</td></tr><tr><td>DQ</td><td>1</td><td>Lando NorrisNOR</td><td>McLaren</td><td></td><td></td><td>1:24.100</td><td>12</td></tr></table>";
+for (const scenario of [
+  {
+    name: "imports official classifications",
+    html: fallbackHtml,
+    success: true,
+  },
+  {
+    name: "rejects a mismatched driver",
+    html: fallbackHtml.replace("Max VerstappenVER", "Someone ElseOTH"),
+    success: false,
+  },
+  {
+    name: "rejects a mismatched team",
+    html: fallbackHtml.replace("Red Bull Racing", "Ferrari"),
+    success: false,
+  },
+  {
+    name: "rejects missing classifications",
+    html: fallbackHtml.replace(/<tr><td>DQ[\s\S]*?<\/tr>/, ""),
+    success: false,
+  },
+  {
+    name: "rejects ambiguous rounds",
+    html: fallbackHtml,
+    index: fallbackIndex + fallbackIndex,
+    success: false,
+  },
+]) {
+  test(`qualifying fallback ${scenario.name} when Jolpica returns 429`, async (t) => {
+    const calls = [];
+    t.mock.method(globalThis, "fetch", async (url) => {
+      calls.push(url);
+      if (url.endsWith("/2026/23.json"))
+        return Response.json({ MRData: { RaceTable: { Races: [] } } });
+      if (url.startsWith("https://www.formula1.com/"))
+        return new Response(
+          url.endsWith("/races")
+            ? scenario.index || fallbackIndex
+            : scenario.html,
+        );
+      return new Response("Rate limited", { status: 429 });
+    });
+    const DB = database({
+      roster: fallbackRoster,
+      raceDate: "2026-12-06",
+      approvedRace: true,
+    });
+    const result = await fetchRound({ DB }, 2026, 23, "admin");
+    assert.equal(
+      calls.filter(
+        (url) =>
+          url.includes("api.jolpi.ca") && url.includes("qualifying.json"),
+      ).length,
+      1,
+    );
+    assert.deepEqual(result.sessions[1], {
+      sessionType: "race",
+      status: "approved",
+      skipped: true,
+    });
+    if (!scenario.success) {
+      assert.equal(result.sessions[0].status, "error");
+      assert.match(result.sessions[0].error, /Official fallback:/);
+      assert.equal(DB.batches.length, 0);
+      return;
+    }
+    assert.equal(result.sessions[0].status, "needs_review");
+    assert.equal(result.sessions[0].resultCount, 2);
+    assert.equal(DB.batches.length, 1);
+    const statements = DB.batches[0];
+    const session = statements.find((statement) =>
+      statement.sql.includes("INSERT INTO f1_sessions"),
+    );
+    assert.equal(session.values[3], "formula1");
+    assert.equal(
+      session.values[4],
+      "https://www.formula1.com/en/results/2026/races/1302/abu-dhabi/qualifying",
+    );
+    const results = statements.filter((statement) =>
+      statement.sql.includes("INSERT INTO f1_session_results"),
+    );
+    assert.equal(results[0].values[3], "max_verstappen");
+    assert.equal(results[0].values[4], 1);
+    assert.equal(results[0].values[12], "1:25.000");
+    assert.equal(results[1].values[4], null);
+    assert.equal(results[1].values[5], "DSQ");
+    assert.equal(results[1].values[14], "1:24.100");
+    assert.equal(
+      JSON.parse(results[0].values[20]).official.sourceUrl,
+      session.values[4],
+    );
+  });
+}
+
+test("approved official-source qualifying is skipped until explicitly reopened", async (t) => {
+  const DB = database();
+  const prepare = DB.prepare.bind(DB);
+  DB.prepare = (sql) => {
+    const statement = prepare(sql);
+    if (sql.includes("SELECT status, source"))
+      statement.first = async () => ({
+        status: "approved",
+        source: "formula1",
+      });
+    return statement;
+  };
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    calls.push(url);
+    return Response.json({ MRData: { RaceTable: { Races: [] } } });
+  });
+  const result = await fetchRound({ DB }, 2026, 23, "admin");
+  assert.ok(result.sessions.every((session) => session.skipped));
+  assert.equal(DB.batches.length, 0);
+  assert.ok(!calls.some((url) => url.includes("qualifying.json")));
+});
+
+test("fallback imports recorded race participants even when roster provenance remains weekly_entry", async (t) => {
+  const { DatabaseSync } = await import("node:sqlite");
+  const { readFileSync } = await import("node:fs");
+  const db = new DatabaseSync(":memory:");
+  t.after(() => db.close());
+  for (const name of [
+    "0001_initial.sql",
+    "0002_qualifying_comparisons.sql",
+    "0005_result_constructors.sql",
+    "0006_round_drivers.sql",
+  ]) {
+    db.exec(
+      readFileSync(new URL(`../migrations/${name}`, import.meta.url), "utf8"),
+    );
+  }
+  db.exec(
+    "INSERT INTO f1_rounds(year,round,name,race_date) VALUES(2026,23,'Abu Dhabi Grand Prix','2026-12-06'); INSERT INTO f1_sessions(year,round,session_type,status,source) VALUES(2026,23,'race','approved','jolpica');",
+  );
+  for (const [index, driver] of fallbackRoster.entries()) {
+    db.prepare(
+      "INSERT INTO f1_drivers(year,driver_id,permanent_number,given_name,family_name,display_name,constructor_id,constructor_name) VALUES(2026,?,?,?,?,?,?,?)",
+    ).run(
+      driver.driver_id,
+      driver.permanent_number,
+      driver.given_name,
+      driver.family_name,
+      driver.display_name,
+      driver.constructor_id,
+      driver.constructor_name,
+    );
+    db.prepare(
+      "INSERT INTO f1_round_drivers(year,round,driver_id,source) VALUES(2026,23,?,'weekly_entry')",
+    ).run(driver.driver_id);
+    db.prepare(
+      "INSERT INTO f1_session_results(year,round,session_type,driver_id,position) VALUES(2026,23,'race',?,?)",
+    ).run(driver.driver_id, index + 1);
+  }
+  const DB = {
+    prepare(sql) {
+      let values = [];
+      return {
+        bind(...args) {
+          values = args;
+          return this;
+        },
+        async first() {
+          return db.prepare(sql).get(...values) ?? null;
+        },
+        async all() {
+          return { results: db.prepare(sql).all(...values) };
+        },
+        async run() {
+          return db.prepare(sql).run(...values);
+        },
+      };
+    },
+    async batch(statements) {
+      db.exec("BEGIN");
+      try {
+        const results = [];
+        for (const statement of statements) results.push(await statement.run());
+        db.exec("COMMIT");
+        return results;
+      } catch (error) {
+        db.exec("ROLLBACK");
+        throw error;
+      }
+    },
+  };
+  t.mock.method(globalThis, "fetch", async (url) => {
+    if (url.endsWith("/2026/23.json"))
+      return Response.json({ MRData: { RaceTable: { Races: [] } } });
+    if (url.startsWith("https://www.formula1.com/"))
+      return new Response(
+        url.endsWith("/races") ? fallbackIndex : fallbackHtml,
+      );
+    return new Response("Rate limited", { status: 429 });
+  });
+  const result = await fetchRound({ DB }, 2026, 23, "admin");
+  assert.equal(result.sessions[0].status, "needs_review");
+  assert.equal(
+    db
+      .prepare(
+        "SELECT count(*) AS count FROM f1_session_results WHERE session_type='qualifying'",
+      )
+      .get().count,
+    2,
+  );
+  assert.equal(
+    db
+      .prepare("SELECT source FROM f1_sessions WHERE session_type='qualifying'")
+      .get().source,
+    "formula1",
+  );
+  assert.equal(
+    db.prepare("SELECT status FROM f1_sessions WHERE session_type='race'").get()
+      .status,
+    "approved",
+  );
+  assert.equal(
+    db.prepare("SELECT count(*) AS count FROM f1_weekly_scores").get().count,
+    0,
+  );
 });

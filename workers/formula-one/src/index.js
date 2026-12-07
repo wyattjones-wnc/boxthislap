@@ -10,6 +10,8 @@ import { buildFormulaOneMainDatasets } from "../../../modules/formulaOneQualifyi
 import { buildFormulaOneProgress } from "../../../modules/formulaOneProgress.js";
 
 const SESSION_TYPES = new Set(["qualifying", "sprint", "race"]);
+const isProviderSessionSource = (source) =>
+  /^(jolpica|formula1)(?:_|$)/.test(String(source || ""));
 
 export default {
   async fetch(request, env) {
@@ -979,7 +981,7 @@ async function fetchSession(
   const reconcileApproved =
     existing?.status === "approved" &&
     options.reconcileApproved &&
-    !String(existing.source || "").startsWith("jolpica");
+    !isProviderSessionSource(existing.source);
   if (existing?.status === "approved" && !reconcileApproved)
     throw httpError(
       409,
@@ -1029,6 +1031,31 @@ async function fetchSession(
       502,
       "The Formula 1 provider could not be reached. Try fetching again.",
     );
+  let officialFallbackError = "";
+  if (response.status === 429 && sessionType === "qualifying") {
+    try {
+      const fallback = await fetchOfficialQualifyingFromRoster(
+        env,
+        year,
+        round,
+      );
+      enrichProviderQualifyingTimes(fallback.results);
+      return persistFetchedSession(
+        env,
+        year,
+        round,
+        sessionType,
+        actorManagerId,
+        fallback.race,
+        fallback.results,
+        fallback.sourceUrl,
+        "formula1",
+        reconcileApproved,
+      );
+    } catch (cause) {
+      officialFallbackError = ` Official fallback: ${cause.message}`;
+    }
+  }
   if (response.status === 429) {
     const retryAfter = response.headers.get("Retry-After");
     const seconds = Number(retryAfter);
@@ -1042,7 +1069,7 @@ async function fetchSession(
           : null;
     const error = httpError(
       502,
-      `The Formula 1 provider is rate-limiting requests (HTTP 429). ${waitSeconds ? `Wait at least ${waitSeconds} seconds` : "Wait a few minutes"} before fetching again. Results have not been changed.`,
+      `The Formula 1 provider is rate-limiting requests (HTTP 429). ${waitSeconds ? `Wait at least ${waitSeconds} seconds` : "Wait a few minutes"} before fetching again. Results have not been changed.${officialFallbackError}`,
     );
     error.providerRateLimited = true;
     throw error;
@@ -1096,8 +1123,96 @@ async function fetchSession(
     }
     enrichProviderQualifyingTimes(results);
   }
-  await resolveKnownDriverIds(env, year, results);
   const source = sessionType === "qualifying" ? "jolpica_formula1" : "jolpica";
+  return persistFetchedSession(
+    env,
+    year,
+    round,
+    sessionType,
+    actorManagerId,
+    race,
+    results,
+    sourceUrl,
+    source,
+    reconcileApproved,
+  );
+}
+
+async function fetchOfficialQualifyingFromRoster(env, year, round) {
+  const roundRow = await env.DB.prepare(
+    "SELECT name, race_date, has_sprint FROM f1_rounds WHERE year = ? AND round = ?",
+  )
+    .bind(year, round)
+    .first();
+  if (!roundRow?.race_date)
+    throw new Error(
+      "The round needs a saved race date before using official results.",
+    );
+  const roster = await env.DB.prepare(
+    `SELECT drivers.* FROM f1_round_drivers roster
+    JOIN f1_drivers drivers ON drivers.year = roster.year AND drivers.driver_id = roster.driver_id
+    WHERE roster.year = ? AND roster.round = ? AND (
+      roster.source IN ('session_result', 'openf1_second_session') OR EXISTS (
+        SELECT 1 FROM f1_session_results race WHERE race.year = roster.year AND race.round = roster.round
+          AND race.session_type = 'race' AND race.driver_id = roster.driver_id
+      ))
+    ORDER BY drivers.driver_id`,
+  )
+    .bind(year, round)
+    .all();
+  if (!roster.results?.length)
+    throw new Error(
+      "Fetch the round's driver roster before using official results.",
+    );
+  const results = roster.results.map((driver) =>
+    normalizeDraftResult({
+      driverId: driver.driver_id,
+      permanentNumber: driver.permanent_number,
+      code: driver.code,
+      givenName: driver.given_name,
+      familyName: driver.family_name,
+      displayName: driver.display_name,
+      constructorId: driver.constructor_id,
+      constructorName: driver.constructor_name,
+      rawJson: JSON.stringify({
+        source: "stored_round_roster",
+        year,
+        round,
+        driverId: driver.driver_id,
+      }),
+    }),
+  );
+  const official = await fetchOfficialQualifying(
+    results,
+    year,
+    roundRow.race_date,
+    undefined,
+    true,
+  );
+  return {
+    ...official,
+    race: {
+      raceName: roundRow.name,
+      date: roundRow.race_date,
+      Sprint: roundRow.has_sprint ? {} : null,
+    },
+  };
+}
+
+async function persistFetchedSession(
+  env,
+  year,
+  round,
+  sessionType,
+  actorManagerId,
+  race,
+  results,
+  sourceUrl,
+  source,
+  reconcileApproved,
+) {
+  if (source.startsWith("jolpica"))
+    await resolveKnownDriverIds(env, year, results);
   const fetchedAt = new Date().toISOString();
   const hasSprint = Boolean(race.Sprint || sessionType === "sprint");
   const statements = [
@@ -1195,7 +1310,7 @@ export async function fetchRound(env, year, round, actorManagerId) {
       .first();
     if (
       existing?.status === "approved" &&
-      String(existing.source || "").startsWith("jolpica")
+      isProviderSessionSource(existing.source)
     ) {
       sessions.push({ sessionType, status: "approved", skipped: true });
       continue;

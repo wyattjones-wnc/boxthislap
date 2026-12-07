@@ -6,3 +6,6 @@ export function questionChoiceKey(
 ): string;
 export function defaultQuestionVerdict(question: Question): QuestionVerdict;
 export function questionRuleDescription(question: Question): string;
+
+export const FORMULA_ONE_2026_DRIVERS: string[];
+export const FORMULA_ONE_2026_TEAMS: string[];

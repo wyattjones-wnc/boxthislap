@@ -43,11 +43,34 @@ export async function saveQuestionVerdict(env, year, number, actor, body) {
   const question = questions.find((question) => question.number === number);
   if (!question) throw error(404, "Question not found.");
   const source = questionSource(question);
-  if (body.source !== source)
-    throw error(
-      409,
-      "The question or manager choices changed. Reload before saving.",
-    );
+  if (body.source !== source) {
+    // Older clients signed displayed choices rather than their preserved originals.
+    const record = await env.DB.prepare(
+      "SELECT source_json, verdict_json, revision FROM f1_question_verdicts WHERE year = ? AND question_number = ?",
+    )
+      .bind(year, number)
+      .first();
+    let displayedSource = null;
+    if (
+      record?.source_json === source &&
+      record.revision === body.revision &&
+      record.verdict_json
+    ) {
+      const resolved = scoreQuestionVerdict(
+        question,
+        JSON.parse(record.verdict_json),
+      );
+      displayedSource = JSON.stringify({
+        question: question.question,
+        bets: resolved.bets.map(({ manager, bet }) => ({ manager, bet })),
+      });
+    }
+    if (!displayedSource || body.source !== displayedSource)
+      throw error(
+        409,
+        "The question or manager choices changed. Reload before saving.",
+      );
+  }
   let verdict = null;
   if (!body.reopen) {
     try {

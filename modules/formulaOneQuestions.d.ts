@@ -1,6 +1,7 @@
 export interface QuestionBet {
   manager: string;
   bet: string;
+  originalBet?: string;
   points: number | string;
 }
 export interface QuestionVerdict {
@@ -20,6 +21,7 @@ export interface QuestionVerdict {
   penalty?: number | string;
   minimum?: number | string | null;
   overrides: Record<string, number | string>;
+  betOverrides?: Record<string, string>;
 }
 export interface Question {
   id: string;
@@ -30,6 +32,7 @@ export interface Question {
   revision?: number;
   verdict?: QuestionVerdict | null;
   verdictConflict?: boolean;
+  betEditingAvailable?: boolean;
 }
 export interface VerdictRecord {
   question_number: number;

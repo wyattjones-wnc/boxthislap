@@ -7,7 +7,7 @@ import {
 // Source: the 2026 prediction form supplied by the league administrator.
 export const FORMULA_ONE_QUESTION_RULES_SOURCE =
   "https://docs.google.com/forms/d/e/1FAIpQLScRTMhTHMH_jtZssZxaok05DDwf34nXs1e9d_GPC76LfKMUrA/viewform";
-const driverNames = [
+export const FORMULA_ONE_2026_DRIVERS = [
   "Lando Norris",
   "Oscar Piastri",
   "George Russell",
@@ -30,6 +30,20 @@ const driverNames = [
   "Franco Colapinto",
   "Valtteri Bottas",
   "Sergio Perez",
+];
+const driverNames = FORMULA_ONE_2026_DRIVERS;
+export const FORMULA_ONE_2026_TEAMS = [
+  "McLaren",
+  "Mercedes",
+  "Red Bull Racing",
+  "Ferrari",
+  "Williams",
+  "Racing Bulls",
+  "Aston Martin",
+  "Haas F1 Team",
+  "Audi",
+  "Alpine",
+  "Cadillac",
 ];
 function driverKey(value) {
   const key = normalizeFormulaOneName(value.replace(/\([^)]*\)/g, ""));

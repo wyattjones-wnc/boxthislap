@@ -89,6 +89,7 @@ function setup({ emptyPodiumBets = false, failProgress = false } = {}) {
     parseFormulaOne2026Questions(csv(emptyPodiumBets)).map((question) => ({
       ...question,
       revision: 0,
+      betEditingAvailable: true,
     }));
   const fetch = vi
     .spyOn(globalThis, "fetch")
@@ -220,8 +221,18 @@ describe("2026 Formula 1 Questions React page", () => {
     expect(
       within(dialog).getByText("50 points for the correct champion."),
     ).toBeTruthy();
-    await user.type(
-      within(dialog).getByRole("textbox", { name: "Final answer / verdict" }),
+    expect(
+      within(dialog).queryByRole("textbox", { name: "Final answer / verdict" }),
+    ).toBeNull();
+    expect(within(dialog).getByText("From approved results")).toBeTruthy();
+    expect(
+      within(dialog).queryByRole("spinbutton", { name: /Override|Points for/ }),
+    ).toBeNull();
+    await user.click(
+      within(dialog).getByRole("button", { name: "Edit answer" }),
+    );
+    await user.selectOptions(
+      within(dialog).getByRole("combobox", { name: "Final answer / verdict" }),
       "Max Verstappen",
     );
     expect(within(dialog).getByText("50 pts")).toBeTruthy();
@@ -256,6 +267,51 @@ describe("2026 Formula 1 Questions React page", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(screen.queryByText("Final", { exact: true })).toBeNull();
     expect(screen.getByRole("button", { name: "Final verdict" })).toBeTruthy();
+  });
+
+  it("edits a manager's recorded bet through known options and recalculates its points", async () => {
+    state.session = { isAdmin: true };
+    window.boxThisLapGetManagerAccessToken = async () => "admin-token";
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const { user, fetch } = setup();
+    await screen.findByText(/Current championship leader/);
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Question" }),
+      "question-22",
+    );
+    await user.click(screen.getByRole("button", { name: "Final verdict" }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).queryByRole("textbox")).toBeNull();
+    await user.selectOptions(
+      within(dialog).getByRole("combobox", { name: "Final answer / verdict" }),
+      "Ferrari",
+    );
+    expect(
+      within(dialog).getByText("McLaren", { exact: true, selector: "p" }),
+    ).toBeTruthy();
+    await user.click(
+      within(dialog).getByRole("button", { name: "Edit bet for Test Manager" }),
+    );
+    const bet = within(dialog).getByRole("combobox", {
+      name: "Bet for Test Manager",
+    }) as HTMLSelectElement;
+    expect(bet.value).toBe("McLaren");
+    await user.selectOptions(bet, "Ferrari");
+    expect(within(dialog).getByText("25 pts")).toBeTruthy();
+    await user.click(
+      within(dialog).getByRole("button", { name: "Save verdict" }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    const write = fetch.mock.calls.find(
+      ([, options]) => options?.method === "PUT",
+    );
+    expect(JSON.parse(String(write?.[1]?.body)).verdict.betOverrides).toEqual({
+      "Test Manager": "Ferrari",
+    });
+    await user.click(screen.getByRole("button", { name: "Edit verdict" }));
+    expect(
+      within(screen.getByRole("dialog")).getByText("Original bet: McLaren"),
+    ).toBeTruthy();
   });
 
   it("parses quoted fields, preserves scores, and fixes only the intended question text", () => {

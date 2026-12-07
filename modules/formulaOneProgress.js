@@ -63,6 +63,7 @@ export function normalizeFormulaOneRoundName(value) {
   const aliases = {
     australia: "australian",
     china: "chinese",
+    "saudi arabia": "saudi arabian",
     japan: "japanese",
     canada: "canadian",
     catalunya: "barcelona",
@@ -275,6 +276,8 @@ export function buildFormulaOneProgress({
         position,
         points,
         finished: isFormulaOneRaceFinish(row),
+        status: row.status || "",
+        laps: row.laps ?? null,
       });
       if (position) {
         driver.finishes[position] = (driver.finishes[position] || 0) + 1;

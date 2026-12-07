@@ -19,6 +19,7 @@ import styles from "./FormulaOne2026QuestionsFeature.module.css";
 export interface FormulaOneBet {
   manager: string;
   bet: string;
+  originalBet?: string;
   points: number | string;
 }
 export interface FormulaOneQuestion {
@@ -30,6 +31,7 @@ export interface FormulaOneQuestion {
   revision?: number;
   verdict?: QuestionVerdict | null;
   verdictConflict?: boolean;
+  betEditingAvailable?: boolean;
 }
 interface ProgressSection {
   label: string;
@@ -371,30 +373,8 @@ export function FormulaOne2026QuestionsPage() {
               <FormulaOneQuestionVerdict
                 key={editing}
                 question={questions.data[index]}
-                suggestedAnswer={(() => {
-                  const question = questions.data[index];
-                  if (![11, 12].includes(question.number) || !season.data)
-                    return undefined;
-                  const surname = question.number === 11 ? "bottas" : "hadjar";
-                  const driver = season.data.drivers.find((entry) =>
-                    String(entry.name).toLowerCase().includes(surname),
-                  );
-                  if (!driver) return undefined;
-                  return season.data.rounds
-                    .filter(
-                      (round) =>
-                        Array.isArray(round.race) &&
-                        round.race.some(
-                          (entry: { driverId: string }) =>
-                            entry.driverId === driver.id,
-                        ),
-                    )
-                    .map(
-                      (round) =>
-                        `${round.name}: ${(round.race as Array<{ driverId: string; points: number }>).find((entry) => entry.driverId === driver.id)?.points ?? 0}`,
-                    )
-                    .join("\n");
-                })()}
+                season={season.data}
+                loadingSeason={season.isPending}
                 close={() => setEditing(null)}
                 next={
                   index < questions.data.length - 1

@@ -215,6 +215,7 @@ test("admin verdicts are authenticated, revision protected, audited, scored and 
   managerId = "1";
   assert.equal((await request(body)).status, 403);
   managerId = "6";
+  assert.equal((await request({ ...body, source: null })).status, 409);
   assert.equal(
     (
       await request({
@@ -267,6 +268,47 @@ test("admin verdicts are authenticated, revision protected, audited, scored and 
     4,
   );
   assert.equal((await request({ ...body, revision: 40 })).status, 409);
+  const changed = results.questions[0];
+  const edit = {
+    revision: 4,
+    source: questionSource(changed),
+    verdict: {
+      ...body.verdict,
+      betOverrides: { "Manager 1": "Max Verstappen" },
+    },
+  };
+  assert.equal((await request(edit)).status, 200);
+  results = await read();
+  assert.equal(results.questions[0].bets[0].bet, "Max Verstappen");
+  assert.equal(results.questions[0].bets[0].originalBet, "Oscar Piastri");
+  assert.equal(results.questions[0].bets[0].points, 50);
+  assert.equal(questionSource(results.questions[0]), edit.source);
+  assert.equal(
+    (
+      await request({
+        ...edit,
+        revision: 5,
+        source: JSON.stringify({
+          question: results.questions[0].question,
+          bets: results.questions[0].bets.map(({ manager, bet }) => ({
+            manager,
+            bet,
+          })),
+        }),
+        verdict: { ...edit.verdict, answer: "Lando Norris" },
+      })
+    ).status,
+    200,
+  );
+  results = await read();
+  assert.equal(results.standings[0].manager, "Manager 2");
+  assert.equal(
+    (await request({ ...edit, revision: 6, reopen: true })).status,
+    200,
+  );
+  results = await read();
+  assert.equal(results.questions[0].bets[0].bet, "Oscar Piastri");
+  assert.equal(results.questions[0].verdict, null);
 });
 
 test("verdict overlays preserve workbook scores and count ties consistently", () => {
@@ -302,5 +344,29 @@ test("verdict overlays preserve workbook scores and count ties consistently", ()
       [75, 1],
       [25, 3],
     ],
+  );
+});
+
+test("manager bet corrections are validated without changing the original choices", () => {
+  const original = question(1, ["Max", "Lando"]);
+  const result = scoreQuestionVerdict(original, {
+    ...defaultQuestionVerdict(original),
+    answer: "Max",
+    betOverrides: { "Manager 1": "Lando" },
+  });
+  assert.deepEqual(
+    result.bets.map((bet) => bet.points),
+    [0, 0],
+  );
+  assert.equal(original.bets[0].bet, "Max");
+  assert.equal(result.bets[0].originalBet, "Max");
+  assert.throws(
+    () =>
+      scoreQuestionVerdict(original, {
+        ...defaultQuestionVerdict(original),
+        answer: "Max",
+        betOverrides: { Unknown: "Max" },
+      }),
+    /existing manager/,
   );
 });

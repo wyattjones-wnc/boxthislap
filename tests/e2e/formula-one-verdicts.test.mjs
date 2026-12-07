@@ -47,12 +47,27 @@ test("Formula 1 final verdicts preview, publish yearly standings, and reopen on 
     route.fulfill({
       json: {
         ok: true,
-        drivers: [],
+        drivers: [
+          {
+            id: "max",
+            name: "Max Verstappen",
+            rank: 1,
+            points: 100,
+            starting: true,
+          },
+          {
+            id: "lando",
+            name: "Lando Norris",
+            rank: 2,
+            points: 80,
+            starting: true,
+          },
+        ],
         constructors: [],
         rounds: [],
         counts: {},
         teammatePairs: [],
-        completedRounds: 0,
+        completedRounds: 1,
       },
     }),
   );
@@ -99,11 +114,22 @@ test("Formula 1 final verdicts preview, publish yearly standings, and reopen on 
   });
   await page.getByRole("button", { name: "Review answers" }).click();
   let dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("textbox")).toHaveCount(0);
+  await expect(dialog.getByText("From approved results")).toBeVisible();
   await dialog
-    .getByRole("textbox", { name: "Final answer / verdict" })
-    .fill("Max Verstappen");
-  await expect(dialog.getByText("50 pts", { exact: true })).toBeVisible();
-  await expect(dialog.getByText("0 pts", { exact: true })).toBeVisible();
+    .getByRole("button", { name: "Edit bet for Alex Tester" })
+    .click();
+  const managerBet = dialog.getByRole("combobox", {
+    name: "Bet for Alex Tester",
+  });
+  await expect(managerBet).toHaveValue("Max Verstappen");
+  await managerBet.selectOption("Lando Norris");
+  await dialog.getByRole("button", { name: "Edit answer" }).click();
+  await dialog
+    .getByRole("combobox", { name: "Final answer / verdict" })
+    .selectOption("Lando Norris");
+  await expect(dialog.getByText("50 pts", { exact: true })).toHaveCount(2);
+  await expect(dialog.getByRole("textbox")).toHaveCount(0);
   await expect(page.locator("html")).toHaveClass(/has-contained-dialog/);
   await dialog.getByRole("button", { name: "Save and next" }).click();
   dialog = page.getByRole("dialog", { name: "Question 2: Final verdict" });

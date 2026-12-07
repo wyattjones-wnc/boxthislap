@@ -40,7 +40,10 @@ export function parseFormulaOneQuestions(csv, year = 2026) {
 export function questionSource(question) {
   return JSON.stringify({
     question: question.question,
-    bets: question.bets.map(({ manager, bet }) => ({ manager, bet })),
+    bets: question.bets.map(({ manager, bet, originalBet }) => ({
+      manager,
+      bet: originalBet ?? bet,
+    })),
   });
 }
 
@@ -82,6 +85,35 @@ export function scoreQuestionVerdict(question, input) {
   const answer = String(input.answer || "").trim();
   if (!answer || answer.length > 4000)
     throw new Error("Enter a final answer or verdict (up to 4000 characters).");
+  const betOverrides = input.betOverrides || {};
+  if (typeof betOverrides !== "object" || Array.isArray(betOverrides))
+    throw new Error("Invalid manager choices.");
+  for (const [manager, bet] of Object.entries(betOverrides)) {
+    if (
+      !question.bets.some((entry) => entry.manager === manager) ||
+      typeof bet !== "string" ||
+      bet.length > 4000
+    )
+      throw new Error("Choose a valid response for an existing manager.");
+    if (bet.trim() && [11, 12, 13].includes(Number(question.number))) {
+      const required = Number(question.number) === 13 ? 3 : 4;
+      if (list(question, bet).length !== required)
+        throw new Error(`Choose ${required} races for ${manager}.`);
+    }
+  }
+  question = {
+    ...question,
+    bets: question.bets.map((bet) => {
+      const original = bet.originalBet ?? bet.bet;
+      return Object.hasOwn(betOverrides, bet.manager)
+        ? {
+            ...bet,
+            originalBet: original,
+            bet: betOverrides[bet.manager].trim(),
+          }
+        : { ...bet, bet: original };
+    }),
+  };
   const overrides = input.overrides || {};
   if (typeof overrides !== "object" || Array.isArray(overrides))
     throw new Error("Invalid manager scores.");
@@ -90,6 +122,8 @@ export function scoreQuestionVerdict(question, input) {
       throw new Error("Scores must belong to managers with a choice.");
   }
   const verdict = { mode: input.mode, answer, overrides: {} };
+  if (Object.keys(betOverrides).length)
+    verdict.betOverrides = { ...betOverrides };
   let correct, incorrect, target, maximum, penalty, minimum;
   if (input.mode === "exact") {
     correct = finite(input.correct, "Correct points");
@@ -226,6 +260,7 @@ export function buildQuestionResults(questions, records) {
     const base = {
       ...question,
       revision: Number(record?.revision) || 0,
+      betEditingAvailable: true,
       verdict: null,
       verdictConflict: false,
     };

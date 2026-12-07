@@ -1,9 +1,11 @@
+import { FormulaOneVerdictChoice } from "./FormulaOneVerdictChoice";
+import { suggestedVerdictAnswer } from "./formulaOneVerdictModel";
 import {
   defaultQuestionVerdict,
   questionRuleDescription,
 } from "../../../modules/formulaOneQuestionRules.js";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ContainedDialog } from "../../components/ContainedDialog/ContainedDialog";
 import { FloatingField } from "../../components/FloatingField/FloatingField";
 import { FORMULA_ONE_ENDPOINT } from "../../../modules/siteConfig.js";
@@ -11,7 +13,10 @@ import {
   questionSource,
   scoreQuestionVerdict,
 } from "../../../modules/formulaOneQuestions.js";
-import type { FormulaOneQuestion } from "./FormulaOne2026QuestionsFeature";
+import type {
+  FormulaOneQuestion,
+  SeasonProgress,
+} from "./FormulaOne2026QuestionsFeature";
 import styles from "./FormulaOne2026QuestionsFeature.module.css";
 
 export type { QuestionVerdict } from "../../../modules/formulaOneQuestions.js";
@@ -20,21 +25,37 @@ export function FormulaOneQuestionVerdict({
   question,
   close,
   next,
-  suggestedAnswer,
+  season,
+  loadingSeason = false,
 }: {
   question: FormulaOneQuestion;
   close: () => void;
   next?: () => void;
-  suggestedAnswer?: string;
+  season?: SeasonProgress;
+  loadingSeason?: boolean;
 }) {
   const client = useQueryClient();
+  const suggestion = suggestedVerdictAnswer(question, season);
+  const initialAnswer =
+    question.verdict?.answer || question.answer || suggestion || "";
+  const [editingAnswer, setEditingAnswer] = useState(!initialAnswer);
+  const [answerChanged, setAnswerChanged] = useState(false);
+  const [editingBet, setEditingBet] = useState<string | null>(null);
+  const [editingScores, setEditingScores] = useState<string[]>([]);
+  const [editingScoring, setEditingScoring] = useState(false);
   const [verdict, setVerdict] = useState<QuestionVerdict>(
     question.verdict ||
       ({
         ...defaultQuestionVerdict(question),
-        answer: question.answer || suggestedAnswer || "",
+        answer: initialAnswer,
       } as QuestionVerdict),
   );
+  useEffect(() => {
+    if (!answerChanged && !question.verdict && !question.answer && suggestion) {
+      setVerdict((previous) => ({ ...previous, answer: suggestion }));
+      setEditingAnswer(false);
+    }
+  }, [suggestion, answerChanged, question.verdict, question.answer]);
   const patch = (value: Partial<QuestionVerdict>) =>
     setVerdict((previous) => ({ ...previous, ...value }));
   let preview: FormulaOneQuestion["bets"] = [];
@@ -141,84 +162,179 @@ export function FormulaOneQuestionVerdict({
             score before saving again.
           </p>
         ) : null}
-        <FloatingField>
-          <span>Final answer / verdict</span>
-          <textarea
-            value={verdict.answer}
-            maxLength={4000}
-            onChange={(event) => patch({ answer: event.target.value })}
-          />
-        </FloatingField>
-        <FloatingField>
-          <span>Scoring</span>
-          <select
-            value={verdict.mode}
-            onChange={(event) =>
-              patch({ mode: event.target.value as QuestionVerdict["mode"] })
-            }
-          >
-            <option value="manual">Points per manager</option>
-            <option value="exact">Match final answer</option>
-            <option value="numeric">Numeric difference</option>
-            <option value="podium">Podium drivers (+10 / −5)</option>
-            <option value="dnf">DNF races (10 per correct choice)</option>
-            <option value="rounded">Rounded difference (25 / 18 / 12)</option>
-            <option value="race-points">Points at selected races</option>
-            <option value="championship">Championship order</option>
-          </select>
-        </FloatingField>
-        {verdict.mode === "exact" ? (
-          <>
-            <p>
-              Enter equivalent accepted answers on separate lines. Choices match
-              a whole answer, ignoring case.
+        <div className={styles.reviewValue}>
+          <div>
+            <strong>Answer</strong>
+            <p className={styles.answerValue}>
+              {verdict.answer ||
+                (loadingSeason
+                  ? "Loading approved results..."
+                  : "Not determined")}
             </p>
-            {numberField("Correct points", "correct")}
-            {numberField("Incorrect points", "incorrect")}
-          </>
+            {!question.verdict && !question.answer && suggestion ? (
+              <small>From approved results</small>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            className="footer-copy-link"
+            disabled={loadingSeason}
+            onClick={() => setEditingAnswer(!editingAnswer)}
+          >
+            {editingAnswer ? "Done" : "Edit answer"}
+          </button>
+        </div>
+        {editingAnswer && !loadingSeason ? (
+          <FormulaOneVerdictChoice
+            question={question}
+            season={season}
+            value={verdict.answer}
+            label="Final answer / verdict"
+            onChange={(answer) => {
+              setAnswerChanged(true);
+              patch({ answer });
+            }}
+          />
         ) : null}
-        {verdict.mode === "numeric" ? (
+        <button
+          type="button"
+          className="footer-copy-link"
+          onClick={() => setEditingScoring(!editingScoring)}
+        >
+          {editingScoring ? "Done editing scoring" : "Edit scoring"}
+        </button>
+        {editingScoring ? (
           <>
-            {numberField("Exact points", "maximum")}
-            {numberField("Points lost per unit", "penalty")}
-            {numberField("Minimum points (optional)", "minimum")}
+            <FloatingField>
+              <span>Scoring</span>
+              <select
+                value={verdict.mode}
+                onChange={(event) =>
+                  patch({ mode: event.target.value as QuestionVerdict["mode"] })
+                }
+              >
+                <option value="manual">Points per manager</option>
+                <option value="exact">Match final answer</option>
+                <option value="numeric">Numeric difference</option>
+                <option value="podium">Podium drivers (+10 / −5)</option>
+                <option value="dnf">DNF races (10 per correct choice)</option>
+                <option value="rounded">
+                  Rounded difference (25 / 18 / 12)
+                </option>
+                <option value="race-points">Points at selected races</option>
+                <option value="championship">Championship order</option>
+              </select>
+            </FloatingField>
+            {verdict.mode === "exact" ? (
+              <>
+                {numberField("Correct points", "correct")}
+                {numberField("Incorrect points", "incorrect")}
+              </>
+            ) : null}
+            {verdict.mode === "numeric" ? (
+              <>
+                {numberField("Exact points", "maximum")}
+                {numberField("Points lost per unit", "penalty")}
+                {numberField("Minimum points (optional)", "minimum")}
+              </>
+            ) : null}
           </>
         ) : null}
         <h3>Score preview</h3>
         {!question.bets.some((bet) => bet.bet.trim()) ? (
           <p>No manager choices are recorded for this question.</p>
         ) : null}
-        {question.bets.map((bet, index) => (
-          <div className={styles.scoreRow} key={bet.manager}>
-            <div>
-              <strong>{bet.manager}</strong>
-              <p>{bet.bet || "No choice"}</p>
-            </div>
-            {bet.bet.trim() ? (
-              <FloatingField>
-                <span>
-                  {verdict.mode === "manual"
-                    ? `Points for ${bet.manager}`
-                    : `Override for ${bet.manager}`}
-                </span>
-                <input
-                  type="number"
-                  step="any"
-                  value={verdict.overrides[bet.manager] ?? ""}
-                  onChange={(event) =>
-                    patch({
-                      overrides: {
-                        ...verdict.overrides,
-                        [bet.manager]: event.target.value,
-                      },
-                    })
-                  }
+        {question.bets.map((bet, index) => {
+          const originalBet = bet.originalBet ?? bet.bet;
+          const choice = verdict.betOverrides?.[bet.manager] ?? originalBet;
+          return (
+            <div className={styles.scoreRow} key={bet.manager}>
+              <div className={styles.reviewValue}>
+                <div>
+                  <strong>{bet.manager}</strong>
+                  <p>{choice || "No choice"}</p>
+                  {choice !== originalBet ? (
+                    <small>Original bet: {originalBet || "No choice"}</small>
+                  ) : null}
+                </div>
+                {question.betEditingAvailable ? (
+                  <button
+                    type="button"
+                    className="footer-copy-link"
+                    aria-label={`Edit bet for ${bet.manager}`}
+                    onClick={() =>
+                      setEditingBet(
+                        editingBet === bet.manager ? null : bet.manager,
+                      )
+                    }
+                  >
+                    {editingBet === bet.manager ? "Done" : "Edit bet"}
+                  </button>
+                ) : null}
+              </div>
+              {editingBet === bet.manager ? (
+                <FormulaOneVerdictChoice
+                  question={question}
+                  season={season}
+                  managerBet
+                  value={choice}
+                  label={`Bet for ${bet.manager}`}
+                  onChange={(value) => {
+                    const betOverrides = {
+                      ...verdict.betOverrides,
+                      [bet.manager]: value,
+                    };
+                    if (value === originalBet) delete betOverrides[bet.manager];
+                    const overrides = { ...verdict.overrides };
+                    delete overrides[bet.manager];
+                    patch({ betOverrides, overrides });
+                  }}
                 />
-              </FloatingField>
-            ) : null}
-            <strong>{preview[index]?.points ?? "—"} pts</strong>
-          </div>
-        ))}
+              ) : null}
+              <div className={styles.reviewValue}>
+                <strong>{preview[index]?.points ?? "—"} pts</strong>
+                {choice.trim() ? (
+                  <button
+                    type="button"
+                    className="footer-copy-link"
+                    aria-label={`Edit score for ${bet.manager}`}
+                    onClick={() =>
+                      setEditingScores((previous) =>
+                        previous.includes(bet.manager)
+                          ? previous.filter(
+                              (manager) => manager !== bet.manager,
+                            )
+                          : [...previous, bet.manager],
+                      )
+                    }
+                  >
+                    Edit score
+                  </button>
+                ) : null}
+              </div>
+              {choice.trim() &&
+              (editingScores.includes(bet.manager) ||
+                verdict.mode === "manual") ? (
+                <FloatingField>
+                  <span>Points for {bet.manager}</span>
+                  <input
+                    type="number"
+                    step="any"
+                    value={verdict.overrides[bet.manager] ?? ""}
+                    onChange={(event) =>
+                      patch({
+                        overrides: {
+                          ...verdict.overrides,
+                          [bet.manager]: event.target.value,
+                        },
+                      })
+                    }
+                  />
+                </FloatingField>
+              ) : null}
+            </div>
+          );
+        })}
         {previewError ? <p role="status">{previewError}</p> : null}
         {mutation.isError ? (
           <>

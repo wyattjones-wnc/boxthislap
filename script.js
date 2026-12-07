@@ -19041,7 +19041,7 @@ function ensureFormulaOneData(year, view = "questions") {
   // seasons appear stuck on "Loading" on slower mobile connections.
   const controllerTask = loadFormulaOnePublicController();
   const yearKey = String(year);
-  if (view === "weekly-results" && yearKey === "2026") {
+  if ((view === "weekly" || view === "weekly-results") && yearKey === "2026") {
     const weeklyTask = ensureFormulaOneSource(
       "formulaOne2026WeeklyResults",
       async () => {
@@ -19054,10 +19054,14 @@ function ensureFormulaOneData(year, view = "questions") {
         return response.json();
       },
       (result) => {
-        siteData.formulaOne2026WeeklyResults = { races: result.races || [], standings: result.standings || [] };
+        const data = { races: result.races || [], standings: result.standings || [] };
+        siteData.formulaOne2026WeeklyResults = data;
+        siteData.formulaOne2026Weekly = data;
       }
     );
-    return Promise.allSettled([weeklyTask]).then((results) => {
+    const tasks = [weeklyTask];
+    if (view === "weekly" && siteData.managerSession) tasks.push(ensureFormulaOneManagerWeeklyData());
+    return Promise.allSettled(tasks).then((results) => {
       refreshFormulaOnePage(yearKey);
       if (activePageName === "manager-hub") renderManagerHub();
       return results;

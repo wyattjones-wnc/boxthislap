@@ -21,7 +21,7 @@ describe("Formula One public standings", () => {
       formatRankDisplay: (_entry: unknown, index: number) => String(index + 1),
       getAwardsForManager: () => [],
       getField: () => "",
-      getManagerById: () => null,
+      getManagerById: (id: string) => (id ? { name: `Manager ${id}` } : null),
       getManagerByName: (name: string) => ({ name }),
       getResolvedAwards: () => [],
       getView: () => view,
@@ -35,14 +35,36 @@ describe("Formula One public standings", () => {
     });
 
     controller.renderWeeklyPage("2026", {
-      races: [{ entries: [], id: 1, name: "Australian Grand Prix" }],
-      standings: [{ manager: "Test Manager", points: 12, rank: 1 }],
+      races: Array.from({ length: 22 }, (_, index) => ({
+        id: index + 1,
+        name: index === 21 ? "Qatar Grand Prix" : `Round ${index + 1}`,
+        entries: ["1", "2"].map((managerId) => ({
+          managerId,
+          picks: {
+            p1: "Driver A",
+            p2: "Driver B",
+            p3: "Driver C",
+            wildcard: "Driver D",
+          },
+          positions: {},
+          points: {},
+          total: 12,
+        })),
+      })),
+      standings: [{ managerId: "1", points: 12, rank: 1 }],
     });
 
     const row = view.weeklyManagers?.querySelector<HTMLElement>(
       "[data-formula-one-weekly-standing-row]",
     );
     const detail = row?.nextElementSibling as HTMLElement | null;
+    expect(view.weeklyRoundSelect?.querySelectorAll("option")).toHaveLength(23);
+    expect(
+      view.weeklyList?.querySelectorAll(".formula-one-weekly-card"),
+    ).toHaveLength(22);
+    expect(row?.textContent).toContain("Manager 1");
+    expect(detail?.querySelectorAll("li")).toHaveLength(22);
+    expect(detail?.textContent).toContain("Qatar Grand Prix");
     expect(row?.getAttribute("role")).toBe("button");
     expect(row?.tabIndex).toBe(0);
     expect(detail?.hidden).toBe(true);

@@ -55,3 +55,49 @@ test("opening the weekly editor uses saved data without fetching provider driver
   assert.equal(editing.has("2026:1"), false);
   assert.equal(loads, 1);
 });
+
+for (const view of ["weekly", "weekly-results"]) {
+  test(`${view} loads live scored rounds instead of the exported workbook`, async () => {
+    const data = {
+      managerSession: { managerId: "1" },
+      formulaOne2026Weekly: { races: [] },
+      formulaOne2026WeeklyResults: { races: [] },
+    };
+    const races = Array.from({ length: 22 }, (_, index) => ({ id: index + 1 }));
+    let managerLoads = 0;
+    const load = runInNewContext(
+      source.slice(
+        source.indexOf("function ensureFormulaOneData("),
+        source.indexOf("function ensureFantasyCriticData("),
+      ) + "\nensureFormulaOneData;",
+      {
+        siteData: data,
+        activePageName: "formula-1-2026-weekly",
+        FORMULA_ONE_ENDPOINT: "https://example.com",
+        loadFormulaOnePublicController: async () => {},
+        /** @param {string} _key @param {() => Promise<unknown>} loader @param {(data: unknown) => unknown} onLoaded */
+        ensureFormulaOneSource: async (_key, loader, onLoaded) =>
+          onLoaded(await loader()),
+        /** @param {string} url */
+        fetch: async (url) => {
+          assert.equal(url, "https://example.com/api/seasons/2026/weekly");
+          return {
+            ok: true,
+            json: async () => ({
+              races,
+              standings: [{ managerId: "1", points: 100 }],
+            }),
+          };
+        },
+        ensureFormulaOneManagerWeeklyData: async () => {
+          managerLoads++;
+        },
+        refreshFormulaOnePage: () => {},
+      },
+    );
+    await load("2026", view);
+    assert.equal(data.formulaOne2026Weekly.races.length, 22);
+    assert.equal(data.formulaOne2026Weekly, data.formulaOne2026WeeklyResults);
+    assert.equal(managerLoads, view === "weekly" ? 1 : 0);
+  });
+}

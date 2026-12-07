@@ -1009,9 +1009,11 @@ function renderFormulaOneWeeklyManagers(year, data) {
 
   rows.innerHTML = standings
     .map((entry, index) => {
-      const manager = getManagerByName(entry.manager) ?? {
-        name: entry.manager,
-      };
+      const manager = getManagerById(entry.managerId || entry.manager_id) ??
+        (entry.manager ? getManagerByName(entry.manager) : null) ?? {
+          name:
+            entry.manager || `Manager ${entry.managerId || entry.manager_id}`,
+        };
 
       const detailId = `formula-one-${year}-weekly-manager-standing-${escapeHtml(String(entry.managerId || entry.manager_id || entry.manager || index))}`;
 
@@ -1075,7 +1077,11 @@ function rankFormulaOneWeeklyEntries(entries) {
         return pointsDifference;
       }
 
-      return firstEntry.manager.localeCompare(secondEntry.manager);
+      return getFormulaOneWeeklyManagerKey(firstEntry).localeCompare(
+        getFormulaOneWeeklyManagerKey(secondEntry),
+        undefined,
+        { numeric: true },
+      );
     })
     .map((entry, index) => {
       const currentPoints = getFormulaOnePointNumber(entry.total);

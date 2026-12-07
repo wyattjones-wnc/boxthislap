@@ -140,7 +140,7 @@ test("available round results are fetched into review", async (t) => {
   assert.equal(DB.batches.length, 2);
 });
 
-test("round fetch retries rate limiting and imports qualifying independently of race availability", async (t) => {
+test("round fetch retries transient outages and imports qualifying independently of race availability", async (t) => {
   const requests = [];
   let qualifyingAttempts = 0;
   t.mock.method(globalThis, "fetch", async (url) => {
@@ -151,7 +151,7 @@ test("round fetch retries rate limiting and imports qualifying independently of 
       return Response.json({ MRData: { RaceTable: { Races: [] } } });
     qualifyingAttempts += 1;
     if (qualifyingAttempts === 1)
-      return new Response("Too many requests", { status: 429 });
+      return new Response("Temporarily unavailable", { status: 503 });
     return Response.json({
       MRData: {
         RaceTable: {
@@ -247,3 +247,32 @@ for (const permanentNumber of [undefined, ""]) {
     );
   });
 }
+
+test("rate limits do not trigger immediate retries and report the provider cooldown", async (t) => {
+  const attempts = [];
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (url.endsWith("/2026/5.json"))
+      return Response.json({ MRData: { RaceTable: { Races: [] } } });
+    attempts.push({ url, options });
+    return new Response("Rate limited", {
+      status: 429,
+      headers: { "Retry-After": "120" },
+    });
+  });
+  const DB = database();
+  const result = await fetchRound({ DB }, 2026, 5, "admin");
+  assert.equal(
+    attempts.length,
+    1,
+    "Stop the round import when the provider rate-limits requests",
+  );
+  for (const attempt of attempts) {
+    assert.equal(attempt.options.cf.cacheTtlByStatus["200-299"], 300);
+    assert.equal(attempt.options.cf.cacheTtlByStatus["400-599"], 0);
+  }
+  for (const session of result.sessions) {
+    assert.equal(session.status, "error");
+    assert.match(session.error, /Wait at least 120 seconds/);
+  }
+  assert.equal(DB.batches.length, 0);
+});

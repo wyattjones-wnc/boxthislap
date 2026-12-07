@@ -967,8 +967,13 @@ async function fetchSession(
     try {
       response = await fetch(sourceUrl, {
         headers: { "User-Agent": "BoxThisLap/1.0 (formula-one-admin-import)" },
+        cf: {
+          cacheEverything: true,
+          cacheTtlByStatus: { "200-299": 300, "400-599": 0 },
+        },
       });
-      if (response.status !== 429 && response.status < 500) break;
+      // A 429 cooldown can last minutes. Immediate retries consume the same quota.
+      if (response.status < 500) break;
     } catch {
       response = null;
     }
@@ -989,6 +994,24 @@ async function fetchSession(
       502,
       "The Formula 1 provider could not be reached. Try fetching again.",
     );
+  if (response.status === 429) {
+    const retryAfter = response.headers.get("Retry-After");
+    const seconds = Number(retryAfter);
+    const retryAt =
+      retryAfter && !Number.isFinite(seconds) ? Date.parse(retryAfter) : NaN;
+    const waitSeconds =
+      retryAfter && Number.isFinite(seconds) && seconds > 0
+        ? Math.ceil(seconds)
+        : Number.isFinite(retryAt) && retryAt > Date.now()
+          ? Math.ceil((retryAt - Date.now()) / 1000)
+          : null;
+    const error = httpError(
+      502,
+      `The Formula 1 provider is rate-limiting requests (HTTP 429). ${waitSeconds ? `Wait at least ${waitSeconds} seconds` : "Wait a few minutes"} before fetching again. Results have not been changed.`,
+    );
+    error.providerRateLimited = true;
+    throw error;
+  }
   if (!response.ok)
     throw httpError(
       502,
@@ -1019,12 +1042,15 @@ async function fetchSession(
       404,
       "No provider results are available for this session yet.",
     );
-  let results = sourceResults.map((result) =>
-    normalizeProviderResult(result),
-  );
+  let results = sourceResults.map((result) => normalizeProviderResult(result));
   if (sessionType === "qualifying") {
     try {
-      const official = await fetchOfficialQualifying(results, year, race.date, race.time);
+      const official = await fetchOfficialQualifying(
+        results,
+        year,
+        race.date,
+        race.time,
+      );
       results = official.results;
       sourceUrl = official.sourceUrl;
     } catch (error) {
@@ -1124,6 +1150,7 @@ export async function fetchRound(env, year, round, actorManagerId) {
     "race",
   ];
   const sessions = [];
+  let rateLimitError = null;
 
   for (const sessionType of sessionTypes) {
     const existing = await env.DB.prepare(
@@ -1136,6 +1163,14 @@ export async function fetchRound(env, year, round, actorManagerId) {
       String(existing.source || "").startsWith("jolpica")
     ) {
       sessions.push({ sessionType, status: "approved", skipped: true });
+      continue;
+    }
+    if (rateLimitError) {
+      sessions.push({
+        sessionType,
+        status: "error",
+        error: rateLimitError.message,
+      });
       continue;
     }
     try {
@@ -1155,6 +1190,7 @@ export async function fetchRound(env, year, round, actorManagerId) {
       });
     } catch (error) {
       if (![404, 502].includes(Number(error?.status))) throw error;
+      if (error.providerRateLimited) rateLimitError = error;
       sessions.push({
         sessionType,
         status: Number(error.status) === 404 ? "unavailable" : "error",
@@ -1282,6 +1318,10 @@ async function fetchProviderSchedule(env, year, round = null) {
   const sourceUrl = `${baseUrl}/${year}${round ? `/${round}` : ""}.json`;
   const response = await fetch(sourceUrl, {
     headers: { "User-Agent": "BoxThisLap/1.0 (formula-one-admin-import)" },
+    cf: {
+      cacheEverything: true,
+      cacheTtlByStatus: { "200-299": 300, "400-599": 0 },
+    },
   });
   if (!response.ok)
     throw new Error(

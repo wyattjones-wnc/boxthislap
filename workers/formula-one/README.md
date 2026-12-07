@@ -32,3 +32,5 @@ The Questions page uses explicit workbook question mappings, preserves final ans
 `Fetch round` treats approved sheet/manual sessions as reconciliation candidates: provider rows are merged into the imported session, non-participant classifications are retained, and the session returns to review. Sessions already sourced from Jolpica remain unchanged until explicitly reopened.
 
 No cron trigger is configured. Admins explicitly fetch a session and explicitly approve it.
+
+Jolpica schedule and session requests cache successful responses for five minutes to reduce provider quota usage. A session HTTP 429 stops further session requests in that round fetch and reports the provider’s `Retry-After` delay when supplied; it does not imply that results are missing. Wait for the cooldown before fetching again. Qualifying still requires official verification and explicit approval.

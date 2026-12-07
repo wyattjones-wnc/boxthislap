@@ -634,7 +634,28 @@ export function getFormulaOneQuestionProgress(question, progress) {
       "Classified DNFs by Grand Prix",
       available.map((round) => [round.name, Number(round.dnfCount)]),
       "DNFs",
-      { betProgress },
+      {
+        betProgress,
+        details: [
+          `${available.length}/${completed.length} approved Grand Prix have DNF counts.`,
+          ...(available.length >= 3
+            ? [
+                `Top-three cutoff: ${cutoff} DNFs. All races tied at the cutoff are included.`,
+                `Qualifying races: ${qualifying.map((round) => round.name).join(", ")}.`,
+              ]
+            : [
+                "At least three races with DNF counts are needed to suggest the top three.",
+              ]),
+          ...(available.length < completed.length
+            ? [
+                `Missing DNF counts: ${completed
+                  .filter((round) => !available.includes(round))
+                  .map((round) => round.name)
+                  .join(", ")}.`,
+              ]
+            : []),
+        ],
+      },
     );
   }
   if (pairQuestions[number]) {

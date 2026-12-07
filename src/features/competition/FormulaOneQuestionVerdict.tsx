@@ -1,3 +1,4 @@
+import { FormulaOneQuestionEvidence } from "./FormulaOneQuestionEvidence";
 import { questionNeedsVerdict } from "./formulaOneReviewQueue";
 import { FormulaOneVerdictChoice } from "./FormulaOneVerdictChoice";
 import { suggestedVerdictAnswer } from "./formulaOneVerdictModel";
@@ -223,6 +224,11 @@ export function FormulaOneQuestionVerdict({
             }}
           />
         ) : null}
+        <FormulaOneQuestionEvidence
+          question={question}
+          season={season}
+          loading={loadingSeason}
+        />
         <button
           type="button"
           className="footer-copy-link"

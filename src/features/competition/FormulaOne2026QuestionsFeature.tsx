@@ -40,12 +40,12 @@ export interface FormulaOneQuestion {
   skipReviewAvailable?: boolean;
   skipped?: boolean;
 }
-interface ProgressSection {
+export interface ProgressSection {
   label: string;
   entries: Array<[string, number | string]>;
   unit?: string;
 }
-interface QuestionProgress extends ProgressSection {
+export interface QuestionProgress extends ProgressSection {
   sections?: ProgressSection[];
   details?: string[];
   betProgress?: Record<string, string>;

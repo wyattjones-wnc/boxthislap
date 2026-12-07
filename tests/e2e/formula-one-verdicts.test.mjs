@@ -114,7 +114,7 @@ test("Formula 1 final verdicts preview, publish yearly standings, and reopen on 
   await page.goto("/#formula-1-2026-questions", {
     waitUntil: "domcontentloaded",
   });
-  const initialViewport = page.viewportSize();
+  const initialViewport = page.viewportSize() || { width: 375, height: 850 };
   for (const width of [320, 375, 1280]) {
     await page.setViewportSize({ width, height: 850 });
     const header = page.locator(".league-detail-heading").filter({
@@ -124,7 +124,9 @@ test("Formula 1 final verdicts preview, publish yearly standings, and reopen on 
       header.getByRole("button", { name: "Review Skipped" }),
     ).toBeVisible();
     const layout = await header.evaluate((element) => {
-      const title = element.querySelector("h2").getBoundingClientRect();
+      const titleNode = element.querySelector("h2");
+      if (!titleNode) throw new Error("Missing heading");
+      const title = titleNode.getBoundingClientRect();
       const controls = [...element.querySelectorAll("button, a")].map((node) =>
         node.getBoundingClientRect(),
       );
@@ -203,7 +205,7 @@ test("skips persist and bypass saved answers while Question 9 stays inside the m
 }) => {
   await page.setViewportSize({ width: 375, height: 700 });
   const managers = ["Jonathan", "Jordan", "Luisa", "Michael", "Sean", "Wyatt"];
-  const questions = Array.from({ length: 10 }, (_, index) => ({
+  const questions = Array.from({ length: 13 }, (_, index) => ({
     id: `question-${index + 1}`,
     number: index + 1,
     question:
@@ -268,10 +270,17 @@ test("skips persist and bypass saved answers while Question 9 stays inside the m
         ok: true,
         drivers: [],
         constructors: [],
-        rounds: [],
+        rounds: [6, 5, 4, 4, 0, null].map((dnfCount, index) => ({
+          id: index + 1,
+          name: `Race ${index + 1}`,
+          complete: true,
+          dnfCount,
+          race: [],
+          sprint: [],
+        })),
         counts: {},
         teammatePairs: [],
-        completedRounds: 0,
+        completedRounds: 6,
       },
     }),
   );
@@ -378,4 +387,47 @@ test("skips persist and bypass saved answers while Question 9 stays inside the m
   ).toHaveCount(0);
   await skipped.getByRole("button", { name: "Skip for now" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page
+    .getByRole("combobox", { name: "Question" })
+    .selectOption("question-13");
+  await page
+    .getByRole("button", { name: "Final verdict", exact: true })
+    .click();
+  const evidenceDialog = page.getByRole("dialog", {
+    name: "Question 13: Final verdict",
+  });
+  const evidence = evidenceDialog.getByRole("region", {
+    name: "Supporting data",
+  });
+  await expect(
+    evidence.getByRole("table", { name: "Classified DNFs by Grand Prix" }),
+  ).toBeVisible();
+  await expect(
+    evidence.getByText(
+      "Top-three cutoff: 4 DNFs. All races tied at the cutoff are included.",
+    ),
+  ).toBeVisible();
+  await expect(evidence.getByText("Missing DNF counts: Race 6.")).toBeVisible();
+  for (const width of [320, 375, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    await evidenceDialog
+      .locator(":scope > section > div")
+      .evaluate((element) => {
+        element.scrollTop = 0;
+      });
+    expect(
+      await evidenceDialog.evaluate(
+        (element) => element.scrollWidth <= element.clientWidth + 1,
+      ),
+    ).toBe(true);
+    expect(
+      await evidence.evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        return [...element.querySelectorAll("th, td")].every(
+          (cell) => cell.getBoundingClientRect().right <= bounds.right + 1,
+        );
+      }),
+    ).toBe(true);
+    await page.screenshot({ path: `/tmp/formula-one-evidence-${width}.png` });
+  }
 });

@@ -2407,17 +2407,13 @@ test("Formula 1 Questions owns In Progress filtering and individual selections i
     route.fulfill({
       json: {
         ok: true,
-        questions: rows
-          .slice(2)
-          .map((row, index) => ({
-            id: `question-${index + 1}`,
-            number: index + 1,
-            question: row[0],
-            answer: row[1],
-            bets: [
-              { manager: "Jonathan", bet: row[2], points: Number(row[3]) },
-            ],
-          })),
+        questions: rows.slice(2).map((row, index) => ({
+          id: `question-${index + 1}`,
+          number: index + 1,
+          question: row[0],
+          answer: row[1],
+          bets: [{ manager: "Jonathan", bet: row[2], points: Number(row[3]) }],
+        })),
         standings: [],
       },
     }),

@@ -158,3 +158,142 @@ test("Formula 1 final verdicts preview, publish yearly standings, and reopen on 
   }));
   expect(viewport.scroll).toBeLessThanOrEqual(viewport.width + 1);
 });
+
+test("skipping Question 8 keeps the saved Question 9 dialog inside the mobile viewport", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  const managers = ["Jonathan", "Jordan", "Luisa", "Michael", "Sean", "Wyatt"];
+  const questions = Array.from({ length: 10 }, (_, index) => ({
+    id: `question-${index + 1}`,
+    number: index + 1,
+    question:
+      index === 7
+        ? "Who will win the F1 Overtake Award at the end of the season?"
+        : index === 8
+          ? "Which driver will complete the fewest racing laps in 2026, of those starting the season?"
+          : `Question ${index + 1}`,
+    answer: "",
+    bets: managers.map((manager) => ({
+      manager,
+      bet: "Liam Lawson",
+      points: 0,
+    })),
+  }));
+  const records = [
+    {
+      question_number: 9,
+      revision: 1,
+      source_json: questionSource(questions[8]),
+      verdict_json: JSON.stringify({
+        mode: "exact",
+        answer: "Lance Stroll",
+        correct: 25,
+        incorrect: 0,
+        overrides: {},
+      }),
+    },
+  ];
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "boxThisLapManagerSession",
+      JSON.stringify({
+        managerId: "6",
+        isAdmin: true,
+        manager: { id: "6", displayName: "Wyatt", isAdmin: true },
+      }),
+    ),
+  );
+  await page.route("https://docs.google.com/**", (route) =>
+    route.fulfill({
+      contentType: "text/csv",
+      body: "ID,Display Name\n6,Wyatt",
+    }),
+  );
+  await page.route(
+    "https://box-this-lap-rankings.boxthislap.workers.dev/**",
+    (route) => route.fulfill({ json: { ok: true, items: [], sheets: [] } }),
+  );
+  await page.route("**/api/seasons/2026/questions", (route) =>
+    route.fulfill({
+      json: { ok: true, ...buildQuestionResults(questions, records) },
+    }),
+  );
+  await page.route("**/api/seasons/2026/questions/progress", (route) =>
+    route.fulfill({
+      json: {
+        ok: true,
+        drivers: [],
+        constructors: [],
+        rounds: [],
+        counts: {},
+        teammatePairs: [],
+        completedRounds: 0,
+      },
+    }),
+  );
+  await page.goto("/#formula-1-2026-questions", {
+    waitUntil: "domcontentloaded",
+  });
+  await page
+    .getByRole("combobox", { name: "Question" })
+    .selectOption("question-8");
+  await page
+    .getByRole("button", { name: "Final verdict", exact: true })
+    .click();
+  const first = page.getByRole("dialog", { name: "Question 8: Final verdict" });
+  await first.locator(":scope > section > div").evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
+  await first.getByRole("button", { name: "Skip for now" }).click();
+  const dialog = page.getByRole("dialog", {
+    name: "Question 9: Final verdict",
+  });
+  await expect(dialog).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "Reopen question" }),
+  ).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "Close Question 9: Final verdict" }),
+  ).toBeFocused();
+  for (const width of [375, 320]) {
+    await page.setViewportSize({ width, height: 700 });
+    const layout = await dialog.evaluate((element) => {
+      const bounds = element.getBoundingClientRect();
+      const clipped = [
+        ...element.querySelectorAll(
+          "header, header h2, header button, footer, footer button, section, section > div",
+        ),
+      ]
+        .filter((child) => {
+          const box = child.getBoundingClientRect();
+          return (
+            box.left < bounds.left - 1 ||
+            box.right > bounds.right + 1 ||
+            box.top < bounds.top - 1 ||
+            box.bottom > bounds.bottom + 1
+          );
+        })
+        .map((child) => child.textContent?.trim().slice(0, 60));
+      return {
+        left: bounds.left,
+        right: bounds.right,
+        bottom: bounds.bottom,
+        viewport: window.innerWidth,
+        height: window.innerHeight,
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+        clipped,
+      };
+    });
+    expect(layout.left).toBeGreaterThanOrEqual(0);
+    expect(layout.right).toBeLessThanOrEqual(layout.viewport);
+    expect(layout.bottom).toBeLessThanOrEqual(layout.height);
+    expect(layout.scrollWidth).toBeLessThanOrEqual(layout.clientWidth + 1);
+    expect(layout.clipped).toEqual([]);
+  }
+  await dialog
+    .getByRole("button", { name: "Close Question 9: Final verdict" })
+    .click();
+  await expect(page.locator("html")).not.toHaveClass(/has-contained-dialog/);
+});

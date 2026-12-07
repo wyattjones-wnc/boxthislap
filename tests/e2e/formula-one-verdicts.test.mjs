@@ -158,10 +158,10 @@ test("Formula 1 final verdicts preview, publish yearly standings, and reopen on 
   await expect(dialog.getByRole("textbox")).toHaveCount(0);
   await expect(dialog.getByText("From approved results")).toBeVisible();
   await dialog
-    .getByRole("button", { name: "Edit bet for Alex Tester" })
+    .getByRole("button", { name: "Edit prediction for Alex Tester" })
     .click();
   const managerBet = dialog.getByRole("combobox", {
-    name: "Bet for Alex Tester",
+    name: "Prediction for Alex Tester",
   });
   await expect(managerBet).toHaveValue("Max Verstappen");
   await managerBet.selectOption("Lando Norris");
@@ -205,7 +205,7 @@ test("skips persist and bypass saved answers while Question 9 stays inside the m
 }) => {
   await page.setViewportSize({ width: 375, height: 700 });
   const managers = ["Jonathan", "Jordan", "Luisa", "Michael", "Sean", "Wyatt"];
-  const questions = Array.from({ length: 13 }, (_, index) => ({
+  const questions = Array.from({ length: 14 }, (_, index) => ({
     id: `question-${index + 1}`,
     number: index + 1,
     question:
@@ -217,7 +217,7 @@ test("skips persist and bypass saved answers while Question 9 stays inside the m
     answer: "",
     bets: managers.map((manager) => ({
       manager,
-      bet: "Liam Lawson",
+      bet: index === 13 ? "7" : "Liam Lawson",
       points: 0,
     })),
   }));
@@ -268,7 +268,10 @@ test("skips persist and bypass saved answers while Question 9 stays inside the m
     route.fulfill({
       json: {
         ok: true,
-        drivers: [],
+        drivers: [
+          { id: "leclerc", name: "Charles Leclerc", points: 40 },
+          { id: "hamilton", name: "Lewis Hamilton", points: 30 },
+        ],
         constructors: [],
         rounds: [6, 5, 4, 4, 0, null].map((dnfCount, index) => ({
           id: index + 1,
@@ -429,5 +432,41 @@ test("skips persist and bypass saved answers while Question 9 stays inside the m
       }),
     ).toBe(true);
     await page.screenshot({ path: `/tmp/formula-one-evidence-${width}.png` });
+  }
+  await evidenceDialog
+    .getByRole("button", { name: "Close Question 13: Final verdict" })
+    .click();
+  await page
+    .getByRole("combobox", { name: "Question" })
+    .selectOption("question-14");
+  await page
+    .getByRole("button", { name: "Final verdict", exact: true })
+    .click();
+  const pointsDialog = page.getByRole("dialog", {
+    name: "Question 14: Final verdict",
+  });
+  await expect(
+    pointsDialog.getByText("Actual points difference", { exact: true }),
+  ).toBeVisible();
+  const manager = pointsDialog.getByRole("group", {
+    name: "Jonathan prediction and score",
+  });
+  await expect(
+    manager.getByText("Predicted points difference", { exact: true }),
+  ).toBeVisible();
+  await expect(manager.getByText("7", { exact: true })).toBeVisible();
+  await expect(
+    manager.getByText("Manager score", { exact: true }),
+  ).toBeVisible();
+  await expect(manager.getByText("57 pts", { exact: true })).toBeVisible();
+  for (const width of [320, 375, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    await manager.scrollIntoViewIfNeeded();
+    expect(
+      await pointsDialog.evaluate(
+        (element) => element.scrollWidth <= element.clientWidth + 1,
+      ),
+    ).toBe(true);
+    await page.screenshot({ path: `/tmp/formula-one-points-${width}.png` });
   }
 });

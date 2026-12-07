@@ -389,7 +389,10 @@ export function FormulaOne2026QuestionsPage() {
                       .toLowerCase()
                       .includes("bold prediction")) ? (
                     <p>
-                      Answer: <strong>{question.answer}</strong>
+                      {question.number === 14
+                        ? "Actual points difference"
+                        : "Answer"}
+                      : <strong>{question.answer}</strong>
                     </p>
                   ) : null}
                   {progress ? <ProvisionalResult progress={progress} /> : null}
@@ -399,17 +402,25 @@ export function FormulaOne2026QuestionsPage() {
                     <div className={styles.bet} key={`${bet.manager}:${index}`}>
                       <div>
                         <ManagerChip name={bet.manager} />
+                        <span className={styles.valueLabel}>
+                          {question.number === 14
+                            ? "Predicted points difference"
+                            : "Prediction"}
+                        </span>
                         <p>{bet.bet || "No bet listed"}</p>
                         {progress?.betProgress?.[bet.bet] ? (
                           <p>{progress.betProgress[bet.bet]}</p>
                         ) : null}
                       </div>
-                      <strong>
-                        {typeof bet.points === "number" &&
-                        !Number.isInteger(bet.points)
-                          ? bet.points.toFixed(1)
-                          : bet.points}
-                      </strong>
+                      <div className={styles.managerScore}>
+                        <span className={styles.valueLabel}>Manager score</span>
+                        <strong>
+                          {typeof bet.points === "number" &&
+                          !Number.isInteger(bet.points)
+                            ? bet.points.toFixed(1)
+                            : bet.points}
+                        </strong>
+                      </div>
                     </div>
                   ))}
                 </div>

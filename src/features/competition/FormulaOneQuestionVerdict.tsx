@@ -192,7 +192,9 @@ export function FormulaOneQuestionVerdict({
         ) : null}
         <div className={styles.reviewValue}>
           <div>
-            <strong>Answer</strong>
+            <strong>
+              {question.number === 14 ? "Actual points difference" : "Answer"}
+            </strong>
             <p className={styles.answerValue}>
               {verdict.answer ||
                 (loadingSeason
@@ -217,7 +219,11 @@ export function FormulaOneQuestionVerdict({
             question={question}
             season={season}
             value={verdict.answer}
-            label="Final answer / verdict"
+            label={
+              question.number === 14
+                ? "Actual points difference"
+                : "Final answer / verdict"
+            }
             onChange={(answer) => {
               setAnswerChanged(true);
               patch({ answer });
@@ -281,27 +287,39 @@ export function FormulaOneQuestionVerdict({
           const originalBet = bet.originalBet ?? bet.bet;
           const choice = verdict.betOverrides?.[bet.manager] ?? originalBet;
           return (
-            <div className={styles.scoreRow} key={bet.manager}>
+            <div
+              className={styles.scoreRow}
+              key={bet.manager}
+              role="group"
+              aria-label={`${bet.manager} prediction and score`}
+            >
               <div className={styles.reviewValue}>
                 <div>
                   <strong>{bet.manager}</strong>
+                  <span className={styles.valueLabel}>
+                    {question.number === 14
+                      ? "Predicted points difference"
+                      : "Prediction"}
+                  </span>
                   <p>{choice || "No choice"}</p>
                   {choice !== originalBet ? (
-                    <small>Original bet: {originalBet || "No choice"}</small>
+                    <small>
+                      Original prediction: {originalBet || "No choice"}
+                    </small>
                   ) : null}
                 </div>
                 {question.betEditingAvailable ? (
                   <button
                     type="button"
                     className="footer-copy-link"
-                    aria-label={`Edit bet for ${bet.manager}`}
+                    aria-label={`Edit prediction for ${bet.manager}`}
                     onClick={() =>
                       setEditingBet(
                         editingBet === bet.manager ? null : bet.manager,
                       )
                     }
                   >
-                    {editingBet === bet.manager ? "Done" : "Edit bet"}
+                    {editingBet === bet.manager ? "Done" : "Edit prediction"}
                   </button>
                 ) : null}
               </div>
@@ -311,7 +329,7 @@ export function FormulaOneQuestionVerdict({
                   season={season}
                   managerBet
                   value={choice}
-                  label={`Bet for ${bet.manager}`}
+                  label={`Prediction for ${bet.manager}`}
                   onChange={(value) => {
                     const betOverrides = {
                       ...verdict.betOverrides,
@@ -325,7 +343,10 @@ export function FormulaOneQuestionVerdict({
                 />
               ) : null}
               <div className={styles.reviewValue}>
-                <strong>{preview[index]?.points ?? "—"} pts</strong>
+                <div>
+                  <span className={styles.valueLabel}>Manager score</span>
+                  <strong>{preview[index]?.points ?? "—"} pts</strong>
+                </div>
                 {choice.trim() ? (
                   <button
                     type="button"
@@ -349,7 +370,7 @@ export function FormulaOneQuestionVerdict({
               (editingScores.includes(bet.manager) ||
                 verdict.mode === "manual") ? (
                 <FloatingField>
-                  <span>Points for {bet.manager}</span>
+                  <span>Manager score for {bet.manager}</span>
                   <input
                     type="number"
                     step="any"

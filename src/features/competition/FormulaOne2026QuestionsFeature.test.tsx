@@ -312,10 +312,12 @@ describe("2026 Formula 1 Questions React page", () => {
       within(dialog).getByText("McLaren", { exact: true, selector: "p" }),
     ).toBeTruthy();
     await user.click(
-      within(dialog).getByRole("button", { name: "Edit bet for Test Manager" }),
+      within(dialog).getByRole("button", {
+        name: "Edit prediction for Test Manager",
+      }),
     );
     const bet = within(dialog).getByRole("combobox", {
-      name: "Bet for Test Manager",
+      name: "Prediction for Test Manager",
     }) as HTMLSelectElement;
     expect(bet.value).toBe("McLaren");
     await user.selectOptions(bet, "Ferrari");
@@ -332,7 +334,9 @@ describe("2026 Formula 1 Questions React page", () => {
     });
     await user.click(screen.getByRole("button", { name: "Edit verdict" }));
     expect(
-      within(screen.getByRole("dialog")).getByText("Original bet: McLaren"),
+      within(screen.getByRole("dialog")).getByText(
+        "Original prediction: McLaren",
+      ),
     ).toBeTruthy();
   });
 

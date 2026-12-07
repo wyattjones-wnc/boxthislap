@@ -47,7 +47,7 @@
   border-bottom: 1px solid var(--line);
   display: grid;
   gap: 14px;
-  grid-template-columns: minmax(0, 1fr) 58px;
+  grid-template-columns: minmax(0, 1fr) 88px;
   padding: 13px 16px;
 }
 .bet:last-child {
@@ -206,4 +206,15 @@
   text-transform: none;
   font-weight: 400;
   letter-spacing: normal;
+}
+
+.valueLabel {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin: 4px 0;
+}
+.managerScore {
+  text-align: right;
 }

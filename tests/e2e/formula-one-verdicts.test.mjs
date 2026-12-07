@@ -96,11 +96,13 @@ test("Formula 1 final verdicts preview, publish yearly standings, and reopen on 
         question_number: number,
         revision: body.revision + 1,
         source_json: body.source,
-        verdict_json: body.reopen
-          ? null
-          : JSON.stringify(
-              scoreQuestionVerdict(question, body.verdict).verdict,
-            ),
+        verdict_json: body.skip
+          ? JSON.stringify({ skipped: true })
+          : body.reopen
+            ? null
+            : JSON.stringify(
+                scoreQuestionVerdict(question, body.verdict).verdict,
+              ),
       };
       records = [
         ...records.filter((entry) => entry.question_number !== number),
@@ -159,7 +161,7 @@ test("Formula 1 final verdicts preview, publish yearly standings, and reopen on 
   expect(viewport.scroll).toBeLessThanOrEqual(viewport.width + 1);
 });
 
-test("skipping Question 8 keeps the saved Question 9 dialog inside the mobile viewport", async ({
+test("skips persist and bypass saved answers while Question 9 stays inside the mobile viewport", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 700 });
@@ -201,6 +203,10 @@ test("skipping Question 8 keeps the saved Question 9 dialog inside the mobile vi
         managerId: "6",
         isAdmin: true,
         manager: { id: "6", displayName: "Wyatt", isAdmin: true },
+        rankingAuth: {
+          accessToken: "test-access-token",
+          accessExpiresAt: "2099-01-01T00:00:00Z",
+        },
       }),
     ),
   );
@@ -245,7 +251,32 @@ test("skipping Question 8 keeps the saved Question 9 dialog inside the mobile vi
   await first.locator(":scope > section > div").evaluate((element) => {
     element.scrollTop = element.scrollHeight;
   });
+  await page.route(
+    "**/api/admin/seasons/2026/questions/*/verdict",
+    async (route) => {
+      const body = route.request().postDataJSON();
+      expect(body.skip).toBe(true);
+      records.push({
+        question_number: 8,
+        revision: 1,
+        source_json: questionSource(questions[7]),
+        verdict_json: JSON.stringify({ skipped: true }),
+      });
+      await route.fulfill({ json: { ok: true } });
+    },
+  );
   await first.getByRole("button", { name: "Skip for now" }).click();
+  const pending = page.getByRole("dialog", {
+    name: "Question 10: Final verdict",
+  });
+  await expect(pending).toBeVisible();
+  await pending
+    .getByRole("button", { name: "Close Question 10: Final verdict" })
+    .click();
+  await page
+    .getByRole("combobox", { name: "Question" })
+    .selectOption("question-9");
+  await page.getByRole("button", { name: "Edit verdict", exact: true }).click();
   const dialog = page.getByRole("dialog", {
     name: "Question 9: Final verdict",
   });
@@ -296,4 +327,18 @@ test("skipping Question 8 keeps the saved Question 9 dialog inside the mobile vi
     .getByRole("button", { name: "Close Question 9: Final verdict" })
     .click();
   await expect(page.locator("html")).not.toHaveClass(/has-contained-dialog/);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Review Skipped" }).click();
+  const skipped = page.getByRole("dialog", {
+    name: "Question 8: Final verdict",
+  });
+  await expect(skipped).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Question" })).toHaveValue(
+    "skipped",
+  );
+  await expect(
+    skipped.getByRole("button", { name: "Save and next" }),
+  ).toHaveCount(0);
+  await skipped.getByRole("button", { name: "Skip for now" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });

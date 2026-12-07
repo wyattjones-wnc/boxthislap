@@ -1,3 +1,4 @@
+import { questionNeedsVerdict } from "./formulaOneReviewQueue";
 import { FormulaOneVerdictChoice } from "./FormulaOneVerdictChoice";
 import { suggestedVerdictAnswer } from "./formulaOneVerdictModel";
 import {
@@ -66,7 +67,14 @@ export function FormulaOneQuestionVerdict({
     previewError = (error as Error).message;
   }
   const mutation = useMutation({
-    mutationFn: async ({ reopen }: { reopen: boolean; advance?: boolean }) => {
+    mutationFn: async ({
+      reopen,
+      skip,
+    }: {
+      reopen: boolean;
+      skip?: boolean;
+      advance?: boolean;
+    }) => {
       const token = await window.boxThisLapGetManagerAccessToken?.();
       if (!token) throw new Error("Sign in as an administrator to continue.");
       const response = await fetch(
@@ -82,6 +90,7 @@ export function FormulaOneQuestionVerdict({
             source: questionSource(question),
             verdict,
             reopen,
+            skip,
           }),
         },
       );
@@ -89,13 +98,14 @@ export function FormulaOneQuestionVerdict({
       if (!response.ok || !result.ok)
         throw new Error(result.error || "The verdict could not be saved.");
     },
-    onSuccess: async (_result, { advance }) => {
+    onSuccess: async (_result, { advance, skip }) => {
       await client.invalidateQueries({
         queryKey: ["formula-one", 2026, "questions"],
       });
-      window.dispatchEvent(
-        new CustomEvent("boxthislap:formula-one-question-verdict"),
-      );
+      if (!skip)
+        window.dispatchEvent(
+          new CustomEvent("boxthislap:formula-one-question-verdict"),
+        );
       if (advance && next) next();
       else close();
     },
@@ -127,7 +137,13 @@ export function FormulaOneQuestionVerdict({
             className="footer-copy-link"
             disabled={mutation.isPending}
             onClick={() => {
-              if (next) next();
+              if (
+                question.skipReviewAvailable &&
+                !question.skipped &&
+                questionNeedsVerdict(question)
+              ) {
+                mutation.mutate({ reopen: false, skip: true, advance: true });
+              } else if (next) next();
               else close();
             }}
           >

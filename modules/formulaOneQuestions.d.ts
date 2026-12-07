@@ -33,6 +33,8 @@ export interface Question {
   verdict?: QuestionVerdict | null;
   verdictConflict?: boolean;
   betEditingAvailable?: boolean;
+  skipReviewAvailable?: boolean;
+  skipped?: boolean;
 }
 export interface VerdictRecord {
   question_number: number;

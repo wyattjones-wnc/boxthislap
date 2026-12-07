@@ -261,16 +261,17 @@ export function buildQuestionResults(questions, records) {
       ...question,
       revision: Number(record?.revision) || 0,
       betEditingAvailable: true,
+      skipReviewAvailable: true,
+      skipped: false,
       verdict: null,
       verdictConflict: false,
     };
     if (!record?.verdict_json) return base;
     if (record.source_json !== questionSource(question))
       return { ...base, verdictConflict: true };
-    const result = scoreQuestionVerdict(
-      question,
-      JSON.parse(record.verdict_json),
-    );
+    const stored = JSON.parse(record.verdict_json);
+    if (stored.skipped === true) return { ...base, skipped: true };
+    const result = scoreQuestionVerdict(question, stored);
     return {
       ...base,
       answer: result.verdict.answer,

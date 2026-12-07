@@ -81,7 +81,11 @@ function csv(emptyPodiumBets = false) {
   ];
   return rows.map((row) => row.map(escape).join(",")).join("\n");
 }
-function setup({ emptyPodiumBets = false, failProgress = false } = {}) {
+function setup({
+  emptyPodiumBets = false,
+  failProgress = false,
+  reviewFixture = false,
+} = {}) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   });
@@ -90,7 +94,19 @@ function setup({ emptyPodiumBets = false, failProgress = false } = {}) {
       ...question,
       revision: 0,
       betEditingAvailable: true,
+      skipReviewAvailable: true,
+      skipped: false,
     }));
+  if (reviewFixture)
+    current = current
+      .filter((q) => [1, 24, 25].includes(q.number))
+      .map((q) =>
+        q.number === 1
+          ? { ...q, answer: "Saved" }
+          : q.number === 25
+            ? { ...q, skipped: true }
+            : q,
+      );
   const fetch = vi
     .spyOn(globalThis, "fetch")
     .mockImplementation(async (input, options) => {
@@ -101,16 +117,22 @@ function setup({ emptyPodiumBets = false, failProgress = false } = {}) {
           question.number === number
             ? {
                 ...question,
-                ...(body.reopen
-                  ? {
-                      answer: "",
-                      verdict: null,
-                      bets: question.bets.map((bet) => ({ ...bet, points: 0 })),
-                    }
-                  : {
-                      ...scoreQuestionVerdict(question, body.verdict),
-                      answer: body.verdict.answer,
-                    }),
+                ...(body.skip
+                  ? { skipped: true }
+                  : body.reopen
+                    ? {
+                        answer: "",
+                        verdict: null,
+                        bets: question.bets.map((bet) => ({
+                          ...bet,
+                          points: 0,
+                        })),
+                      }
+                    : {
+                        ...scoreQuestionVerdict(question, body.verdict),
+                        answer: body.verdict.answer,
+                      }),
+                skipped: Boolean(body.skip),
                 revision: (question.revision || 0) + 1,
               }
             : question,
@@ -314,7 +336,8 @@ describe("2026 Formula 1 Questions React page", () => {
     ).toBeTruthy();
   });
 
-  it("skips pending verdicts without saving, including the last question", async () => {
+  it("persists skipped questions without finalizing them, including the last question", async () => {
+    window.boxThisLapGetManagerAccessToken = async () => "admin-token";
     state.session = { isAdmin: true };
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});
     const { user, fetch } = setup();
@@ -368,10 +391,90 @@ describe("2026 Formula 1 Questions React page", () => {
         name: "Skip for now",
       }),
     );
-    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    const writes = fetch.mock.calls.filter(
+      ([, options]) => options?.method === "PUT",
+    );
+    expect(writes).toHaveLength(2);
+    expect(
+      writes.every(
+        ([, options]) => JSON.parse(String(options?.body)).skip === true,
+      ),
+    ).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Review Skipped" }));
+    expect(
+      await screen.findByRole("dialog", { name: "Question 24: Final verdict" }),
+    ).toBeTruthy();
+    await user.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: "Skip for now",
+      }),
+    );
+    expect(
+      await screen.findByRole("dialog", { name: "Question 67: Final verdict" }),
+    ).toBeTruthy();
     expect(
       fetch.mock.calls.filter(([, options]) => options?.method === "PUT"),
-    ).toHaveLength(0);
+    ).toHaveLength(2);
+  });
+
+  it("finishes pending review and saves only deferred questions in Review Skipped", async () => {
+    state.session = { isAdmin: true };
+    window.boxThisLapGetManagerAccessToken = async () => "admin-token";
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const { user } = setup({ reviewFixture: true });
+    await screen.findByRole("button", { name: "Review Skipped" });
+    await user.click(screen.getByRole("button", { name: "Review answers" }));
+    let dialog = await screen.findByRole("dialog", {
+      name: "Question 24: Final verdict",
+    });
+    await user.click(
+      within(dialog).getByRole("button", { name: "Skip for now" }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "Review answers",
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Review Skipped" }));
+    dialog = await screen.findByRole("dialog", {
+      name: "Question 24: Final verdict",
+    });
+    expect(
+      (screen.getByRole("combobox", { name: "Question" }) as HTMLSelectElement)
+        .value,
+    ).toBe("skipped");
+    await user.selectOptions(
+      within(dialog).getByRole("combobox", { name: "Final answer / verdict" }),
+      "Ferrari",
+    );
+    await user.click(
+      within(dialog).getByRole("button", { name: "Save and next" }),
+    );
+    dialog = await screen.findByRole("dialog", {
+      name: "Question 25: Final verdict",
+    });
+    await user.type(
+      within(dialog).getByRole("spinbutton", {
+        name: "Final answer / verdict",
+      }),
+      "2",
+    );
+    await user.click(
+      within(dialog).getByRole("button", { name: "Save verdict" }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "Review Skipped",
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
+    expect(screen.getByText("No skipped questions.")).toBeTruthy();
   });
 
   it("parses quoted fields, preserves scores, and fixes only the intended question text", () => {

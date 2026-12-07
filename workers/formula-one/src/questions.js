@@ -39,6 +39,10 @@ export async function saveQuestionVerdict(env, year, number, actor, body) {
     throw error(400, "Reload the question before saving.");
   if (body.reopen !== undefined && typeof body.reopen !== "boolean")
     throw error(400, "Invalid reopen action.");
+  if (body.skip !== undefined && typeof body.skip !== "boolean")
+    throw error(400, "Invalid skip action.");
+  if (body.skip && body.reopen)
+    throw error(400, "Choose either skip or reopen.");
   const questions = await readQuestions(env, year);
   const question = questions.find((question) => question.number === number);
   if (!question) throw error(404, "Question not found.");
@@ -56,14 +60,15 @@ export async function saveQuestionVerdict(env, year, number, actor, body) {
       record.revision === body.revision &&
       record.verdict_json
     ) {
-      const resolved = scoreQuestionVerdict(
-        question,
-        JSON.parse(record.verdict_json),
-      );
-      displayedSource = JSON.stringify({
-        question: question.question,
-        bets: resolved.bets.map(({ manager, bet }) => ({ manager, bet })),
-      });
+      const stored = JSON.parse(record.verdict_json);
+      const resolved = stored.skipped
+        ? null
+        : scoreQuestionVerdict(question, stored);
+      if (resolved)
+        displayedSource = JSON.stringify({
+          question: question.question,
+          bets: resolved.bets.map(({ manager, bet }) => ({ manager, bet })),
+        });
     }
     if (!displayedSource || body.source !== displayedSource)
       throw error(
@@ -71,8 +76,10 @@ export async function saveQuestionVerdict(env, year, number, actor, body) {
         "The question or manager choices changed. Reload before saving.",
       );
   }
-  let verdict = null;
-  if (!body.reopen) {
+  if (body.skip && question.answer)
+    throw error(409, "This question already has a final answer.");
+  let verdict = body.skip ? { skipped: true } : null;
+  if (!body.reopen && !body.skip) {
     try {
       verdict = scoreQuestionVerdict(question, body.verdict).verdict;
     } catch (cause) {
@@ -88,7 +95,8 @@ export async function saveQuestionVerdict(env, year, number, actor, body) {
     ON CONFLICT(year, question_number) DO UPDATE SET source_json = excluded.source_json,
       verdict_json = excluded.verdict_json, revision = f1_question_verdicts.revision + 1,
       updated_by = excluded.updated_by, updated_at = CURRENT_TIMESTAMP
-    WHERE f1_question_verdicts.revision = ?`,
+    WHERE f1_question_verdicts.revision = ? AND (? = 0 OR f1_question_verdicts.verdict_json IS NULL
+      OR json_extract(f1_question_verdicts.verdict_json, '$.skipped') = 1 OR f1_question_verdicts.source_json <> ?)`,
   ).bind(
     year,
     number,
@@ -100,6 +108,8 @@ export async function saveQuestionVerdict(env, year, number, actor, body) {
     number,
     body.revision,
     body.revision,
+    body.skip ? 1 : 0,
+    source,
   );
   const audit = env.DB.prepare(
     `INSERT INTO f1_audit_log (year, round, actor_manager_id, action, details_json)
@@ -107,7 +117,11 @@ export async function saveQuestionVerdict(env, year, number, actor, body) {
   ).bind(
     year,
     actor,
-    body.reopen ? "question_reopened" : "question_finalized",
+    body.skip
+      ? "question_skipped"
+      : body.reopen
+        ? "question_reopened"
+        : "question_finalized",
     JSON.stringify({
       questionNumber: number,
       source: JSON.parse(source),

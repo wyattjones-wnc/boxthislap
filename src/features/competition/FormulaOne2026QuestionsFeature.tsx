@@ -1,10 +1,15 @@
+import {
+  questionReviewQueue,
+  questionNeedsVerdict,
+  type QuestionReviewMode,
+} from "./formulaOneReviewQueue";
 import { parseFormulaOneQuestions } from "../../../modules/formulaOneQuestions.js";
 import {
   FormulaOneQuestionVerdict,
   type QuestionVerdict,
 } from "./FormulaOneQuestionVerdict";
 import { FloatingField } from "../../components/FloatingField/FloatingField";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type CSSProperties } from "react";
 import { useAppState } from "../../app/providers";
 import { DATA_SOURCES } from "../../../dataLoader.js";
@@ -32,6 +37,8 @@ export interface FormulaOneQuestion {
   verdict?: QuestionVerdict | null;
   verdictConflict?: boolean;
   betEditingAvailable?: boolean;
+  skipReviewAvailable?: boolean;
+  skipped?: boolean;
 }
 interface ProgressSection {
   label: string;
@@ -163,6 +170,8 @@ function ManagerChip({ name }: { name: string }) {
 
 export function FormulaOne2026QuestionsPage() {
   const { route, session } = useAppState();
+  const client = useQueryClient();
+  const [reviewMode, setReviewMode] = useState<QuestionReviewMode>("pending");
   const [selection, setSelection] = useState("in-progress");
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
@@ -184,11 +193,42 @@ export function FormulaOne2026QuestionsPage() {
     Boolean(
       questions.data?.some((question) => question.revision !== undefined),
     );
+  const pendingQueue = questionReviewQueue(questions.data || [], "pending");
+  const skippedQueue = questionReviewQueue(questions.data || [], "skipped");
+  const canReviewSkipped = Boolean(
+    questions.data?.some((question) => question.skipReviewAvailable),
+  );
+  const startReview = (mode: QuestionReviewMode) => {
+    setReviewMode(mode);
+    setSelection(mode === "skipped" ? "skipped" : "");
+    setSearch("");
+    setEditing(questionReviewQueue(questions.data || [], mode)[0]?.id || null);
+  };
+  const advanceReview = (number: number) => {
+    const latest =
+      client.getQueryData<FormulaOneQuestion[]>([
+        "formula-one",
+        2026,
+        "questions",
+      ]) ||
+      questions.data ||
+      [];
+    setEditing(
+      questionReviewQueue(latest, reviewMode).find(
+        (question) => question.number > number,
+      )?.id || null,
+    );
+  };
   const filtered = (questions.data || []).filter((question) => {
     if (
       selection === "in-progress" &&
       (!question.bets.some((bet) => bet.bet.trim()) ||
         !getQuestionProgress(question, season.data))
+    )
+      return false;
+    if (
+      selection === "skipped" &&
+      (!question.skipped || !questionNeedsVerdict(question))
     )
       return false;
     if (selection === "final" && !question.verdict && !question.answer)
@@ -197,6 +237,7 @@ export function FormulaOne2026QuestionsPage() {
       selection &&
       selection !== "in-progress" &&
       selection !== "final" &&
+      selection !== "skipped" &&
       selection !== question.id
     )
       return false;
@@ -204,17 +245,20 @@ export function FormulaOne2026QuestionsPage() {
       .toLowerCase()
       .includes(search.trim().toLowerCase());
   });
-  const message = questions.isPending
-    ? "Loading Formula 1 questions..."
-    : questions.isError
-      ? "Formula 1 questions are unavailable."
-      : selection === "in-progress" && season.isPending
-        ? "Loading provisional Formula 1 data..."
-        : selection === "in-progress" && season.isError
-          ? "Provisional results are unavailable. Select All questions to view bets."
-          : selection === "in-progress" && !search.trim()
-            ? "No questions have provisional data yet. Select All questions to view bets."
-            : "No Formula 1 questions match that filter.";
+  const message =
+    selection === "skipped" && !questions.isPending && !questions.isError
+      ? "No skipped questions."
+      : questions.isPending
+        ? "Loading Formula 1 questions..."
+        : questions.isError
+          ? "Formula 1 questions are unavailable."
+          : selection === "in-progress" && season.isPending
+            ? "Loading provisional Formula 1 data..."
+            : selection === "in-progress" && season.isError
+              ? "Provisional results are unavailable. Select All questions to view bets."
+              : selection === "in-progress" && !search.trim()
+                ? "No questions have provisional data yet. Select All questions to view bets."
+                : "No Formula 1 questions match that filter.";
   return (
     <>
       <div className="league-detail-heading formula-one-question-heading">
@@ -223,22 +267,26 @@ export function FormulaOne2026QuestionsPage() {
           <p>2026 Questions</p>
         </div>
         {isAdmin ? (
-          <>
+          <div className={styles.reviewActions}>
             {canJudge ? (
-              <button
-                className="action-button"
-                onClick={() => {
-                  setSelection("");
-                  setEditing(
-                    (
-                      questions.data?.find((question) => !question.verdict) ||
-                      questions.data?.[0]
-                    )?.id || null,
-                  );
-                }}
-              >
-                Review answers
-              </button>
+              <>
+                <button
+                  className="action-button"
+                  disabled={!pendingQueue.length}
+                  onClick={() => startReview("pending")}
+                >
+                  Review answers
+                </button>
+                {canReviewSkipped ? (
+                  <button
+                    className="action-button"
+                    disabled={!skippedQueue.length}
+                    onClick={() => startReview("skipped")}
+                  >
+                    Review Skipped
+                  </button>
+                ) : null}
+              </>
             ) : null}
             <a
               className="action-button formula-one-question-manage-link"
@@ -247,7 +295,7 @@ export function FormulaOne2026QuestionsPage() {
             >
               Manage
             </a>
-          </>
+          </div>
         ) : null}
       </div>
       <div className="formula-one-controls">
@@ -264,6 +312,9 @@ export function FormulaOne2026QuestionsPage() {
             <option value="in-progress">In Progress</option>
             <option value="">All questions</option>
             <option value="final">Final answers</option>
+            {canJudge && canReviewSkipped ? (
+              <option value="skipped">Skipped questions</option>
+            ) : null}
             {questions.data?.map((question) => (
               <option
                 key={question.id}
@@ -322,7 +373,12 @@ export function FormulaOne2026QuestionsPage() {
                   {canJudge ? (
                     <button
                       className="footer-copy-link"
-                      onClick={() => setEditing(question.id)}
+                      onClick={() => {
+                        setReviewMode(
+                          selection === "skipped" ? "skipped" : "pending",
+                        );
+                        setEditing(question.id);
+                      }}
                     >
                       {question.verdict ? "Edit verdict" : "Final verdict"}
                     </button>
@@ -377,8 +433,11 @@ export function FormulaOne2026QuestionsPage() {
                 loadingSeason={season.isPending}
                 close={() => setEditing(null)}
                 next={
-                  index < questions.data.length - 1
-                    ? () => setEditing(questions.data[index + 1].id)
+                  questionReviewQueue(questions.data, reviewMode).some(
+                    (question) =>
+                      question.number > questions.data[index].number,
+                  )
+                    ? () => advanceReview(questions.data[index].number)
                     : undefined
                 }
               />

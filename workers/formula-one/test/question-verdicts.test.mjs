@@ -370,3 +370,145 @@ test("manager bet corrections are validated without changing the original choice
     /existing manager/,
   );
 });
+
+test("skipped questions persist, do not change scores, and leave review after finalization", async (t) => {
+  const db = new DatabaseSync(":memory:");
+  t.after(() => db.close());
+  for (const name of ["0001_initial.sql", "0008_question_verdicts.sql"])
+    db.exec(
+      readFileSync(new URL(`../migrations/${name}`, import.meta.url), "utf8"),
+    );
+  let csv =
+    ",,Manager,\nQuestion,Answer,Bet,Points\nChampion?,,Max,0\nSecond prediction,,Yes,0\nThird prediction,,False,0";
+  t.mock.method(globalThis, "fetch", async () => new Response(csv));
+  const env = {
+    ADMIN_MANAGER_IDS: "6",
+    AUTH_SERVICE: {
+      fetch: async () => Response.json({ ok: true, managerId: "6" }),
+    },
+    DB: {
+      prepare(sql) {
+        let values = [];
+        return {
+          bind(...args) {
+            values = args;
+            return this;
+          },
+          async all() {
+            return { results: db.prepare(sql).all(...values) };
+          },
+          async first() {
+            return db.prepare(sql).get(...values) ?? null;
+          },
+          async run() {
+            const result = db.prepare(sql).run(...values);
+            return { meta: { changes: Number(result.changes) } };
+          },
+        };
+      },
+      async batch(statements) {
+        db.exec("BEGIN");
+        try {
+          const results = [];
+          for (const statement of statements)
+            results.push(await statement.run());
+          db.exec("COMMIT");
+          return results;
+        } catch (error) {
+          db.exec("ROLLBACK");
+          throw error;
+        }
+      },
+    },
+  };
+  const read = async () =>
+    (
+      await worker.fetch(
+        new Request("https://example.com/api/seasons/2026/questions"),
+        env,
+      )
+    ).json();
+  const write = (question, data) =>
+    worker.fetch(
+      new Request(
+        `https://example.com/api/admin/seasons/2026/questions/${question.number}/verdict`,
+        {
+          method: "PUT",
+          headers: {
+            Authorization: "Bearer test",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            revision: question.revision,
+            source: questionSource(question),
+            ...data,
+          }),
+        },
+      ),
+      env,
+    );
+  let data = await read();
+  const first = data.questions[0];
+  assert.ok(
+    data.questions.every(
+      (question) => question.skipReviewAvailable && !question.skipped,
+    ),
+  );
+  assert.equal((await write(first, { skip: "yes" })).status, 400);
+  assert.equal((await write(first, { skip: true, reopen: true })).status, 400);
+  assert.equal((await write(first, { skip: true })).status, 200);
+  data = await read();
+  assert.equal(data.questions[0].skipped, true);
+  assert.equal(data.questions[0].verdict, null);
+  assert.equal(data.questions[0].answer, "");
+  assert.equal(data.standings[0].points, 0);
+  assert.equal((await write(first, { skip: true })).status, 409);
+  assert.equal(
+    (await write(data.questions[0], { skip: true, source: "wrong" })).status,
+    409,
+  );
+  const verdict = {
+    mode: "exact",
+    answer: "Yes",
+    correct: 25,
+    incorrect: 0,
+    overrides: {},
+  };
+  assert.equal((await write(data.questions[1], { verdict })).status, 200);
+  data = await read();
+  assert.equal((await write(data.questions[1], { skip: true })).status, 409);
+  assert.equal((await read()).standings[0].points, 25);
+  assert.equal(
+    (
+      await write(data.questions[0], {
+        verdict: { ...verdict, answer: "Max", correct: 50 },
+      })
+    ).status,
+    200,
+  );
+  data = await read();
+  assert.equal(data.questions[0].skipped, false);
+  assert.ok(data.questions[0].verdict);
+  assert.equal(data.standings[0].points, 75);
+  assert.equal((await write(data.questions[0], { reopen: true })).status, 200);
+  data = await read();
+  assert.equal(data.questions[0].skipped, false);
+  assert.equal(data.questions[0].verdict, null);
+  assert.equal((await write(data.questions[2], { skip: true })).status, 200);
+  csv = csv.replace("Third prediction", "Updated third prediction");
+  data = await read();
+  assert.equal(data.questions[2].skipped, false);
+  assert.equal(data.questions[2].verdictConflict, true);
+  assert.equal((await write(data.questions[2], { skip: true })).status, 200);
+  data = await read();
+  assert.equal(data.questions[2].skipped, true);
+  assert.equal(data.standings[0].points, 25);
+  assert.equal(
+    db
+      .prepare(
+        "SELECT count(*) AS count FROM f1_audit_log WHERE action='question_skipped'",
+      )
+      .get().count,
+    3,
+  );
+});

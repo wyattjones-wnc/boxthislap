@@ -18176,6 +18176,14 @@ function renderRulesNationBreakdownRow(row) {
   `;
 }
 
+window.addEventListener("boxthislap:formula-one-question-verdict", () => {
+  formulaOneDataPromises.delete("formula-one:formulaOne2026");
+  void ensureFormulaOneData("2026").then(() => {
+    renderFormulaOneResults("2026");
+    renderManagerHub();
+  });
+});
+
 window.addEventListener("hashchange", () => {
   showPage(window.location.hash.replace("#", "") || "footy", { scrollToTop: true });
 });
@@ -19070,6 +19078,16 @@ function ensureFormulaOneData(year, view = "questions") {
   const sourceTasks = [ensureFormulaOneSource(
     `formulaOne${yearKey}`,
     async () => {
+      if (yearKey === "2026" && FORMULA_ONE_ENDPOINT) {
+        await controllerTask;
+        const response = await fetch(`${FORMULA_ONE_ENDPOINT.replace(/\/$/, "")}/api/seasons/2026/questions`);
+        if (response.status !== 404) {
+          if (!response.ok) throw new Error(`Formula 1 questions returned ${response.status}.`);
+          const result = await response.json();
+          if (!result.ok || !Array.isArray(result.questions) || !Array.isArray(result.standings)) throw new Error("Formula 1 questions are unavailable.");
+          return result;
+        }
+      }
       const [, csvText] = await Promise.all([
         controllerTask,
         loadSheetText(`formulaOne${yearKey}`),
@@ -19077,7 +19095,7 @@ function ensureFormulaOneData(year, view = "questions") {
       return csvText;
     },
     (csvText) => {
-      const data = parseFormulaOneSheet(csvText);
+      const data = typeof csvText === "string" ? parseFormulaOneSheet(csvText) : csvText;
       siteData[`formulaOne${yearKey}`] = data;
       renderFormulaOneLeague(yearKey, data);
     },

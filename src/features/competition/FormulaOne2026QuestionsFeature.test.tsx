@@ -1,3 +1,4 @@
+import { scoreQuestionVerdict } from "../../../modules/formulaOneQuestions.js";
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -26,6 +27,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   state.route = "formula-1-2026-questions";
   state.session = null;
+  delete window.boxThisLapGetManagerAccessToken;
 });
 const season: SeasonProgress = {
   counts: {
@@ -83,15 +85,45 @@ function setup({ emptyPodiumBets = false, failProgress = false } = {}) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   });
+  let current: import("./FormulaOne2026QuestionsFeature").FormulaOneQuestion[] =
+    parseFormulaOne2026Questions(csv(emptyPodiumBets)).map((question) => ({
+      ...question,
+      revision: 0,
+    }));
   const fetch = vi
     .spyOn(globalThis, "fetch")
-    .mockImplementation(async (input) =>
-      String(input).includes("/questions/progress")
-        ? failProgress
+    .mockImplementation(async (input, options) => {
+      if (options?.method === "PUT") {
+        const body = JSON.parse(String(options.body));
+        const number = Number(String(input).match(/questions\/(\d+)/)?.[1]);
+        current = current.map((question) =>
+          question.number === number
+            ? {
+                ...question,
+                ...(body.reopen
+                  ? {
+                      answer: "",
+                      verdict: null,
+                      bets: question.bets.map((bet) => ({ ...bet, points: 0 })),
+                    }
+                  : {
+                      ...scoreQuestionVerdict(question, body.verdict),
+                      answer: body.verdict.answer,
+                    }),
+                revision: (question.revision || 0) + 1,
+              }
+            : question,
+        );
+        return Response.json({ ok: true });
+      }
+      if (String(input).includes("/questions/progress"))
+        return failProgress
           ? new Response("{}", { status: 503 })
-          : new Response(JSON.stringify({ ok: true, ...season }))
-        : new Response(csv(emptyPodiumBets)),
-    );
+          : Response.json({ ok: true, ...season });
+      if (String(input).endsWith("/api/seasons/2026/questions"))
+        return Response.json({ ok: true, questions: current });
+      return new Response(csv(emptyPodiumBets));
+    });
   render(
     <QueryClientProvider client={client}>
       <FormulaOne2026QuestionsPage />
@@ -175,6 +207,55 @@ describe("2026 Formula 1 Questions React page", () => {
     expect(
       screen.getByRole("link", { name: "Manage" }).getAttribute("href"),
     ).toBe("#formula-1-2026-manage");
+  });
+
+  it("previews form-rule scores, saves authenticated verdicts, advances and reopens", async () => {
+    state.session = { isAdmin: true };
+    window.boxThisLapGetManagerAccessToken = async () => "admin-token";
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const { user, fetch } = setup();
+    await screen.findByText(/Current championship leader/);
+    await user.click(screen.getByRole("button", { name: "Review answers" }));
+    let dialog = screen.getByRole("dialog");
+    expect(
+      within(dialog).getByText("50 points for the correct champion."),
+    ).toBeTruthy();
+    await user.type(
+      within(dialog).getByRole("textbox", { name: "Final answer / verdict" }),
+      "Max Verstappen",
+    );
+    expect(within(dialog).getByText("50 pts")).toBeTruthy();
+    await user.click(
+      within(dialog).getByRole("button", { name: "Save and next" }),
+    );
+    await screen.findByRole("dialog", { name: "Question 2: Final verdict" });
+    const write = fetch.mock.calls.find(
+      ([, options]) => options?.method === "PUT",
+    );
+    expect(write?.[1]?.headers).toEqual({
+      "Content-Type": "application/json",
+      Authorization: "Bearer admin-token",
+    });
+    expect(JSON.parse(String(write?.[1]?.body))).toMatchObject({
+      revision: 0,
+      verdict: { answer: "Max Verstappen", mode: "exact", correct: 50 },
+    });
+    await user.click(
+      screen.getByRole("button", { name: "Close Question 2: Final verdict" }),
+    );
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Question" }),
+      "question-1",
+    );
+    expect(screen.getByText("Final", { exact: true })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Edit verdict" }));
+    dialog = screen.getByRole("dialog");
+    await user.click(
+      within(dialog).getByRole("button", { name: "Reopen question" }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.queryByText("Final", { exact: true })).toBeNull();
+    expect(screen.getByRole("button", { name: "Final verdict" })).toBeTruthy();
   });
 
   it("parses quoted fields, preserves scores, and fixes only the intended question text", () => {

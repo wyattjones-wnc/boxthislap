@@ -70,3 +70,5 @@ For a path-triggered workflow, successfully pushing the change to `dev` is suffi
 - Protect deployments with a GitHub Environment when approval gates or deployment history become necessary.
 - Consolidate repeated Worker deployment steps into a reusable workflow as more Workers gain automated deployment.
 - Rotate the repository secret without changing documentation or Cloud environment configuration.
+
+Formula One: `deploy-formula-one-worker.yml` is manual-only. After explicit deployment authorization, `gh workflow run deploy-formula-one-worker.yml --ref dev -f apply_question_verdicts=true` creates only the empty `0008_question_verdicts.sql` table, then deploys. Use false after the first rollout. It deliberately avoids running other pending Formula One migrations. See `workers/formula-one/README.md` for the bounded verdict read/write estimate.

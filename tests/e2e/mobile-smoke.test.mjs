@@ -2403,6 +2403,25 @@ test("Formula 1 Questions owns In Progress filtering and individual selections i
     "https://docs.google.com/spreadsheets/d/e/2PACX-1vSB*/pub*",
     (route) => route.fulfill({ contentType: "text/csv", body: csv }),
   );
+  await page.route("**/api/seasons/2026/questions", (route) =>
+    route.fulfill({
+      json: {
+        ok: true,
+        questions: rows
+          .slice(2)
+          .map((row, index) => ({
+            id: `question-${index + 1}`,
+            number: index + 1,
+            question: row[0],
+            answer: row[1],
+            bets: [
+              { manager: "Jonathan", bet: row[2], points: Number(row[3]) },
+            ],
+          })),
+        standings: [],
+      },
+    }),
+  );
   await page.route("**/api/seasons/2026/questions/progress", (route) =>
     route.fulfill({
       json: {

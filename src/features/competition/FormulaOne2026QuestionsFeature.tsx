@@ -1,16 +1,18 @@
+import { parseFormulaOneQuestions } from "../../../modules/formulaOneQuestions.js";
+import {
+  FormulaOneQuestionVerdict,
+  type QuestionVerdict,
+} from "./FormulaOneQuestionVerdict";
 import { FloatingField } from "../../components/FloatingField/FloatingField";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type CSSProperties } from "react";
 import { useAppState } from "../../app/providers";
-import { DATA_SOURCES, parseCsvRows } from "../../../dataLoader.js";
+import { DATA_SOURCES } from "../../../dataLoader.js";
 import {
   FORMULA_ONE_ENDPOINT,
   MANAGER_COLORS,
 } from "../../../modules/siteConfig.js";
-import {
-  getFormulaOneQuestionProgress,
-  normalizeFormulaOneQuestionText,
-} from "../../../modules/formulaOneProgress.js";
+import { getFormulaOneQuestionProgress } from "../../../modules/formulaOneProgress.js";
 import { formatFormulaOneQuestionOption } from "../../../modules/formulaOnePublic.js";
 import styles from "./FormulaOne2026QuestionsFeature.module.css";
 
@@ -25,6 +27,9 @@ export interface FormulaOneQuestion {
   question: string;
   answer: string;
   bets: FormulaOneBet[];
+  revision?: number;
+  verdict?: QuestionVerdict | null;
+  verdictConflict?: boolean;
 }
 interface ProgressSection {
   label: string;
@@ -48,44 +53,22 @@ export interface SeasonProgress {
 export function parseFormulaOne2026Questions(
   csv: string,
 ): FormulaOneQuestion[] {
-  const rows: string[][] = parseCsvRows(csv).filter((row: string[]) =>
-    row.some((value) => value.trim()),
-  );
-  if (rows[1]?.[0] !== "Question" || rows[1]?.[1] !== "Answer")
-    throw new Error("Formula 1 questions could not be read.");
-  const managers = (rows[0] || [])
-    .map((name, column) => ({ name: name.trim(), column }))
-    .filter(({ name, column }) => name && column >= 2);
-  return rows
-    .slice(2)
-    .filter((row) => row[0]?.trim().toLowerCase() !== "total")
-    .map((row, index) => {
-      const question = {
-        id: `question-${index + 1}`,
-        number: index + 1,
-        question: row[0]?.trim() || "",
-        answer: row[1]?.trim() || "",
-        bets: managers.map(({ name, column }) => {
-          const rawPoints = row[column + 1]?.trim() || "";
-          return {
-            manager: name,
-            bet: row[column]?.trim() || "",
-            points:
-              rawPoints && Number.isFinite(Number(rawPoints))
-                ? Number(rawPoints)
-                : rawPoints,
-          };
-        }),
-      };
-      return {
-        ...question,
-        question: normalizeFormulaOneQuestionText(question, "2026"),
-      };
-    })
-    .filter((question) => question.question);
+  return parseFormulaOneQuestions(csv, 2026);
 }
 
 async function loadQuestions(signal: AbortSignal) {
+  const service = await fetch(
+    `${FORMULA_ONE_ENDPOINT.replace(/\/$/, "")}/api/seasons/2026/questions`,
+    { signal, cache: "no-store" },
+  );
+  // Existing deployments can still show workbook questions until the Worker rollout.
+  if (service.status !== 404) {
+    if (!service.ok) throw new Error("Formula 1 questions are unavailable.");
+    const data = await service.json();
+    if (!data.ok || !Array.isArray(data.questions))
+      throw new Error("Formula 1 questions are unavailable.");
+    return data.questions as FormulaOneQuestion[];
+  }
   const response = await fetch(DATA_SOURCES.sheets.formulaOne2026, {
     signal,
     cache: "no-store",
@@ -180,6 +163,7 @@ export function FormulaOne2026QuestionsPage() {
   const { route, session } = useAppState();
   const [selection, setSelection] = useState("in-progress");
   const [search, setSearch] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
   const enabled = route === "formula-1-2026-questions";
   const questions = useQuery({
     queryKey: ["formula-one", 2026, "questions"],
@@ -193,6 +177,11 @@ export function FormulaOne2026QuestionsPage() {
     staleTime: 60_000,
   });
   const isAdmin = Boolean(session?.isAdmin || session?.manager?.isAdmin);
+  const canJudge =
+    isAdmin &&
+    Boolean(
+      questions.data?.some((question) => question.revision !== undefined),
+    );
   const filtered = (questions.data || []).filter((question) => {
     if (
       selection === "in-progress" &&
@@ -200,7 +189,14 @@ export function FormulaOne2026QuestionsPage() {
         !getQuestionProgress(question, season.data))
     )
       return false;
-    if (selection && selection !== "in-progress" && selection !== question.id)
+    if (selection === "final" && !question.verdict && !question.answer)
+      return false;
+    if (
+      selection &&
+      selection !== "in-progress" &&
+      selection !== "final" &&
+      selection !== question.id
+    )
       return false;
     return question.question
       .toLowerCase()
@@ -225,13 +221,31 @@ export function FormulaOne2026QuestionsPage() {
           <p>2026 Questions</p>
         </div>
         {isAdmin ? (
-          <a
-            className="action-button formula-one-question-manage-link"
-            href="#formula-1-2026-manage"
-            data-page-link="formula-1-2026-manage"
-          >
-            Manage
-          </a>
+          <>
+            {canJudge ? (
+              <button
+                className="action-button"
+                onClick={() => {
+                  setSelection("");
+                  setEditing(
+                    (
+                      questions.data?.find((question) => !question.verdict) ||
+                      questions.data?.[0]
+                    )?.id || null,
+                  );
+                }}
+              >
+                Review answers
+              </button>
+            ) : null}
+            <a
+              className="action-button formula-one-question-manage-link"
+              href="#formula-1-2026-manage"
+              data-page-link="formula-1-2026-manage"
+            >
+              Manage
+            </a>
+          </>
         ) : null}
       </div>
       <div className="formula-one-controls">
@@ -247,6 +261,7 @@ export function FormulaOne2026QuestionsPage() {
           >
             <option value="in-progress">In Progress</option>
             <option value="">All questions</option>
+            <option value="final">Final answers</option>
             {questions.data?.map((question) => (
               <option
                 key={question.id}
@@ -296,10 +311,25 @@ export function FormulaOne2026QuestionsPage() {
                     Question {question.number}
                   </span>
                   <h3>{question.question}</h3>
+                  {question.verdict ? <p>Final</p> : null}
+                  {question.verdictConflict ? (
+                    <p role="alert">
+                      Choices changed. This verdict needs review.
+                    </p>
+                  ) : null}
+                  {canJudge ? (
+                    <button
+                      className="footer-copy-link"
+                      onClick={() => setEditing(question.id)}
+                    >
+                      {question.verdict ? "Edit verdict" : "Final verdict"}
+                    </button>
+                  ) : null}
                   {question.answer &&
-                  !question.question
-                    .toLowerCase()
-                    .includes("bold prediction") ? (
+                  (question.verdict ||
+                    !question.question
+                      .toLowerCase()
+                      .includes("bold prediction")) ? (
                     <p>
                       Answer: <strong>{question.answer}</strong>
                     </p>
@@ -330,6 +360,51 @@ export function FormulaOne2026QuestionsPage() {
           })
         )}
       </div>
+      {canJudge &&
+      editing &&
+      questions.data?.some((question) => question.id === editing)
+        ? (() => {
+            const index = questions.data.findIndex(
+              (question) => question.id === editing,
+            );
+            return (
+              <FormulaOneQuestionVerdict
+                key={editing}
+                question={questions.data[index]}
+                suggestedAnswer={(() => {
+                  const question = questions.data[index];
+                  if (![11, 12].includes(question.number) || !season.data)
+                    return undefined;
+                  const surname = question.number === 11 ? "bottas" : "hadjar";
+                  const driver = season.data.drivers.find((entry) =>
+                    String(entry.name).toLowerCase().includes(surname),
+                  );
+                  if (!driver) return undefined;
+                  return season.data.rounds
+                    .filter(
+                      (round) =>
+                        Array.isArray(round.race) &&
+                        round.race.some(
+                          (entry: { driverId: string }) =>
+                            entry.driverId === driver.id,
+                        ),
+                    )
+                    .map(
+                      (round) =>
+                        `${round.name}: ${(round.race as Array<{ driverId: string; points: number }>).find((entry) => entry.driverId === driver.id)?.points ?? 0}`,
+                    )
+                    .join("\n");
+                })()}
+                close={() => setEditing(null)}
+                next={
+                  index < questions.data.length - 1
+                    ? () => setEditing(questions.data[index + 1].id)
+                    : undefined
+                }
+              />
+            );
+          })()
+        : null}
     </>
   );
 }

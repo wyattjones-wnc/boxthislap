@@ -6,6 +6,7 @@
 - Approved season facts, normalization, and explicit 2026 question mappings: [modules/formulaOneProgress.js](../modules/formulaOneProgress.js).
 - Archived questions, results, weekly, manage, and calculator surfaces: [src/features/competition/CompetitionPages.tsx](../src/features/competition/CompetitionPages.tsx).
 - Public formatting/calculation helpers: [modules/formulaOnePublic.js](../modules/formulaOnePublic.js), [modules/formulaOneCalculator.js](../modules/formulaOneCalculator.js), and [modules/formulaOneQualifying.js](../modules/formulaOneQualifying.js).
+- Native final-answer editor and form-rule scoring: [src/features/competition/FormulaOneQuestionVerdict.tsx](../src/features/competition/FormulaOneQuestionVerdict.tsx), [modules/formulaOneQuestions.js](../modules/formulaOneQuestions.js), [modules/formulaOneQuestionRules.js](../modules/formulaOneQuestionRules.js), and [workers/formula-one/src/questions.js](../workers/formula-one/src/questions.js).
 - D1 service, provider imports, approvals, manager entries, scoring, and exports: [workers/formula-one/src/index.js](../workers/formula-one/src/index.js) and [workers/formula-one/src/scoring.js](../workers/formula-one/src/scoring.js).
 - Migration and seed tools: [scripts/migrate-formula-one-2026.mjs](../scripts/migrate-formula-one-2026.mjs) and [scripts/build-formula-one-seed-sql.mjs](../scripts/build-formula-one-seed-sql.mjs).
 - Google Sheets export boundary: [scripts/formula-one-export-webapp.gs](../scripts/formula-one-export-webapp.gs).

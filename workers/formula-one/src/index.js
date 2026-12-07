@@ -1,3 +1,4 @@
+import { readQuestionResults, saveQuestionVerdict } from "./questions.js";
 import { fetchOfficialQualifying } from "./official-qualifying.js";
 import {
   buildOptimalWeeklyEntry,
@@ -37,6 +38,40 @@ export default {
         await requireAdmin(request, env);
         return json(
           { ok: true, seasons: await readAdminSeasons(env) },
+          200,
+          cors,
+        );
+      }
+
+      const questionsMatch = url.pathname.match(
+        /^\/api\/seasons\/(\d{4})\/questions$/,
+      );
+      if (questionsMatch && request.method === "GET") {
+        return json(
+          {
+            ok: true,
+            ...(await readQuestionResults(env, parseYear(questionsMatch[1]))),
+          },
+          200,
+          cors,
+        );
+      }
+      const verdictMatch = url.pathname.match(
+        /^\/api\/admin\/seasons\/(\d{4})\/questions\/(\d+)\/verdict$/,
+      );
+      if (verdictMatch && request.method === "PUT") {
+        const admin = await requireAdmin(request, env);
+        return json(
+          {
+            ok: true,
+            ...(await saveQuestionVerdict(
+              env,
+              parseYear(verdictMatch[1]),
+              Number(verdictMatch[2]),
+              admin.managerId,
+              await readBody(request),
+            )),
+          },
           200,
           cors,
         );

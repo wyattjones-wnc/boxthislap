@@ -1,0 +1,102 @@
+import { DATA_SOURCES } from "../../../dataLoader.js";
+import {
+  parseFormulaOneQuestions,
+  questionSource,
+  scoreQuestionVerdict,
+  buildQuestionResults,
+} from "../../../modules/formulaOneQuestions.js";
+
+function error(status, message) {
+  return Object.assign(new Error(message), { status });
+}
+async function readQuestions(env, year) {
+  if (year !== 2026) throw error(404, "Final verdicts are available for 2026.");
+  const response = await fetch(DATA_SOURCES.sheets.formulaOne2026, {
+    signal: AbortSignal.timeout(15000),
+    cf: {
+      cacheEverything: true,
+      cacheTtlByStatus: { "200-299": 60, "400-599": 0 },
+    },
+  });
+  if (!response.ok) throw error(502, "The questions workbook is unavailable.");
+  return parseFormulaOneQuestions(await response.text(), year);
+}
+export async function readQuestionResults(env, year) {
+  const [questions, records] = await Promise.all([
+    readQuestions(env, year),
+    env.DB.prepare(
+      "SELECT * FROM f1_question_verdicts WHERE year = ? ORDER BY question_number",
+    )
+      .bind(year)
+      .all(),
+  ]);
+  return { year, ...buildQuestionResults(questions, records.results || []) };
+}
+export async function saveQuestionVerdict(env, year, number, actor, body) {
+  if (!Number.isInteger(number) || number < 1 || number > 500)
+    throw error(400, "Invalid question number.");
+  if (!Number.isInteger(body.revision) || body.revision < 0)
+    throw error(400, "Reload the question before saving.");
+  if (body.reopen !== undefined && typeof body.reopen !== "boolean")
+    throw error(400, "Invalid reopen action.");
+  const questions = await readQuestions(env, year);
+  const question = questions.find((question) => question.number === number);
+  if (!question) throw error(404, "Question not found.");
+  const source = questionSource(question);
+  if (body.source !== source)
+    throw error(
+      409,
+      "The question or manager choices changed. Reload before saving.",
+    );
+  let verdict = null;
+  if (!body.reopen) {
+    try {
+      verdict = scoreQuestionVerdict(question, body.verdict).verdict;
+    } catch (cause) {
+      throw error(400, cause.message);
+    }
+  }
+  const write = env.DB.prepare(
+    `INSERT INTO f1_question_verdicts
+    (year, question_number, source_json, verdict_json, revision, updated_by)
+    SELECT ?, ?, ?, ?, 1, ? WHERE ? = 0 OR EXISTS (
+      SELECT 1 FROM f1_question_verdicts WHERE year = ? AND question_number = ? AND revision = ?
+    )
+    ON CONFLICT(year, question_number) DO UPDATE SET source_json = excluded.source_json,
+      verdict_json = excluded.verdict_json, revision = f1_question_verdicts.revision + 1,
+      updated_by = excluded.updated_by, updated_at = CURRENT_TIMESTAMP
+    WHERE f1_question_verdicts.revision = ?`,
+  ).bind(
+    year,
+    number,
+    source,
+    verdict ? JSON.stringify(verdict) : null,
+    actor,
+    body.revision,
+    year,
+    number,
+    body.revision,
+    body.revision,
+  );
+  const audit = env.DB.prepare(
+    `INSERT INTO f1_audit_log (year, round, actor_manager_id, action, details_json)
+    SELECT ?, NULL, ?, ?, ? WHERE changes() > 0`,
+  ).bind(
+    year,
+    actor,
+    body.reopen ? "question_reopened" : "question_finalized",
+    JSON.stringify({
+      questionNumber: number,
+      source: JSON.parse(source),
+      verdict,
+      revision: body.revision + 1,
+    }),
+  );
+  const [result] = await env.DB.batch([write, audit]);
+  if (!result.meta?.changes)
+    throw error(
+      409,
+      "This verdict changed in another session. Reload before saving.",
+    );
+  return { questionNumber: number, revision: body.revision + 1 };
+}

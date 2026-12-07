@@ -62,3 +62,18 @@
 .bet :global(.manager-chip) {
   margin-bottom: 5px;
 }
+
+.editor {
+  display: grid;
+  gap: 16px;
+}
+.scoreRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.scoreRow p {
+  overflow-wrap: anywhere;
+}

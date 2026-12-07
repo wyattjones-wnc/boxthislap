@@ -1,0 +1,243 @@
+import {
+  defaultQuestionVerdict,
+  questionRuleDescription,
+} from "../../../modules/formulaOneQuestionRules.js";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { ContainedDialog } from "../../components/ContainedDialog/ContainedDialog";
+import { FloatingField } from "../../components/FloatingField/FloatingField";
+import { FORMULA_ONE_ENDPOINT } from "../../../modules/siteConfig.js";
+import {
+  questionSource,
+  scoreQuestionVerdict,
+} from "../../../modules/formulaOneQuestions.js";
+import type { FormulaOneQuestion } from "./FormulaOne2026QuestionsFeature";
+import styles from "./FormulaOne2026QuestionsFeature.module.css";
+
+export type { QuestionVerdict } from "../../../modules/formulaOneQuestions.js";
+import type { QuestionVerdict } from "../../../modules/formulaOneQuestions.js";
+export function FormulaOneQuestionVerdict({
+  question,
+  close,
+  next,
+  suggestedAnswer,
+}: {
+  question: FormulaOneQuestion;
+  close: () => void;
+  next?: () => void;
+  suggestedAnswer?: string;
+}) {
+  const client = useQueryClient();
+  const [verdict, setVerdict] = useState<QuestionVerdict>(
+    question.verdict ||
+      ({
+        ...defaultQuestionVerdict(question),
+        answer: question.answer || suggestedAnswer || "",
+      } as QuestionVerdict),
+  );
+  const patch = (value: Partial<QuestionVerdict>) =>
+    setVerdict((previous) => ({ ...previous, ...value }));
+  let preview: FormulaOneQuestion["bets"] = [];
+  let previewError = "";
+  try {
+    preview = scoreQuestionVerdict(question, verdict).bets;
+  } catch (error) {
+    previewError = (error as Error).message;
+  }
+  const mutation = useMutation({
+    mutationFn: async ({ reopen }: { reopen: boolean; advance?: boolean }) => {
+      const token = await window.boxThisLapGetManagerAccessToken?.();
+      if (!token) throw new Error("Sign in as an administrator to continue.");
+      const response = await fetch(
+        `${FORMULA_ONE_ENDPOINT.replace(/\/$/, "")}/api/admin/seasons/2026/questions/${question.number}/verdict`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            revision: question.revision || 0,
+            source: questionSource(question),
+            verdict,
+            reopen,
+          }),
+        },
+      );
+      const result = await response.json();
+      if (!response.ok || !result.ok)
+        throw new Error(result.error || "The verdict could not be saved.");
+    },
+    onSuccess: async (_result, { advance }) => {
+      await client.invalidateQueries({
+        queryKey: ["formula-one", 2026, "questions"],
+      });
+      window.dispatchEvent(
+        new CustomEvent("boxthislap:formula-one-question-verdict"),
+      );
+      if (advance && next) next();
+      else close();
+    },
+  });
+  const numberField = (
+    label: string,
+    key: "correct" | "incorrect" | "maximum" | "penalty" | "minimum",
+  ) => (
+    <FloatingField>
+      <span>{label}</span>
+      <input
+        type="number"
+        step="any"
+        value={verdict[key] ?? ""}
+        onChange={(event) => patch({ [key]: event.target.value })}
+      />
+    </FloatingField>
+  );
+  return (
+    <ContainedDialog
+      title={`Question ${question.number}: Final verdict`}
+      close={() => {
+        if (!mutation.isPending) close();
+      }}
+      footer={
+        <>
+          {question.verdict || question.verdictConflict ? (
+            <button
+              type="button"
+              className="footer-copy-link"
+              disabled={mutation.isPending}
+              onClick={() => mutation.mutate({ reopen: true })}
+            >
+              Reopen question
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="action-button"
+            disabled={mutation.isPending || Boolean(previewError)}
+            onClick={() => mutation.mutate({ reopen: false })}
+          >
+            {mutation.isPending ? "Saving..." : "Save verdict"}
+          </button>
+          {next ? (
+            <button
+              type="button"
+              className="action-button"
+              disabled={mutation.isPending || Boolean(previewError)}
+              onClick={() => mutation.mutate({ reopen: false, advance: true })}
+            >
+              Save and next
+            </button>
+          ) : null}
+        </>
+      }
+    >
+      <div className={styles.editor}>
+        <h3>{question.question}</h3>
+        <p>{questionRuleDescription(question)}</p>
+        {question.verdictConflict ? (
+          <p role="alert">
+            The question or choices changed since the last verdict. Review every
+            score before saving again.
+          </p>
+        ) : null}
+        <FloatingField>
+          <span>Final answer / verdict</span>
+          <textarea
+            value={verdict.answer}
+            maxLength={4000}
+            onChange={(event) => patch({ answer: event.target.value })}
+          />
+        </FloatingField>
+        <FloatingField>
+          <span>Scoring</span>
+          <select
+            value={verdict.mode}
+            onChange={(event) =>
+              patch({ mode: event.target.value as QuestionVerdict["mode"] })
+            }
+          >
+            <option value="manual">Points per manager</option>
+            <option value="exact">Match final answer</option>
+            <option value="numeric">Numeric difference</option>
+            <option value="podium">Podium drivers (+10 / −5)</option>
+            <option value="dnf">DNF races (10 per correct choice)</option>
+            <option value="rounded">Rounded difference (25 / 18 / 12)</option>
+            <option value="race-points">Points at selected races</option>
+            <option value="championship">Championship order</option>
+          </select>
+        </FloatingField>
+        {verdict.mode === "exact" ? (
+          <>
+            <p>
+              Enter equivalent accepted answers on separate lines. Choices match
+              a whole answer, ignoring case.
+            </p>
+            {numberField("Correct points", "correct")}
+            {numberField("Incorrect points", "incorrect")}
+          </>
+        ) : null}
+        {verdict.mode === "numeric" ? (
+          <>
+            {numberField("Exact points", "maximum")}
+            {numberField("Points lost per unit", "penalty")}
+            {numberField("Minimum points (optional)", "minimum")}
+          </>
+        ) : null}
+        <h3>Score preview</h3>
+        {!question.bets.some((bet) => bet.bet.trim()) ? (
+          <p>No manager choices are recorded for this question.</p>
+        ) : null}
+        {question.bets.map((bet, index) => (
+          <div className={styles.scoreRow} key={bet.manager}>
+            <div>
+              <strong>{bet.manager}</strong>
+              <p>{bet.bet || "No choice"}</p>
+            </div>
+            {bet.bet.trim() ? (
+              <FloatingField>
+                <span>
+                  {verdict.mode === "manual"
+                    ? `Points for ${bet.manager}`
+                    : `Override for ${bet.manager}`}
+                </span>
+                <input
+                  type="number"
+                  step="any"
+                  value={verdict.overrides[bet.manager] ?? ""}
+                  onChange={(event) =>
+                    patch({
+                      overrides: {
+                        ...verdict.overrides,
+                        [bet.manager]: event.target.value,
+                      },
+                    })
+                  }
+                />
+              </FloatingField>
+            ) : null}
+            <strong>{preview[index]?.points ?? "—"} pts</strong>
+          </div>
+        ))}
+        {previewError ? <p role="status">{previewError}</p> : null}
+        {mutation.isError ? (
+          <>
+            <p role="alert">{mutation.error.message}</p>
+            <button
+              type="button"
+              className="footer-copy-link"
+              onClick={async () => {
+                await client.invalidateQueries({
+                  queryKey: ["formula-one", 2026, "questions"],
+                });
+                close();
+              }}
+            >
+              Reload question
+            </button>
+          </>
+        ) : null}
+      </div>
+    </ContainedDialog>
+  );
+}

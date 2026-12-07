@@ -122,6 +122,17 @@ export function FormulaOneQuestionVerdict({
       }}
       footer={
         <>
+          <button
+            type="button"
+            className="footer-copy-link"
+            disabled={mutation.isPending}
+            onClick={() => {
+              if (next) next();
+              else close();
+            }}
+          >
+            Skip for now
+          </button>
           {question.verdict || question.verdictConflict ? (
             <button
               type="button"

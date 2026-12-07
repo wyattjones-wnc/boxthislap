@@ -314,6 +314,66 @@ describe("2026 Formula 1 Questions React page", () => {
     ).toBeTruthy();
   });
 
+  it("skips pending verdicts without saving, including the last question", async () => {
+    state.session = { isAdmin: true };
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const { user, fetch } = setup();
+    await screen.findByText(/Current championship leader/);
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Question" }),
+      "question-24",
+    );
+    await user.click(screen.getByRole("button", { name: "Final verdict" }));
+    let dialog = screen.getByRole("dialog");
+    expect(
+      (
+        within(dialog).getByRole("button", {
+          name: "Save verdict",
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
+    await user.selectOptions(
+      within(dialog).getByRole("combobox", { name: "Final answer / verdict" }),
+      "Ferrari",
+    );
+    await user.click(
+      within(dialog).getByRole("button", { name: "Skip for now" }),
+    );
+    dialog = await screen.findByRole("dialog", {
+      name: "Question 25: Final verdict",
+    });
+    await user.click(
+      within(dialog).getByRole("button", {
+        name: "Close Question 25: Final verdict",
+      }),
+    );
+    await user.click(screen.getByRole("button", { name: "Final verdict" }));
+    expect(
+      (
+        within(screen.getByRole("dialog")).getByRole("combobox", {
+          name: "Final answer / verdict",
+        }) as HTMLSelectElement
+      ).value,
+    ).toBe("");
+    await user.click(
+      screen.getByRole("button", { name: "Close Question 24: Final verdict" }),
+    );
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Question" }),
+      `question-${questions.at(-1)!.number}`,
+    );
+    await user.click(screen.getByRole("button", { name: "Final verdict" }));
+    await user.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: "Skip for now",
+      }),
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(
+      fetch.mock.calls.filter(([, options]) => options?.method === "PUT"),
+    ).toHaveLength(0);
+  });
+
   it("parses quoted fields, preserves scores, and fixes only the intended question text", () => {
     const parsed = parseFormulaOne2026Questions(csv());
     expect(parsed).toHaveLength(67);

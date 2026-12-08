@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -110,6 +111,27 @@ jobs:
         with:
           path: _site
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Wait for Pages artifact metadata
+        uses: actions/github-script@v7
+        env:
+          PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+        with:
+          script: |
+            for (let attempt = 0; attempt < 12; attempt++) {
+              const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+                ...context.repo,
+                run_id: context.runId,
+                per_page: 100,
+              });
+              if (artifacts.some((artifact) => artifact.name === process.env.PAGES_ARTIFACT_NAME && !artifact.expired)) {
+                core.info("Pages artifact metadata is available.");
+                return;
+              }
+              core.info("Waiting for the uploaded Pages artifact to appear in the API.");
+              await new Promise((resolve) => setTimeout(resolve, 5000));
+            }
+            core.setFailed("The uploaded Pages artifact did not appear in the API within 60 seconds.");
 
       - name: Deploy
         id: deployment

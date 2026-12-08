@@ -1,4 +1,3 @@
-import { LeaguePresentations } from "./LeaguePresentations";
 import { FloatingField } from "../../components/FloatingField/FloatingField";
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
@@ -45,7 +44,6 @@ export function LeaguesPage() {
           </select>
         </FloatingField>
       </div>
-      <LeaguePresentations />
       <div className="league-list" id="league-list">
         {(leaguesByYear[year] || []).map((league) => {
           const route = leagueDestination(league, year);

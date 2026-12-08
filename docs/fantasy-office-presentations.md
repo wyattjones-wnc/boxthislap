@@ -8,4 +8,4 @@ The JSON includes a reusable presentation brief, source and export timestamps, p
 
 Awards include the catalog, entered nominations/winners and announcement dates when available. If that optional endpoint fails, the file still includes award scores and a warning that nomination details are missing. Failed/empty season results or a wrong season prevent download. A fresh export fetches fresh public data, making the file a dated, portable snapshot, rather than a live connection to Google Slides.
 
-No full slide editor, server-side presentation storage, Worker deployment, migration or new schedule is needed. Each click makes two public read requests (results and awards). Existing generic browser snapshots remain available for other leagues; Fantasy Office uses the structured export.
+No full slide editor, server-side presentation storage, Worker deployment, migration or new schedule is needed. Each click makes two public read requests (results and awards). The legacy saved-presentation box and snapshot controls are no longer shown. Fantasy Office uses the structured export.

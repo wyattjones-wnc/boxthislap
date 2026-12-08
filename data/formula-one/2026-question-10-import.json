@@ -1,0 +1,43 @@
+{
+  "year": 2026,
+  "questionNumber": 10,
+  "expectedRevision": 1,
+  "expectedSource": {
+    "question": "What will the final championship order be?",
+    "bets": [
+      {
+        "manager": "Jonathan",
+        "bet": ""
+      },
+      {
+        "manager": "Jordan",
+        "bet": ""
+      },
+      {
+        "manager": "Luisa",
+        "bet": ""
+      },
+      {
+        "manager": "Michael",
+        "bet": ""
+      },
+      {
+        "manager": "Sean",
+        "bet": ""
+      },
+      {
+        "manager": "Wyatt",
+        "bet": ""
+      }
+    ]
+  },
+  "csvSha256": "96a21ce68fb1e229e80663d826ab04e8a0f0934ac82e6b4556bcaadeda15b87b",
+  "managerMap": {
+    "Jordan": "Jordan",
+    "Jonathan": "Jonathan",
+    "Mwray": "Michael",
+    "Luisa": "Luisa",
+    "Kenny": "Sean",
+    "Wyatt": "Wyatt"
+  }
+}

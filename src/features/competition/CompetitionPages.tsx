@@ -1,3 +1,4 @@
+import { FantasyOfficeExport } from "./FantasyOfficeExport";
 import { NotificationTestButton } from "../notifications/NotificationControls";
 import { FloatingField } from "../../components/FloatingField/FloatingField";
 import type { ReactNode } from "react";
@@ -807,6 +808,7 @@ export function FantasyOfficePage({
         title="Fantasy Office"
         subtitle={`${year} ${mode[0].toUpperCase()}${mode.slice(1)}`}
       />
+      {mode === "results" && <FantasyOfficeExport year={year} />}
       <div className={className} id={`fantasy-office-${year}-${singular}-list`}>
         <article
           className={

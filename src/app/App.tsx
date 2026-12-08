@@ -515,8 +515,6 @@ export function App({
           [competitionRoots.formulaOne2024Results, "Formula 1 2024"],
           [competitionRoots.formulaOne2025Results, "Formula 1 2025"],
           [competitionRoots.formulaOne2026Results, "Formula 1 2026"],
-          [competitionRoots.fantasyOffice2025Results, "Fantasy Office 2025"],
-          [competitionRoots.fantasyOffice2026Results, "Fantasy Office 2026"],
         ].map(([root, title]) =>
           createPortal(
             <SaveLeagueResults

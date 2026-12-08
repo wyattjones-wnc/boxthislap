@@ -20,6 +20,8 @@
 
 ## Detailed Reference
 
+- Presentation data export and agent workflow: [docs/fantasy-office-presentations.md](../docs/fantasy-office-presentations.md); UI/exporter: [src/features/competition/FantasyOfficeExport.tsx](../src/features/competition/FantasyOfficeExport.tsx) and [src/features/competition/fantasyOfficeExport.ts](../src/features/competition/fantasyOfficeExport.ts).
+
 - Frontend ownership and route constraints: [docs/frontend-architecture.md](../docs/frontend-architecture.md).
 - Rankings/Draft List persistence: [workers/rankings/README.md](../workers/rankings/README.md).
 

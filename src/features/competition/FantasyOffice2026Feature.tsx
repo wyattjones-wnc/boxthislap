@@ -1,3 +1,4 @@
+import { FantasyOfficeExport } from "./FantasyOfficeExport";
 import { FantasyOfficeAwards } from "./FantasyOfficeAwards";
 import { FloatingField } from "../../components/FloatingField/FloatingField";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -218,7 +219,12 @@ export function FantasyOffice2026Page({
       {mode !== "awards" && heading(`2026 ${titleCase(mode)}`)}
       {mode === "draft" ? <DraftView draft={data.draft} /> : null}
       {mode === "movies" ? <MoviesView movies={data.movies} /> : null}
-      {mode === "results" ? <ResultsView data={data} /> : null}
+      {mode === "results" ? (
+        <>
+          <FantasyOfficeExport year={2026} />
+          <ResultsView data={data} />
+        </>
+      ) : null}
       {mode === "awards" ? (
         <FantasyOfficeAwards
           year={2026}

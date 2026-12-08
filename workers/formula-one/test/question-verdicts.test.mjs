@@ -512,3 +512,54 @@ test("skipped questions persist, do not change scores, and leave review after fi
     3,
   );
 });
+
+test("manual bold-prediction scores save without a shared answer and still require explicit scores", () => {
+  const q = {
+    ...question(68, ["Prediction A", "Prediction B", ""]),
+    question: "A bold prediction for Formula 1",
+  };
+  const input = {
+    ...defaultQuestionVerdict(q),
+    overrides: { "Manager 1": 50, "Manager 2": 0 },
+  };
+  const result = scoreQuestionVerdict(q, input);
+  assert.equal(result.verdict.answer, "");
+  assert.deepEqual(
+    result.bets.map((b) => b.points),
+    [50, 0, 0],
+  );
+  const published = buildQuestionResults(
+    [q],
+    [
+      {
+        question_number: 68,
+        revision: 1,
+        source_json: questionSource(q),
+        verdict_json: JSON.stringify(result.verdict),
+      },
+    ],
+  );
+  assert.equal(published.questions[0].verdict.mode, "manual");
+  assert.deepEqual(
+    published.questions[0].bets.map((b) => b.points),
+    [50, 0, 0],
+  );
+  assert.throws(
+    () => scoreQuestionVerdict(q, { ...input, overrides: { "Manager 1": 50 } }),
+    /Enter points for Manager 2/,
+  );
+  assert.throws(
+    () => scoreQuestionVerdict(q, { ...input, answer: "a".repeat(4001) }),
+    /4000/,
+  );
+  assert.throws(
+    () =>
+      scoreQuestionVerdict(question(1, ["Driver"]), {
+        mode: "exact",
+        answer: "",
+        correct: 25,
+        overrides: {},
+      }),
+    /Enter a final answer/,
+  );
+});

@@ -17,6 +17,24 @@ test("Formula 1 final verdicts preview, publish yearly standings, and reopen on 
       "Which drivers will finish on the podium this season?,,Max Verstappen,0,Lando Norris,0",
     ].join("\n"),
   );
+  questions.push({
+    id: "question-68",
+    number: 68,
+    question: "A bold prediction for Formula 1",
+    answer: "",
+    bets: [
+      {
+        manager: "Alex Tester",
+        bet: "Every team will have an engine-related retirement during a competitive session.",
+        points: 0,
+      },
+      {
+        manager: "Blake Tester",
+        bet: "A driver will retire at the end of the season.",
+        points: 0,
+      },
+    ],
+  });
   /** @type {Array<{ question_number: number, revision: number, source_json: string, verdict_json: string | null }>} */
   let records = [];
   await page.addInitScript(() => {
@@ -198,6 +216,56 @@ test("Formula 1 final verdicts preview, publish yearly standings, and reopen on 
     scroll: document.documentElement.scrollWidth,
   }));
   expect(viewport.scroll).toBeLessThanOrEqual(viewport.width + 1);
+  await page
+    .getByRole("combobox", { name: "Question" })
+    .selectOption("question-68");
+  await page
+    .getByRole("button", { name: "Final verdict", exact: true })
+    .click();
+  const bold = page.getByRole("dialog", { name: "Question 68: Final verdict" });
+  await expect(
+    bold.getByRole("textbox", { name: "Verdict notes (optional)" }),
+  ).toHaveValue("");
+  await expect(
+    bold.getByRole("button", { name: "Save verdict", exact: true }),
+  ).toBeDisabled();
+  await bold
+    .getByRole("spinbutton", { name: "Manager score for Alex Tester" })
+    .fill("0");
+  await expect(
+    bold.getByRole("button", { name: "Save verdict", exact: true }),
+  ).toBeDisabled();
+  await bold
+    .getByRole("spinbutton", { name: "Manager score for Blake Tester" })
+    .fill("50");
+  await expect(
+    bold.getByRole("button", { name: "Save verdict", exact: true }),
+  ).toBeEnabled();
+  for (const width of [320, 375, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    await bold
+      .getByRole("spinbutton", { name: "Manager score for Alex Tester" })
+      .scrollIntoViewIfNeeded();
+    expect(
+      await bold.evaluate(
+        (element) => element.scrollWidth <= element.clientWidth + 1,
+      ),
+    ).toBe(true);
+    await page.screenshot({ path: `/tmp/formula-one-bold-${width}.png` });
+  }
+  await bold.getByRole("button", { name: "Save verdict", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.reload();
+  await page
+    .getByRole("combobox", { name: "Question" })
+    .selectOption("question-68");
+  await page.getByRole("button", { name: "Edit verdict", exact: true }).click();
+  await expect(
+    page.getByRole("spinbutton", { name: "Manager score for Alex Tester" }),
+  ).toHaveValue("0");
+  await expect(
+    page.getByRole("spinbutton", { name: "Manager score for Blake Tester" }),
+  ).toHaveValue("50");
 });
 
 test("skips persist and bypass saved answers while Question 9 stays inside the mobile viewport", async ({

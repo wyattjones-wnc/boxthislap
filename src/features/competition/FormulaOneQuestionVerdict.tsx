@@ -190,51 +190,75 @@ export function FormulaOneQuestionVerdict({
             score before saving again.
           </p>
         ) : null}
-        <div className={styles.reviewValue}>
-          <div>
-            <strong>
-              {question.number === 14 ? "Actual points difference" : "Answer"}
-            </strong>
-            <p className={styles.answerValue}>
-              {verdict.answer ||
-                (loadingSeason
-                  ? "Loading approved results..."
-                  : "Not determined")}
+        {verdict.mode === "manual" ? (
+          <>
+            <p>
+              Enter a manager score for each prediction. Verdict notes are
+              optional.
             </p>
-            {!question.verdict && !question.answer && suggestion ? (
-              <small>From approved results</small>
+            <FloatingField>
+              <span>Verdict notes (optional)</span>
+              <textarea
+                value={verdict.answer}
+                maxLength={4000}
+                onChange={(event) => {
+                  setAnswerChanged(true);
+                  patch({ answer: event.target.value });
+                }}
+              />
+            </FloatingField>
+          </>
+        ) : (
+          <>
+            <div className={styles.reviewValue}>
+              <div>
+                <strong>
+                  {question.number === 14
+                    ? "Actual points difference"
+                    : "Answer"}
+                </strong>
+                <p className={styles.answerValue}>
+                  {verdict.answer ||
+                    (loadingSeason
+                      ? "Loading approved results..."
+                      : "Not determined")}
+                </p>
+                {!question.verdict && !question.answer && suggestion ? (
+                  <small>From approved results</small>
+                ) : null}
+              </div>
+              <button
+                type="button"
+                className="footer-copy-link"
+                disabled={loadingSeason}
+                onClick={() => setEditingAnswer(!editingAnswer)}
+              >
+                {editingAnswer ? "Done" : "Edit answer"}
+              </button>
+            </div>
+            {editingAnswer && !loadingSeason ? (
+              <FormulaOneVerdictChoice
+                question={question}
+                season={season}
+                value={verdict.answer}
+                label={
+                  question.number === 14
+                    ? "Actual points difference"
+                    : "Final answer / verdict"
+                }
+                onChange={(answer) => {
+                  setAnswerChanged(true);
+                  patch({ answer });
+                }}
+              />
             ) : null}
-          </div>
-          <button
-            type="button"
-            className="footer-copy-link"
-            disabled={loadingSeason}
-            onClick={() => setEditingAnswer(!editingAnswer)}
-          >
-            {editingAnswer ? "Done" : "Edit answer"}
-          </button>
-        </div>
-        {editingAnswer && !loadingSeason ? (
-          <FormulaOneVerdictChoice
-            question={question}
-            season={season}
-            value={verdict.answer}
-            label={
-              question.number === 14
-                ? "Actual points difference"
-                : "Final answer / verdict"
-            }
-            onChange={(answer) => {
-              setAnswerChanged(true);
-              patch({ answer });
-            }}
-          />
-        ) : null}
-        <FormulaOneQuestionEvidence
-          question={question}
-          season={season}
-          loading={loadingSeason}
-        />
+            <FormulaOneQuestionEvidence
+              question={question}
+              season={season}
+              loading={loadingSeason}
+            />
+          </>
+        )}
         <button
           type="button"
           className="footer-copy-link"
@@ -296,17 +320,6 @@ export function FormulaOneQuestionVerdict({
               <div className={styles.reviewValue}>
                 <div>
                   <strong>{bet.manager}</strong>
-                  <span className={styles.valueLabel}>
-                    {question.number === 14
-                      ? "Predicted points difference"
-                      : "Prediction"}
-                  </span>
-                  <p>{choice || "No choice"}</p>
-                  {choice !== originalBet ? (
-                    <small>
-                      Original prediction: {originalBet || "No choice"}
-                    </small>
-                  ) : null}
                 </div>
                 {question.betEditingAvailable ? (
                   <button
@@ -321,6 +334,19 @@ export function FormulaOneQuestionVerdict({
                   >
                     {editingBet === bet.manager ? "Done" : "Edit prediction"}
                   </button>
+                ) : null}
+              </div>
+              <div>
+                <span className={styles.valueLabel}>
+                  {question.number === 14
+                    ? "Predicted points difference"
+                    : "Prediction"}
+                </span>
+                <p>{choice || "No choice"}</p>
+                {choice !== originalBet ? (
+                  <small>
+                    Original prediction: {originalBet || "No choice"}
+                  </small>
                 ) : null}
               </div>
               {editingBet === bet.manager ? (
@@ -345,7 +371,15 @@ export function FormulaOneQuestionVerdict({
               <div className={styles.reviewValue}>
                 <div>
                   <span className={styles.valueLabel}>Manager score</span>
-                  <strong>{preview[index]?.points ?? "—"} pts</strong>
+                  <strong>
+                    {preview[index]?.points ??
+                      (verdict.mode === "manual" &&
+                      verdict.overrides[bet.manager] !== ""
+                        ? verdict.overrides[bet.manager]
+                        : undefined) ??
+                      "—"}{" "}
+                    pts
+                  </strong>
                 </div>
                 {choice.trim() ? (
                   <button
@@ -370,10 +404,11 @@ export function FormulaOneQuestionVerdict({
               (editingScores.includes(bet.manager) ||
                 verdict.mode === "manual") ? (
                 <FloatingField>
-                  <span>Manager score for {bet.manager}</span>
+                  <span>Manager score</span>
                   <input
                     type="number"
                     step="any"
+                    aria-label={`Manager score for ${bet.manager}`}
                     value={verdict.overrides[bet.manager] ?? ""}
                     onChange={(event) =>
                       patch({

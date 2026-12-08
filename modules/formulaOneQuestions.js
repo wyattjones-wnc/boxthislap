@@ -83,7 +83,7 @@ export function scoreQuestionVerdict(question, input) {
   )
     throw new Error("Choose a scoring method.");
   const answer = String(input.answer || "").trim();
-  if (!answer || answer.length > 4000)
+  if ((input.mode !== "manual" && !answer) || answer.length > 4000)
     throw new Error("Enter a final answer or verdict (up to 4000 characters).");
   const betOverrides = input.betOverrides || {};
   if (typeof betOverrides !== "object" || Array.isArray(betOverrides))

@@ -20,6 +20,8 @@
 
 ## Detailed Reference
 
+- Agent presentation exports: [docs/league-result-exports.md](../docs/league-result-exports.md); shared UI: [src/features/competition/LeagueResultExport.tsx](../src/features/competition/LeagueResultExport.tsx); public-data builder: [modules/leaguePresentationExport.js](../modules/leaguePresentationExport.js).
+
 - Presentation data export and agent workflow: [docs/fantasy-office-presentations.md](../docs/fantasy-office-presentations.md); UI/exporter: [src/features/competition/FantasyOfficeExport.tsx](../src/features/competition/FantasyOfficeExport.tsx) and [src/features/competition/fantasyOfficeExport.ts](../src/features/competition/fantasyOfficeExport.ts).
 
 - Frontend ownership and route constraints: [docs/frontend-architecture.md](../docs/frontend-architecture.md).

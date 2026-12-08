@@ -19,3 +19,15 @@
 .status:empty {
   display: none;
 }
+.exportGroup {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 1.5rem;
+}
+.exportGroup > .export {
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+}

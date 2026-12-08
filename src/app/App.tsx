@@ -1,3 +1,4 @@
+import { SaveLeagueResults } from "../features/competition/LeaguePresentations";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -505,6 +506,26 @@ export function App({
         {createPortal(
           <DeferredFantasyOffice2026Page mode="manage" />,
           competitionRoots.fantasyOffice2026Manage,
+        )}
+        {[
+          [competitionRoots.standings, "World Cup 2026 standings"],
+          [competitionRoots.results, "World Cup 2026 results"],
+          [competitionRoots.fantasyCritic2025, "Fantasy Critic 2025"],
+          [competitionRoots.fantasyCritic2026, "Fantasy Critic 2026"],
+          [competitionRoots.formulaOne2024Results, "Formula 1 2024"],
+          [competitionRoots.formulaOne2025Results, "Formula 1 2025"],
+          [competitionRoots.formulaOne2026Results, "Formula 1 2026"],
+          [competitionRoots.fantasyOffice2025Results, "Fantasy Office 2025"],
+          [competitionRoots.fantasyOffice2026Results, "Fantasy Office 2026"],
+        ].map(([root, title]) =>
+          createPortal(
+            <SaveLeagueResults
+              root={root as Element}
+              title={title as string}
+            />,
+            root as Element,
+            `presentation-${(root as Element).getAttribute("data-page")}`,
+          ),
         )}
         {createPortal(<SiteFooter />, footerRoot)}
       </AppErrorBoundary>

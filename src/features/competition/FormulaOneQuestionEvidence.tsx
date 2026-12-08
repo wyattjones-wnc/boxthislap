@@ -15,7 +15,9 @@ function EvidenceTable({ label, entries, unit }: ProgressSection) {
       <thead>
         <tr>
           <th scope="col">Name</th>
-          <th scope="col">{unit || "Result"}</th>
+          <th scope="col">
+            {unit === "appearances" ? "Count" : unit || "Result"}
+          </th>
         </tr>
       </thead>
       <tbody>

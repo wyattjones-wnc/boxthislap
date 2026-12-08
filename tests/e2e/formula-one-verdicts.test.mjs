@@ -205,7 +205,7 @@ test("skips persist and bypass saved answers while Question 9 stays inside the m
 }) => {
   await page.setViewportSize({ width: 375, height: 700 });
   const managers = ["Jonathan", "Jordan", "Luisa", "Michael", "Sean", "Wyatt"];
-  const questions = Array.from({ length: 14 }, (_, index) => ({
+  const questions = Array.from({ length: 19 }, (_, index) => ({
     id: `question-${index + 1}`,
     number: index + 1,
     question:
@@ -271,6 +271,8 @@ test("skips persist and bypass saved answers while Question 9 stays inside the m
         drivers: [
           { id: "leclerc", name: "Charles Leclerc", points: 40 },
           { id: "hamilton", name: "Lewis Hamilton", points: 30 },
+          { id: "hulkenberg", name: "Nico Hulkenberg", q3: 3 },
+          { id: "bortoleto", name: "Gabriel Bortoleto", q3: 5 },
         ],
         constructors: [],
         rounds: [6, 5, 4, 4, 0, null].map((dnfCount, index) => ({
@@ -280,6 +282,28 @@ test("skips persist and bypass saved answers while Question 9 stays inside the m
           dnfCount,
           race: [],
           sprint: [],
+          qualifying: [
+            ...(index < 3
+              ? [
+                  {
+                    driverId: "hulkenberg",
+                    position: 9,
+                    reachedQ3: true,
+                    q3Basis: "Q3 session recorded",
+                  },
+                ]
+              : []),
+            ...(index < 5
+              ? [
+                  {
+                    driverId: "bortoleto",
+                    position: 10,
+                    reachedQ3: true,
+                    q3Basis: "Q2 progression",
+                  },
+                ]
+              : []),
+          ],
         })),
         counts: {},
         teammatePairs: [],
@@ -468,5 +492,42 @@ test("skips persist and bypass saved answers while Question 9 stays inside the m
       ),
     ).toBe(true);
     await page.screenshot({ path: `/tmp/formula-one-points-${width}.png` });
+  }
+  await pointsDialog
+    .getByRole("button", { name: "Close Question 14: Final verdict" })
+    .click();
+  await page
+    .getByRole("combobox", { name: "Question" })
+    .selectOption("question-19");
+  await page
+    .getByRole("button", { name: "Final verdict", exact: true })
+    .click();
+  const q3Dialog = page.getByRole("dialog", {
+    name: "Question 19: Final verdict",
+  });
+  const summary = q3Dialog.getByRole("table", {
+    name: "Q3 appearances",
+    exact: true,
+  });
+  await expect(
+    summary.getByRole("row", { name: "Nico Hulkenberg 3" }),
+  ).toBeVisible();
+  await expect(
+    summary.getByRole("row", { name: "Gabriel Bortoleto 5" }),
+  ).toBeVisible();
+  await expect(
+    q3Dialog
+      .getByRole("table", { name: "Nico Hulkenberg: counted Q3 appearances" })
+      .getByRole("row"),
+  ).toHaveCount(4);
+  for (const width of [320, 375, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    await summary.scrollIntoViewIfNeeded();
+    expect(
+      await q3Dialog.evaluate(
+        (element) => element.scrollWidth <= element.clientWidth + 1,
+      ),
+    ).toBe(true);
+    await page.screenshot({ path: `/tmp/formula-one-q3-${width}.png` });
   }
 });

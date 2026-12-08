@@ -1,6 +1,7 @@
 import {
   buildFormulaOneQualifyingComparisons,
   getRacePointsForPosition,
+  parseFormulaOneLapTime,
 } from "./formulaOneQualifying.js";
 
 export function normalizeFormulaOneName(value) {
@@ -159,6 +160,49 @@ function orderStandings(entries, official, identity) {
   }));
 }
 
+// Final classifications can promote a Q2 elimination into P10 after a Q3 DSQ.
+// Retain every driver's stage data, including unclassified drivers, when resolving progression.
+function qualifyingProgression(results) {
+  const sessions = new Map();
+  for (const row of results) {
+    if (row.session_type !== "qualifying") continue;
+    const round = Number(row.round);
+    if (!sessions.has(round)) sessions.set(round, []);
+    sessions.get(round).push(row);
+  }
+  const progression = new Map();
+  for (const [round, rows] of sessions) {
+    const q2 = rows
+      .map((row) => ({ row, time: parseFormulaOneLapTime(row.q2) }))
+      .filter((entry) => entry.time !== null && entry.time > 0)
+      .sort((a, b) => a.time - b.time);
+    const cutoff = q2.length >= 10 ? q2[9].time : null;
+    for (const row of rows) {
+      const q3 = String(row.q3 || "").trim();
+      const q3Time = parseFormulaOneLapTime(q3);
+      const hasQ3 =
+        (q3Time !== null && q3Time > 0) ||
+        /^(DNF|DNS|DSQ|DQ|NO TIME)$/i.test(q3);
+      const q2Time = parseFormulaOneLapTime(row.q2);
+      const position = positivePosition(row.position);
+      const reached =
+        hasQ3 ||
+        (cutoff !== null
+          ? q2Time !== null && q2Time > 0 && q2Time <= cutoff
+          : position !== null && position <= 10);
+      progression.set(`${round}:${row.driver_id}`, {
+        reachedQ3: reached,
+        q3Basis: hasQ3
+          ? "Q3 session recorded"
+          : cutoff !== null
+            ? "Q2 progression"
+            : "Final classification only",
+      });
+    }
+  }
+  return progression;
+}
+
 // Only approved session facts and manually recorded public round facts enter this dataset.
 export function buildFormulaOneProgress({
   drivers = [],
@@ -235,6 +279,7 @@ export function buildFormulaOneProgress({
       },
     ]),
   );
+  const qualifyingStages = qualifyingProgression(results);
   const counts = {};
   const add = (metric, name, value) => {
     if (!name) return;
@@ -298,16 +343,23 @@ export function buildFormulaOneProgress({
       }
       if (position === 3) driver.thirdPlaces += 1;
     }
-    if (row.session_type === "qualifying" && position) {
+    if (row.session_type === "qualifying") {
+      const stage = qualifyingStages.get(
+        `${Number(row.round)}:${row.driver_id}`,
+      );
       round.qualifying.push({
         driverId: driver.id,
         driver: driver.name,
         team: teamName,
         position,
+        classification: row.classified_position || position || "NC",
+        ...stage,
       });
-      driver.qualifyingSum += position;
-      driver.qualifyingCount += 1;
-      if (row.q3 || position <= 10) driver.q3 += 1;
+      if (position) {
+        driver.qualifyingSum += position;
+        driver.qualifyingCount += 1;
+      }
+      if (stage?.reachedQ3) driver.q3 += 1;
       if (position === 1) {
         driver.poles += 1;
         team.poles += 1;
@@ -686,6 +738,24 @@ export function getFormulaOneQuestionProgress(question, progress) {
           .sort((a, b) => b[metric] - a[metric])
           .map((entry) => [entry.name, entry[metric]]),
         number === 18 ? "finishes" : "appearances",
+        number === 19
+          ? {
+              sections: pair.map((entry) => ({
+                label: `${entry.name}: counted Q3 appearances`,
+                entries: progress.rounds.flatMap((round) =>
+                  (round.qualifying || [])
+                    .filter((row) => row.driverId === entry.id && row.reachedQ3)
+                    .map((row) => [
+                      round.name,
+                      `${typeof row.position === "number" ? `P${row.position}` : row.classification} · ${row.q3Basis}`,
+                    ]),
+                ),
+              })),
+              details: [
+                "Q3 progression is determined before later disqualifications or classification changes. A promoted top-ten classification does not count as reaching Q3.",
+              ],
+            }
+          : {},
       );
     }
     if (!first.rank || !second.rank) return null;

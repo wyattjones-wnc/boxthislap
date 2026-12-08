@@ -285,3 +285,107 @@ test("public standings requests stop at the approved race and use provider ranks
   );
   assert.equal(data.rounds[1].complete, false);
 });
+
+test("Q3 progression excludes promoted P10s and includes untimed Q3 qualifiers and later NCs", () => {
+  const identities = [
+    "hulkenberg",
+    "bortoleto",
+    ...Array.from({ length: 10 }, (_, i) => `other-${i}`),
+  ];
+  const roster = identities.map((id) => ({
+    driver_id: id,
+    display_name:
+      id === "hulkenberg"
+        ? "Nico Hulkenberg"
+        : id === "bortoleto"
+          ? "Gabriel Bortoleto"
+          : id,
+  }));
+  const rows = [];
+  for (const round of [1, 2]) {
+    // Ten drivers progressed; one was later disqualified, promoting Nico to P10.
+    for (let i = 0; i < 10; i++)
+      rows.push({
+        round,
+        session_type: "qualifying",
+        driver_id: `other-${i}`,
+        position: i === 9 ? null : i + 1,
+        classified_position: i === 9 ? "DSQ" : String(i + 1),
+        q2: `1:${String(20 + i).padStart(2, "0")}.000`,
+        q3: "1:19.000",
+      });
+    rows.push({
+      round,
+      session_type: "qualifying",
+      driver_id: "hulkenberg",
+      position: 10,
+      q2: "1:30.000",
+      q3: "",
+    });
+  }
+  // Gabriel progressed in P10 but did not record a Q3 time (Australia case).
+  for (let i = 0; i < 9; i++)
+    rows.push({
+      round: 3,
+      session_type: "qualifying",
+      driver_id: `other-${i}`,
+      position: i + 1,
+      q2: `1:${20 + i}.000`,
+      q3: "1:19.000",
+    });
+  rows.push({
+    round: 3,
+    session_type: "qualifying",
+    driver_id: "bortoleto",
+    position: 10,
+    q2: "1:29.000",
+    q3: "",
+  });
+  // Reaching Q3 is distinct from the final classification.
+  rows.push({
+    round: 4,
+    session_type: "qualifying",
+    driver_id: "hulkenberg",
+    position: null,
+    classified_position: "NC",
+    q2: "1:25.000",
+    q3: "1:24.000",
+  });
+  rows.push(
+    ...roster.map((driver, index) => ({
+      round: 1,
+      session_type: "race",
+      driver_id: driver.driver_id,
+      position: index + 1,
+      points: 0,
+    })),
+  );
+  const data = buildFormulaOneProgress({
+    drivers: roster,
+    rounds: [1, 2, 3, 4].map((round) => ({ round, name: `Race ${round}` })),
+    results: rows,
+  });
+  assert.equal(data.drivers.find((d) => d.id === "hulkenberg").q3, 1);
+  assert.equal(data.drivers.find((d) => d.id === "bortoleto").q3, 1);
+  assert.equal(
+    data.drivers.find((d) => d.id === "hulkenberg").qualifyingCount,
+    2,
+  );
+  assert.equal(
+    data.rounds[0].qualifying.find((d) => d.driverId === "hulkenberg")
+      .reachedQ3,
+    false,
+  );
+  const evidence = getFormulaOneQuestionProgress(
+    { number: 19, question: "Who will get into Q3 more?", bets: [] },
+    data,
+  );
+  assert.deepEqual(
+    evidence.sections.find((s) => s.label.startsWith("Nico")).entries,
+    [["Race 4", "NC · Q3 session recorded"]],
+  );
+  assert.match(
+    evidence.details[0],
+    /promoted top-ten classification does not count/,
+  );
+});

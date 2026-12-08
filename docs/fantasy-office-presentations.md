@@ -1,6 +1,6 @@
 # Fantasy Office presentations
 
-Use **Leagues → Fantasy Office → Results & presentation data**, then **Export presentation data**. The 2025 and 2026 Results pages download `fantasy-office-YEAR-presentation-data.json`. Attach that file and last year's reference PDF to an agent, and ask:
+Use **Fantasy Office → Results → Export presentation data**. The 2025 and 2026 Results pages download `fantasy-office-YEAR-presentation-data.json`. Attach that file and last year's reference PDF to an agent, and ask:
 
 > Create an editable PowerPoint for Google Slides using this results file and the reference PDF. Match its black/pink/purple style, serif titles, poster scorecards, movie countdown, manager totals and circular final reveal. Preserve the exported scores and ties. Ask about missing posters or editorial choices.
 

@@ -15,15 +15,7 @@ export function FantasyOfficeExport({ year }: { year: 2025 | 2026 }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   return (
-    <section
-      data-presentation-controls
-      className={styles.export}
-      aria-label="Presentation data export"
-    >
-      <div>
-        <h3>Presentation data</h3>
-        <p>Download results for an agent to use with your reference deck.</p>
-      </div>
+    <div data-presentation-controls className={styles.export}>
       <button
         type="button"
         className="league-card-link"
@@ -88,6 +80,6 @@ export function FantasyOfficeExport({ year }: { year: 2025 | 2026 }) {
       <p role="status" className={styles.status}>
         {message}
       </p>
-    </section>
+    </div>
   );
 }

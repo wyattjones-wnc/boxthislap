@@ -56,11 +56,6 @@ export function LeaguesPage() {
             >
               <div>
                 <h2>{league}</h2>
-                {league === "Fantasy Office" && [2025, 2026].includes(year) && (
-                  <a href={`#fantasy-office-${year}-results`}>
-                    Results & presentation data
-                  </a>
-                )}
               </div>
               {route ? (
                 <a

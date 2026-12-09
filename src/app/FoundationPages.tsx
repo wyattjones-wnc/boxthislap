@@ -1,3 +1,4 @@
+import { LeaguePresentationSetting } from "../features/presentations/LeaguePresentationControls";
 import { NotificationTestSetting } from "../features/notifications/NotificationControls";
 import {
   getOfflineSettingsText,
@@ -123,6 +124,7 @@ export const AccountSettingsPage = memo(function AccountSettingsPage() {
       </div>
       <div className="account-settings-grid">
         <NotificationTestSetting />
+        <LeaguePresentationSetting />
         <section
           className={`account-settings-card ${styles.settingsCard}`}
           aria-labelledby="appearance-settings-heading"

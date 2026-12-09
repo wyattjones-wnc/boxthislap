@@ -1,3 +1,4 @@
+import { LeaguePresentButton } from "../presentations/LeaguePresentationControls";
 import exportStyles from "./FantasyOfficeExport.module.css";
 import { LeagueResultExport } from "./LeagueResultExport";
 import { FANTASY_CRITIC_LEAGUE_METADATA } from "../../../modules/siteConfig.js";
@@ -529,6 +530,9 @@ export function FantasyCriticPage({ year }: { year: 2025 | 2026 }) {
         title={metadata.title}
         subtitle={`${year} · ${metadata.subtitle}`}
       />
+      {year === 2026 && (
+        <LeaguePresentButton presentationId="fantasy-critic-2026" />
+      )}
       <LeagueResultExport kind="fantasy-critic" year={year} />
       <div id={`fantasy-critic-${year}-content`} />
     </>

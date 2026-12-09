@@ -1,3 +1,4 @@
+import { handleSiteFeaturesRequest } from "./site-features.js";
 import { buildRosterProviderIndex, getRosterProviderIds } from "../../../scripts/footy-roster-providers.mjs";
 import { loadLiveSenateResults } from "./election-results.js";
 import { handleElectionSeenRequest } from "./election-seen.js";
@@ -49,6 +50,9 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/auth/verify") {
         return json(await verifyAuth(request, env), 200, cors);
       }
+
+      const siteFeatures = await handleSiteFeaturesRequest({ request, url, env, requireManager, readManagerCatalog, readBody });
+      if (siteFeatures) return json({ ok: true, ...siteFeatures }, 200, { ...cors, "Cache-Control": "no-store" });
 
       if (url.pathname === "/api/me/followed-teams" && ["GET", "PUT"].includes(request.method)) {
         const manager = await requireManager(request, env);

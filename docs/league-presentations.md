@@ -15,3 +15,7 @@ The prepared `0020_site_features.sql` migration creates one empty table and its 
 After explicit deployment approval, dispatch **Deploy Rankings Worker** on `dev` with `apply_migrations=false` and `apply_site_features=true`. Do not apply other pending migrations as part of this rollout. This first rollout is required for shared settings; before it, public Present controls remain hidden and admins see an unavailable/disabled control instead of a working link. Existing frontend actions continue to work.
 
 Bounded usage estimate: one indexed D1 row read per active result/settings view, shared through the frontend query cache; one row insert/update and primary-key maintenance per explicit save. Admin checks reuse the existing manager-catalog cache. There are at most two small settings rows (dev/main), with two URLs capped at 1,500 characters each. No background polling, cron, KV, file ingestion, existing-data index build or backfill is added. Creating the empty table touches no existing data. Account-wide usage was not queried or assumed to be zero. The operation is bounded and small.
+
+## Uploading finished files
+
+Use the repository's [`assets/presentations/`](../assets/presentations/README.md) folder on dev. GitHub's **Add file → Upload files** flow publishes the files on the next successful Pages run. The folder README lists exact filenames, dev/production URLs, and the Account Settings steps. No completed file has been substituted or uploaded automatically.

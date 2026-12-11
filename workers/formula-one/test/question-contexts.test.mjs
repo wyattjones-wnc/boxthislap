@@ -74,7 +74,7 @@ test("shared facts are rescored against Pretesting bets without main overrides o
     .questions[0];
   assert.equal(current.bets.find((b) => b.manager === "Wyatt").points, 999);
 });
-test("subjective scores and unresolved answers stay separate; invalid championship order needs review", () => {
+test("subjective scores stay separate while the confirmed championship order inherits scoring", () => {
   const records = [
     record(main[9], {
       mode: "championship",
@@ -94,9 +94,15 @@ test("subjective scores and unresolved answers stay separate; invalid championsh
   });
   records[0].source_json = questionSource(source[9]);
   const result = buildPretestingResults(source, records, []);
-  assert.match(result.questions[9].scoringIssue, /Michael/);
-  assert.equal(result.questions[9].answer, "");
-  assert.equal(result.questions[9].verdict, null);
+  assert.equal(result.questions[9].scoringIssue, undefined);
+  assert.equal(result.questions[9].inheritedVerdict, true);
+  const michael = result.questions[9].bets
+    .find((b) => b.manager === "Michael")
+    .bet.split("\n");
+  assert.equal(michael[18], "Sergio Perez");
+  assert.equal(michael[19], "Valtteri Bottas");
+  assert.equal(michael[21], "Franco Colapinto");
+  assert.equal(new Set(michael).size, 22);
   assert.equal(result.questions[67].answer, "");
   assert.equal(
     result.questions[67].bets.every((b) => b.points === 0),
@@ -283,6 +289,7 @@ test("a local championship correction scores only the three Pretesting contender
   const corrected = own[9].bets
     .find((b) => b.manager === "Michael")
     .bet.split("\n");
+  corrected[18] = "Franco Colapinto";
   corrected[21] = "Sergio Perez";
   const local = record(own[9], {
     mode: "championship",

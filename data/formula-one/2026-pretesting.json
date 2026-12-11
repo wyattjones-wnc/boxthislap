@@ -227,7 +227,7 @@
         },
         {
           "manager": "Michael",
-          "bet": "George Russell\nAndrea Kimi Antonelli\nMax Verstappen\nLando Norris\nOscar Piastri\nCharles Leclerc\nLewis Hamilton\nAlexander Albon\nCarlos Sainz\nIsack Hadjar\nLiam Lawson\nArvid Lindblad\nFernando Alonso\nEsteban Ocon\nOliver Bearman\nLance Stroll\nNico Hulkenberg\nGabriel Bortoleto\nFranco Colapinto\nValtteri Bottas\nPierre Gasly\nFranco Colapinto",
+          "bet": "George Russell\nAndrea Kimi Antonelli\nMax Verstappen\nLando Norris\nOscar Piastri\nCharles Leclerc\nLewis Hamilton\nAlexander Albon\nCarlos Sainz\nIsack Hadjar\nLiam Lawson\nArvid Lindblad\nFernando Alonso\nEsteban Ocon\nOliver Bearman\nLance Stroll\nNico Hulkenberg\nGabriel Bortoleto\nSergio Perez\nValtteri Bottas\nPierre Gasly\nFranco Colapinto",
           "points": 0
         }
       ]
@@ -1565,6 +1565,16 @@
           "points": 0
         }
       ]
+    }
+  ],
+  "corrections": [
+    {
+      "question": 10,
+      "manager": "Michael",
+      "position": 19,
+      "from": "Franco Colapinto",
+      "to": "Sergio Perez",
+      "reason": "User confirmed Pérez belongs in the duplicate position closest to Bottas (P20)."
     }
   ]
 }

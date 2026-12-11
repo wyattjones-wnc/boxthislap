@@ -1,4 +1,9 @@
 import { FormulaOneDatasetResults } from "./FormulaOneDatasetResults";
+import { LeaguePresentButton } from "../presentations/LeaguePresentationControls";
+import exportStyles from "./FantasyOfficeExport.module.css";
+import { LeagueResultExport } from "./LeagueResultExport";
+import { FANTASY_CRITIC_LEAGUE_METADATA } from "../../../modules/siteConfig.js";
+import { FantasyOfficeExport } from "./FantasyOfficeExport";
 import { NotificationTestButton } from "../notifications/NotificationControls";
 import { FloatingField } from "../../components/FloatingField/FloatingField";
 import type { ReactNode } from "react";
@@ -519,7 +524,20 @@ export function WorldCupTestingPage() {
 }
 
 export function FantasyCriticPage({ year }: { year: 2025 | 2026 }) {
-  return <div id={`fantasy-critic-${year}-content`} />;
+  const metadata = FANTASY_CRITIC_LEAGUE_METADATA[year];
+  return (
+    <>
+      <LeagueHeading
+        title={metadata.title}
+        subtitle={`${year} · ${metadata.subtitle}`}
+      />
+      {year === 2026 && (
+        <LeaguePresentButton presentationId="fantasy-critic-2026" />
+      )}
+      <LeagueResultExport kind="fantasy-critic" year={year} />
+      <div id={`fantasy-critic-${year}-content`} />
+    </>
+  );
 }
 
 export function FormulaOneQuestionsPage({ year }: { year: 2024 | 2025 }) {
@@ -569,6 +587,20 @@ function FormulaOneResultsBody({ year }: { year: 2024 | 2025 | 2026 }) {
       {year !== 2026 ? (
         <LeagueHeading title="Formula 1" subtitle={`${year} Results`} />
       ) : null}
+      <div className={exportStyles.exportGroup}>
+        <LeagueResultExport
+          kind="formula-one-yearly"
+          year={year}
+          label="Export yearly results"
+        />
+        {year !== 2024 && (
+          <LeagueResultExport
+            kind="formula-one-weekly"
+            year={year}
+            label="Export weekly results"
+          />
+        )}
+      </div>
       {year !== 2024 ? (
         <div
           className="formula-one-results-toggle"
@@ -639,6 +671,11 @@ export function FormulaOne2025WeeklyPage() {
   return (
     <>
       <LeagueHeading title="Formula 1" subtitle="2025 Weekly" />
+      <LeagueResultExport
+        kind="formula-one-weekly"
+        year={2025}
+        label="Export weekly results"
+      />
       <div className="formula-one-controls">
         <FloatingField className="select-control">
           <span>Round</span>
@@ -677,6 +714,11 @@ export function FormulaOne2026WeeklyPage() {
             <NotificationTestButton topic="formula-one" label="Formula 1" />
           </div>
         }
+      />
+      <LeagueResultExport
+        kind="formula-one-weekly"
+        year={2026}
+        label="Export weekly results"
       />
       <p
         className="footy-notification-status formula-one-notification-status"
@@ -821,6 +863,7 @@ export function FantasyOfficePage({
         title="Fantasy Office"
         subtitle={`${year} ${mode[0].toUpperCase()}${mode.slice(1)}`}
       />
+      {mode === "results" && <FantasyOfficeExport year={year} />}
       <div className={className} id={`fantasy-office-${year}-${singular}-list`}>
         <article
           className={

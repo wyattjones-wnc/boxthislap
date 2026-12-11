@@ -1,3 +1,4 @@
+import { DraftImageControls } from "./DraftImageControls";
 import { NextCard, type NextItemView } from "./NextCard";
 import { NotificationTestButton } from "../notifications/NotificationControls";
 import { useAppState } from "../../app/providers";
@@ -2233,6 +2234,7 @@ function DraftListItemDialog() {
               placeholder="https://example.com/image.jpg"
             />
           </FloatingField>
+          <DraftImageControls />
           <details className="draft-list-notes-field">
             <summary>Notes</summary>
             <FloatingField>

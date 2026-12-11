@@ -1,0 +1,33 @@
+.export {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block: 1.5rem;
+}
+.export button {
+  min-height: 44px;
+  white-space: normal;
+  max-width: 100%;
+}
+.status {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.status:empty {
+  display: none;
+}
+.exportGroup {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 1.5rem;
+}
+.exportGroup > .export {
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+}

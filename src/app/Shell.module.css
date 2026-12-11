@@ -163,52 +163,23 @@
   }
 
   :global(.topbar .nav-links) {
-    display: flex;
-    gap: var(--space-4);
-    justify-content: flex-start;
-    margin-inline: -12px;
-    overflow-x: auto;
-    overscroll-behavior-inline: contain;
-    padding: 2px 12px 8px;
-    scroll-padding-inline: 12px;
-    scroll-snap-type: inline proximity;
-    scrollbar-width: none;
-  }
-
-  :global(.topbar .nav-links::-webkit-scrollbar) {
-    display: none;
+    display: grid;
+    gap: 2px;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    margin-inline: 0;
+    padding: 2px 0 8px;
   }
 
   :global(.topbar .nav-links a) {
     align-items: center;
     display: inline-flex;
-    flex: 0 0 auto;
+    gap: 3px;
     justify-content: center;
     line-height: 1.2;
     min-height: var(--control-touch);
-    padding: 0 var(--space-3);
-    scroll-snap-align: center;
-  }
-
-  :global(.topbar .nav-links[data-nav-scope="formula-one-2026"]) {
-    display: grid;
-    gap: 2px;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin-inline: 0;
-    overflow: visible;
-    padding-inline: 0;
-  }
-
-  :global(.topbar .nav-links[data-nav-scope="formula-one-2026"] a) {
-    flex: initial;
-    gap: 3px;
     min-width: 0;
-    padding-inline: 3px;
-  }
-
-  :global(.topbar .nav-links[data-nav-scope="home"]) {
-    gap: var(--space-4);
-    justify-content: flex-start;
+    padding: 0 3px;
   }
 }
 

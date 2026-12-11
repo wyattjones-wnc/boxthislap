@@ -24,6 +24,8 @@
 
 ## Detailed Reference
 
+- Agent presentation exports: [docs/league-result-exports.md](../docs/league-result-exports.md); shared UI: [src/features/competition/LeagueResultExport.tsx](../src/features/competition/LeagueResultExport.tsx); public-data builder: [modules/leaguePresentationExport.js](../modules/leaguePresentationExport.js).
+
 - Data model, review flow, and rollout: [workers/formula-one/README.md](../workers/formula-one/README.md).
 - Frontend ownership rules: [docs/frontend-architecture.md](../docs/frontend-architecture.md).
 

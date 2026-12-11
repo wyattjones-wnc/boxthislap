@@ -10,9 +10,37 @@ The generated migrations are idempotent. `0002_import_legacy.sql` intentionally 
 
 ## Deploying schema changes
 
+Draft List image positioning requires `0021_draft_image_positions.sql` before deploying the updated Rankings Worker. Existing images default to centered (50%, 50%); positions are manager-scoped and preserved by edits that omit them. The frontend controls require this Worker rollout to retain positions after reload.
+
 Apply D1 migrations before deploying a Worker version that depends on them:
 
 ```powershell
 npx wrangler d1 migrations apply rankings --remote --config workers\rankings\wrangler.toml
 npx wrangler deploy --config workers\rankings\wrangler.toml
 ```
+
+### League results visibility
+
+Admin Account Settings includes independent results visibility controls for World
+Cup, Formula 1, Fantasy Critic, and Fantasy Office seasons with results pages.
+Settings are shared within each site channel (`dev` or `main`), preserve existing
+public visibility until changed, and use revision checks to reject stale saves.
+Admins can always view hidden results. This controls display in the site, not
+access to the underlying public league data feeds.
+
+Before using these controls, apply migration
+`workers/rankings/migrations/0022_league_results_visibility.sql` and deploy the
+Rankings Worker. The Deploy Rankings Worker workflow on `dev` can apply pending
+migrations and deploy. No remote migration or Worker deployment is performed by
+pushing the frontend change alone.
+
+To deploy only the league results settings schema without applying other pending
+migrations, run:
+
+```bash
+gh workflow run deploy-rankings-worker.yml --ref dev -f apply_migrations=false -f apply_league_results=true
+```
+
+This creates only an empty table and primary-key index; it does not scan or
+rewrite existing league data. Verification uses a bounded number of indexed
+settings reads. No scheduled job or additional recurring writes are introduced.

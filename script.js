@@ -9225,6 +9225,23 @@ async function ensureRankingAuthorization({ forceRefresh = false } = {}) {
   return rankingAuthorizationPromise;
 }
 
+window.boxThisLapGetLeaguePresentationData = async (options) => {
+  const { createLeaguePresentationExporter } = await import("./modules/leaguePresentationExport.js");
+  return createLeaguePresentationExporter({
+    ensureFantasyCriticData,
+    getFantasyCriticLeague,
+    ensureFormulaOneData,
+    getFormulaOneData: (year) => siteData[`formulaOne${year}`],
+    getFormulaOneWeeklyData: (year) => siteData[`formulaOne${year}WeeklyResults`] || siteData[`formulaOne${year}Weekly`],
+    resolveManager: (entry) => getManagerById(entry.managerId || entry.manager_id) || getManagerByName(entry.manager) || {
+      name: entry.manager,
+      color: MANAGER_COLORS[normalizeLookupName(String(entry.manager || "").split(" ")[0])],
+    },
+    sourceUrl: (kind, year) => new URL(`#${kind === "fantasy-critic" ? `fantasy-critic-${year}` : `formula-1-${year}-results`}`, location.href).href,
+    getAwards: (kind, year) => getResolvedAwards().filter((award) => String(award.year) === String(year) && award.standings === ({ "fantasy-critic": "fantasy-critic", "formula-one-yearly": "formula-one-yearly", "formula-one-weekly": "formula-one-weekly" })[kind]),
+  })(options);
+};
+
 window.boxThisLapGetManagerAccessToken = ensureRankingAuthorization;
 window.dispatchEvent(new Event("boxthislap:manager-auth-ready"));
 
@@ -11365,12 +11382,9 @@ function getActiveFantasyCriticYear() {
 
 function renderFantasyCriticLeagueState(year) {
   const state = getFantasyCriticLeagueState(year);
-  const metadata = state.metadata || FANTASY_CRITIC_LEAGUE_METADATA[year];
-  const heading = renderFantasyCriticHeading(metadata);
 
   if (state.status === "error") {
     return `
-      ${heading}
       <article class="fantasy-critic-card fantasy-critic-status-card">
         <p class="table-message">Unable to load Fantasy Critic ${escapeHtml(year)} data: ${escapeHtml(state.errorMessage || "Unknown error")}</p>
       </article>
@@ -11379,7 +11393,6 @@ function renderFantasyCriticLeagueState(year) {
 
   if (state.status !== "loaded" || !state.league) {
     return `
-      ${heading}
       <article class="fantasy-critic-card fantasy-critic-status-card">
         <p class="table-message">Loading Fantasy Critic ${escapeHtml(year)} data...</p>
       </article>
@@ -11389,22 +11402,10 @@ function renderFantasyCriticLeagueState(year) {
   return renderFantasyCriticLeague(state.league);
 }
 
-function renderFantasyCriticHeading(league) {
-  return `
-    <div class="league-detail-heading">
-      <div>
-        <h2>${escapeHtml(league.title)}</h2>
-        <p>${escapeHtml(league.subtitle)}</p>
-      </div>
-    </div>
-  `;
-}
-
 function renderFantasyCriticLeague(league) {
   const awards = getAwardsForFantasyCriticYear(league.year);
 
   return `
-    ${renderFantasyCriticHeading(league)}
     ${renderFantasyCriticAwards(awards)}
 
     <div class="fantasy-critic-standings">

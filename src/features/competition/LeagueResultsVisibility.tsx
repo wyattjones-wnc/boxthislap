@@ -45,7 +45,11 @@ export async function request(body?: Settings): Promise<Settings> {
         : {}),
     },
   );
-  const data = await response.json();
+  if (response.status === 404)
+    throw new Error(
+      "League results settings are not available yet. The settings service needs updating.",
+    );
+  const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.visibility || !Number.isSafeInteger(data.revision))
     throw new Error(data.error || "League results settings are unavailable.");
   return data;

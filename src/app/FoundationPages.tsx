@@ -1,3 +1,9 @@
+import { lazy, Suspense } from "react";
+const LeagueResultsSettings = lazy(() =>
+  import("../features/competition/LeagueResultsSettings").then((module) => ({
+    default: module.LeagueResultsSettings,
+  })),
+);
 import { LeaguePresentationSetting } from "../features/presentations/LeaguePresentationControls";
 import { NotificationTestSetting } from "../features/notifications/NotificationControls";
 import {
@@ -125,6 +131,9 @@ export const AccountSettingsPage = memo(function AccountSettingsPage() {
       <div className="account-settings-grid">
         <NotificationTestSetting />
         <LeaguePresentationSetting />
+        <Suspense fallback={null}>
+          <LeagueResultsSettings />
+        </Suspense>
         <section
           className={`account-settings-card ${styles.settingsCard}`}
           aria-labelledby="appearance-settings-heading"

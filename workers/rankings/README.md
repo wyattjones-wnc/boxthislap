@@ -18,3 +18,18 @@ Apply D1 migrations before deploying a Worker version that depends on them:
 npx wrangler d1 migrations apply rankings --remote --config workers\rankings\wrangler.toml
 npx wrangler deploy --config workers\rankings\wrangler.toml
 ```
+
+### League results visibility
+
+Admin Account Settings includes independent results visibility controls for World
+Cup, Formula 1, Fantasy Critic, and Fantasy Office seasons with results pages.
+Settings are shared within each site channel (`dev` or `main`), preserve existing
+public visibility until changed, and use revision checks to reject stale saves.
+Admins can always view hidden results. This controls display in the site, not
+access to the underlying public league data feeds.
+
+Before using these controls, apply migration
+`workers/rankings/migrations/0022_league_results_visibility.sql` and deploy the
+Rankings Worker. The Deploy Rankings Worker workflow on `dev` can apply pending
+migrations and deploy. No remote migration or Worker deployment is performed by
+pushing the frontend change alone.

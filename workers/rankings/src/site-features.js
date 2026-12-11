@@ -67,6 +67,89 @@ export async function handleSiteFeaturesRequest({
   readManagerCatalog,
   readBody,
 }) {
+  if (
+    ["/api/league-results", "/api/admin/league-results"].includes(url.pathname)
+  ) {
+    const admin = url.pathname.includes("/admin/");
+    if (
+      (!admin && request.method !== "GET") ||
+      (admin && !["GET", "PUT"].includes(request.method))
+    )
+      fail(405, "Method not allowed.");
+    if (admin) {
+      const actor = await requireManager(request, env);
+      const manager = (await readManagerCatalog(env)).find(
+        (entry) => String(entry.id) === String(actor.sub),
+      );
+      if (
+        ![manager?.name, manager?.displayName].some(
+          (name) =>
+            String(name || "")
+              .trim()
+              .toLowerCase()
+              .split(/\s+/)[0] === "wyatt",
+        )
+      )
+        fail(403, "Administrator access is required.");
+    }
+    const channel = url.searchParams.get("channel") || "main";
+    if (!["dev", "main"].includes(channel)) fail(400, "Invalid site channel.");
+    if (request.method === "GET") {
+      const row = await env.DB.prepare(
+        "SELECT visibility, revision FROM league_results_visibility WHERE channel = ?",
+      )
+        .bind(channel)
+        .first();
+      return {
+        visibility: JSON.parse(row?.visibility || "{}"),
+        revision: row?.revision || 0,
+      };
+    }
+    const body = await readBody(request);
+    const ids = new Set([
+      "world-cup",
+      "formula-1-2024",
+      "formula-1-2025",
+      "formula-1-2026",
+      "fantasy-critic-2025",
+      "fantasy-critic-2026",
+      "fantasy-office-2025",
+      "fantasy-office-2026",
+    ]);
+    if (
+      !body?.visibility ||
+      typeof body.visibility !== "object" ||
+      Array.isArray(body.visibility) ||
+      !Number.isSafeInteger(body.expectedRevision) ||
+      body.expectedRevision < 0 ||
+      Object.entries(body.visibility).some(
+        ([id, value]) => !ids.has(id) || typeof value !== "boolean",
+      )
+    )
+      fail(400, "Invalid league results settings.");
+    const result =
+      body.expectedRevision === 0
+        ? await env.DB.prepare(
+            "INSERT OR IGNORE INTO league_results_visibility (channel, visibility, revision) VALUES (?, ?, 1)",
+          )
+            .bind(channel, JSON.stringify(body.visibility))
+            .run()
+        : await env.DB.prepare(
+            "UPDATE league_results_visibility SET visibility = ?, revision = revision + 1 WHERE channel = ? AND revision = ?",
+          )
+            .bind(
+              JSON.stringify(body.visibility),
+              channel,
+              body.expectedRevision,
+            )
+            .run();
+    if (result.meta.changes !== 1)
+      fail(
+        409,
+        "Results settings changed in another session. Reload before saving again.",
+      );
+    return { visibility: body.visibility, revision: body.expectedRevision + 1 };
+  }
   const admin = url.pathname === "/api/admin/site-features";
   if (!admin && url.pathname !== "/api/site-features") return null;
   const channel = url.searchParams.get("channel") || "main";

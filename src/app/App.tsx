@@ -1,3 +1,4 @@
+import { LeagueResultsGate } from "../features/competition/LeagueResultsVisibility";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -386,12 +387,27 @@ export function App({
         {createPortal(<YouTubePage />, specialistRoots.youtube)}
         {createPortal(<TodayPage />, competitionRoots.today)}
         {createPortal(<TomorrowPage />, competitionRoots.tomorrow)}
-        {createPortal(<WorldCupResultsPage />, competitionRoots.results)}
+        {createPortal(
+          <LeagueResultsGate league="world-cup">
+            <WorldCupResultsPage />
+          </LeagueResultsGate>,
+          competitionRoots.results,
+        )}
         {createPortal(<WorldCupDraftPage />, competitionRoots.draft)}
-        {createPortal(<WorldCupStandingsPage />, competitionRoots.standings)}
+        {createPortal(
+          <LeagueResultsGate league="world-cup">
+            <WorldCupStandingsPage />
+          </LeagueResultsGate>,
+          competitionRoots.standings,
+        )}
         {createPortal(<WorldCupRulesPage />, competitionRoots.rules)}
         {createPortal(<WorldCupMatchesPage />, competitionRoots.matches)}
-        {createPortal(<WorldCupBracketPage />, competitionRoots.bracket)}
+        {createPortal(
+          <LeagueResultsGate league="world-cup">
+            <WorldCupBracketPage />
+          </LeagueResultsGate>,
+          competitionRoots.bracket,
+        )}
         {createPortal(<WorldCupTestingPage />, competitionRoots.testing)}
         {createPortal(<LeaguesEntry />, competitionRoots.leagues)}
         {(
@@ -423,11 +439,15 @@ export function App({
           ),
         )}
         {createPortal(
-          <FantasyCriticPage year={2025} />,
+          <LeagueResultsGate league="fantasy-critic-2025">
+            <FantasyCriticPage year={2025} />
+          </LeagueResultsGate>,
           competitionRoots.fantasyCritic2025,
         )}
         {createPortal(
-          <FantasyCriticPage year={2026} />,
+          <LeagueResultsGate league="fantasy-critic-2026">
+            <FantasyCriticPage year={2026} />
+          </LeagueResultsGate>,
           competitionRoots.fantasyCritic2026,
         )}
         {createPortal(
@@ -435,7 +455,9 @@ export function App({
           competitionRoots.formulaOne2024Questions,
         )}
         {createPortal(
-          <FormulaOneResultsPage year={2024} />,
+          <LeagueResultsGate league="formula-1-2024">
+            <FormulaOneResultsPage year={2024} />
+          </LeagueResultsGate>,
           competitionRoots.formulaOne2024Results,
         )}
         {createPortal(
@@ -443,11 +465,15 @@ export function App({
           competitionRoots.formulaOne2025Questions,
         )}
         {createPortal(
-          <FormulaOneResultsPage year={2025} />,
+          <LeagueResultsGate league="formula-1-2025">
+            <FormulaOneResultsPage year={2025} />
+          </LeagueResultsGate>,
           competitionRoots.formulaOne2025Results,
         )}
         {createPortal(
-          <FormulaOne2025WeeklyPage />,
+          <LeagueResultsGate league="formula-1-2025">
+            <FormulaOne2025WeeklyPage />
+          </LeagueResultsGate>,
           competitionRoots.formulaOne2025Weekly,
         )}
         {createPortal(
@@ -455,11 +481,15 @@ export function App({
           competitionRoots.formulaOne2026Questions,
         )}
         {createPortal(
-          <FormulaOneResultsPage year={2026} />,
+          <LeagueResultsGate league="formula-1-2026">
+            <FormulaOneResultsPage year={2026} />
+          </LeagueResultsGate>,
           competitionRoots.formulaOne2026Results,
         )}
         {createPortal(
-          <FormulaOne2026WeeklyPage />,
+          <LeagueResultsGate league="formula-1-2026">
+            <FormulaOne2026WeeklyPage />
+          </LeagueResultsGate>,
           competitionRoots.formulaOne2026Weekly,
         )}
         {createPortal(
@@ -483,7 +513,9 @@ export function App({
           competitionRoots.fantasyOffice2025Movies,
         )}
         {createPortal(
-          <FantasyOfficePage year={2025} mode="results" />,
+          <LeagueResultsGate league="fantasy-office-2025">
+            <FantasyOfficePage year={2025} mode="results" />
+          </LeagueResultsGate>,
           competitionRoots.fantasyOffice2025Results,
         )}
         {createPortal(
@@ -495,11 +527,15 @@ export function App({
           competitionRoots.fantasyOffice2026Movies,
         )}
         {createPortal(
-          <DeferredFantasyOffice2026Page mode="results" />,
+          <LeagueResultsGate league="fantasy-office-2026">
+            <DeferredFantasyOffice2026Page mode="results" />
+          </LeagueResultsGate>,
           competitionRoots.fantasyOffice2026Results,
         )}
         {createPortal(
-          <DeferredFantasyOffice2026Page mode="awards" />,
+          <LeagueResultsGate league="fantasy-office-2026">
+            <DeferredFantasyOffice2026Page mode="awards" />
+          </LeagueResultsGate>,
           competitionRoots.fantasyOffice2026Awards,
         )}
         {createPortal(

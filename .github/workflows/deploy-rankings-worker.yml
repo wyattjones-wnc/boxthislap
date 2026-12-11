@@ -35,8 +35,8 @@ jobs:
 
       - run: npm ci
 
-      - name: Test shared presentation settings
-        run: node --test workers/rankings/test/site-features.test.mjs
+      - name: Test shared league settings
+        run: node --test workers/rankings/test/site-features.test.mjs workers/rankings/test/league-results.test.mjs
 
       - name: Apply Rankings migrations
         if: ${{ inputs.apply_migrations }}

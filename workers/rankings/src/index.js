@@ -518,7 +518,7 @@ async function readDraftLists(env, managerId) {
   await ensureDefaultDraftSheets(env, managerId);
   const [sheetsResult, itemsResult] = await Promise.all([
     env.DB.prepare("SELECT sheet_id, name, icon, is_system, position, revision, created_at, updated_at FROM draft_sheets WHERE manager_id = ? ORDER BY position, created_at, name").bind(managerId).all(),
-    env.DB.prepare("SELECT sheet_id, item_id, name, release_date, manual_rank, data_url, image_url, notes, is_archived, is_drafted, is_unavailable, entry_date, updated_at FROM draft_items WHERE manager_id = ? ORDER BY sheet_id, manual_rank, entry_date").bind(managerId).all(),
+    env.DB.prepare("SELECT sheet_id, item_id, name, release_date, manual_rank, data_url, image_url, image_position_x, image_position_y, notes, is_archived, is_drafted, is_unavailable, entry_date, updated_at FROM draft_items WHERE manager_id = ? ORDER BY sheet_id, manual_rank, entry_date").bind(managerId).all(),
   ]);
   return {
     sheets: (sheetsResult.results || []).map(camelDraftSheet),
@@ -561,7 +561,7 @@ async function deleteDraftSheet(env, managerId, sheetId, body) {
   return { deletedSheetId: sheetId };
 }
 
-async function addDraftItem(env, managerId, sheetId, body) {
+export async function addDraftItem(env, managerId, sheetId, body) {
   await assertDraftRevision(env, managerId, sheetId, body.revision);
   const count = await env.DB.prepare("SELECT COUNT(*) AS count FROM draft_items WHERE manager_id = ? AND sheet_id = ?").bind(managerId, sheetId).first();
   const nextCount = Number(count?.count || 0) + 1;
@@ -575,14 +575,14 @@ async function addDraftItem(env, managerId, sheetId, body) {
   });
   const statements = [
     env.DB.prepare("UPDATE draft_items SET manual_rank = manual_rank + 1, updated_at = CURRENT_TIMESTAMP WHERE manager_id = ? AND sheet_id = ? AND manual_rank >= ?").bind(managerId, sheetId, item.rank),
-    env.DB.prepare("INSERT INTO draft_items (manager_id, sheet_id, item_id, name, release_date, manual_rank, data_url, image_url, notes, is_archived, is_drafted, is_unavailable, entry_date, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(managerId, sheetId, item.id, item.name, item.releaseDate, item.rank, item.dataUrl, item.imageUrl, item.notes, item.archived ? 1 : 0, item.drafted ? 1 : 0, item.unavailable ? 1 : 0, item.entryDate, item.updatedAt),
+    env.DB.prepare("INSERT INTO draft_items (manager_id, sheet_id, item_id, name, release_date, manual_rank, data_url, image_url, image_position_x, image_position_y, notes, is_archived, is_drafted, is_unavailable, entry_date, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(managerId, sheetId, item.id, item.name, item.releaseDate, item.rank, item.dataUrl, item.imageUrl, item.imagePositionX, item.imagePositionY, item.notes, item.archived ? 1 : 0, item.drafted ? 1 : 0, item.unavailable ? 1 : 0, item.entryDate, item.updatedAt),
   ];
   await runDraftMutationBatch(env, managerId, sheetId, body.revision, statements);
   return { item, revision: Number(body.revision) + 1 };
 }
 
-async function updateDraftItem(env, managerId, sheetId, itemId, body) {
+export async function updateDraftItem(env, managerId, sheetId, itemId, body) {
   await assertDraftRevision(env, managerId, sheetId, body.revision);
   const existing = await env.DB.prepare("SELECT * FROM draft_items WHERE manager_id = ? AND sheet_id = ? AND item_id = ?").bind(managerId, sheetId, itemId).first();
   if (!existing) throw httpError(404, "Draft List item was not found.");
@@ -597,6 +597,8 @@ async function updateDraftItem(env, managerId, sheetId, itemId, body) {
     entryDate: existing.entry_date,
     id: itemId,
     imageUrl: existing.image_url,
+    imagePositionX: existing.image_position_x,
+    imagePositionY: existing.image_position_y,
     notes: existing.notes,
     name: existing.name,
     rank,
@@ -605,8 +607,8 @@ async function updateDraftItem(env, managerId, sheetId, itemId, body) {
     unavailable: Boolean(existing.is_unavailable),
   });
   const statements = [
-    env.DB.prepare("UPDATE draft_items SET name = ?, release_date = ?, data_url = ?, image_url = ?, notes = ?, is_archived = ?, is_drafted = ?, is_unavailable = ?, updated_at = ? WHERE manager_id = ? AND sheet_id = ? AND item_id = ?")
-      .bind(item.name, item.releaseDate, item.dataUrl, item.imageUrl, item.notes, item.archived ? 1 : 0, item.drafted ? 1 : 0, item.unavailable ? 1 : 0, item.updatedAt, managerId, sheetId, itemId),
+    env.DB.prepare("UPDATE draft_items SET name = ?, release_date = ?, data_url = ?, image_url = ?, image_position_x = ?, image_position_y = ?, notes = ?, is_archived = ?, is_drafted = ?, is_unavailable = ?, updated_at = ? WHERE manager_id = ? AND sheet_id = ? AND item_id = ?")
+      .bind(item.name, item.releaseDate, item.dataUrl, item.imageUrl, item.imagePositionX, item.imagePositionY, item.notes, item.archived ? 1 : 0, item.drafted ? 1 : 0, item.unavailable ? 1 : 0, item.updatedAt, managerId, sheetId, itemId),
     ...itemIds.map((id, index) => env.DB.prepare("UPDATE draft_items SET manual_rank = ?, updated_at = ? WHERE manager_id = ? AND sheet_id = ? AND item_id = ?")
       .bind(index + 1, item.updatedAt, managerId, sheetId, id)),
   ];
@@ -697,6 +699,8 @@ function camelDraftItem(row) {
     dataUrl: row.data_url || "",
     drafted: Boolean(row.is_drafted),
     imageUrl: row.image_url || "",
+    imagePositionX: cleanDraftImagePosition(row.image_position_x),
+    imagePositionY: cleanDraftImagePosition(row.image_position_y),
     notes: row.notes || "",
     entryDate: row.entry_date || "",
     updatedAt: row.updated_at || "",
@@ -719,8 +723,15 @@ function cleanDraftItem(body, defaults) {
     releaseDate: body.releaseDate === undefined ? String(defaults.releaseDate || "") : cleanOptionalDate(body.releaseDate),
     sheetId: String(defaults.sheetId),
     unavailable: body.unavailable === undefined ? Boolean(defaults.unavailable) : Boolean(body.unavailable),
+    imagePositionX: cleanDraftImagePosition(body.imagePositionX ?? defaults.imagePositionX),
+    imagePositionY: cleanDraftImagePosition(body.imagePositionY ?? defaults.imagePositionY),
     updatedAt: now,
   };
+}
+
+function cleanDraftImagePosition(value) {
+  const number = value == null ? 50 : Number(value);
+  return Number.isFinite(number) ? Math.min(100, Math.max(0, Math.round(number))) : 50;
 }
 
 function cleanDraftSheetName(value) {

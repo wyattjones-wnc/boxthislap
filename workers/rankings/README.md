@@ -10,6 +10,8 @@ The generated migrations are idempotent. `0002_import_legacy.sql` intentionally 
 
 ## Deploying schema changes
 
+Draft List image positioning requires `0021_draft_image_positions.sql` before deploying the updated Rankings Worker. Existing images default to centered (50%, 50%); positions are manager-scoped and preserved by edits that omit them. The frontend controls require this Worker rollout to retain positions after reload.
+
 Apply D1 migrations before deploying a Worker version that depends on them:
 
 ```powershell

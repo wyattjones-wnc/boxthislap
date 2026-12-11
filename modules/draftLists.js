@@ -85,7 +85,6 @@ export function createDraftListsController({ getManagerId, request }) {
     document.addEventListener("pointermove", handlePointerMove, true);
     document.addEventListener("pointerup", handlePointerUp, true);
     document.addEventListener("pointercancel", cancelPointerDrag, true);
-    document.addEventListener("error", handleImageError, true);
     window.addEventListener("boxthislap:draft-list-reorder", handleReactReorder);
     window.addEventListener("boxthislap:draft-list-saved", () => { state.loadedManagerId = ""; });
   }
@@ -386,6 +385,10 @@ export function createDraftListsController({ getManagerId, request }) {
     itemRankInput.value = String(item?.rank || getSheetItems(sheet.id).length + 1);
     itemDataUrlInput.value = item?.dataUrl || "";
     itemImageUrlInput.value = item?.imageUrl || "";
+    for (const axis of ["X", "Y"]) {
+      document.querySelector(`#draft-list-item-image-position-${axis.toLowerCase()}`).value = String(item?.[`imagePosition${axis}`] ?? 50);
+    }
+    itemImageUrlInput.dispatchEvent(new Event("input", { bubbles: true }));
     itemNotesInput.value = item?.notes || "";
     const notesDetails = itemNotesInput.closest("details");
     if (notesDetails) notesDetails.open = Boolean(item?.notes);
@@ -415,6 +418,8 @@ export function createDraftListsController({ getManagerId, request }) {
       dataUrl: itemDataUrlInput.value.trim(),
       drafted: itemDraftedInput.checked,
       imageUrl: itemImageUrlInput.value.trim(),
+      imagePositionX: Number(document.querySelector("#draft-list-item-image-position-x").value),
+      imagePositionY: Number(document.querySelector("#draft-list-item-image-position-y").value),
       manualRank: Number(itemRankInput.value),
       name: itemNameInput.value.trim(),
       notes: itemNotesInput.value.trim(),
@@ -653,13 +658,6 @@ export function createDraftListsController({ getManagerId, request }) {
     }
   }
 
-  function handleImageError(event) {
-    if (!event.target.matches?.("[data-draft-list-image]")) return;
-    const item = event.target.closest("[data-draft-list-item-id]");
-    event.target.parentElement?.remove();
-    item?.classList.remove("has-image");
-  }
-
   function getSheetPath(sheetId) {
     return `/api/managers/${encodeURIComponent(getManagerId())}/draft-lists/${encodeURIComponent(sheetId)}`;
   }
@@ -726,6 +724,8 @@ function normalizeItem(item = {}) {
     entryDate: String(item.entryDate || ""),
     id: String(item.id || ""),
     imageUrl: String(item.imageUrl || ""),
+    imagePositionX: Number(item.imagePositionX ?? 50),
+    imagePositionY: Number(item.imagePositionY ?? 50),
     notes: String(item.notes || ""),
     name: String(item.name || "Untitled"),
     rank: Number(item.rank || item.manualRank || 0),

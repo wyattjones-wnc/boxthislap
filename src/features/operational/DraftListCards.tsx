@@ -1,6 +1,11 @@
 import { useState, type ReactNode } from "react";
 import { useAppState } from "../../app/providers";
-import { ExternalLink, Pencil, Plus } from "lucide-react";
+import {
+  DraftListCard,
+  type DraftListItemView,
+  type MovieCardData,
+} from "./DraftListCard";
+export type { DraftListItemView } from "./DraftListCard";
 import {
   useDrafts,
   useDraftAction,
@@ -24,13 +29,6 @@ interface CardsProps {
   sheetId: string;
   draggingId: string;
   renderHandle: (item: DraftListItemView) => ReactNode;
-}
-interface MovieCardData {
-  option?: DraftOption;
-  rank?: number;
-  status: string;
-  canPick: boolean;
-  choose: () => void;
 }
 export default function DraftListCards(props: CardsProps) {
   const { route } = useAppState();
@@ -233,127 +231,5 @@ function SavedPick({
       )}
       {mutation.error && <p role="alert">{mutation.error.message}</p>}
     </ContainedDialog>
-  );
-}
-export interface DraftListItemView {
-  archived: boolean;
-  dataUrl: string;
-  drafted: boolean;
-  id: string;
-  imageUrl: string;
-  name: string;
-  rank: number;
-  releaseLabel: string;
-  sheetId: string;
-  unavailable: boolean;
-}
-
-function DraftListCard({
-  dragging,
-  item,
-  rank,
-  handle,
-  movie,
-}: {
-  dragging: boolean;
-  item: DraftListItemView;
-  rank: number;
-  handle: ReactNode;
-  movie?: MovieCardData;
-}) {
-  const [showImage, setShowImage] = useState(Boolean(item.imageUrl));
-  const flags = [
-    item.archived && "Archived",
-    item.drafted && "Drafted",
-    item.unavailable && "Unavailable",
-  ].filter(Boolean) as string[];
-  return (
-    <article
-      className={`draft-list-item${showImage ? " has-image" : ""}${dragging ? " is-dragging" : ""}`}
-      data-draft-list-item-id={item.id}
-      data-draft-list-sheet-id={item.sheetId}
-      data-sortable-id={item.id}
-      data-sortable-kind="draft-list"
-    >
-      {showImage ? (
-        <div className="draft-list-item-image">
-          <img
-            src={item.imageUrl}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            data-draft-list-image
-            onError={() => setShowImage(false)}
-          />
-        </div>
-      ) : null}
-      <span className="draft-list-rank">{rank}</span>
-      <div className="draft-list-item-main">
-        <h2>{movie?.option?.name || item.name}</h2>
-        <p className="draft-list-item-date">
-          {movie?.option
-            ? movie.option.releaseDate
-              ? new Date(
-                  `${movie.option.releaseDate}T00:00:00Z`,
-                ).toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "short",
-                  day: "numeric",
-                  timeZone: "UTC",
-                })
-              : "North America: TBA"
-            : item.releaseLabel}
-        </p>
-        {movie && (
-          <p className="draft-list-item-date">
-            {movie.rank ? `Movie rank #${movie.rank} · ` : ""}
-            {movie.status}
-          </p>
-        )}
-        {flags.length ? (
-          <div className="draft-list-item-flags">
-            {flags.map((flag) => (
-              <span key={flag}>{flag}</span>
-            ))}
-          </div>
-        ) : null}
-      </div>
-      <div className="draft-list-item-actions">
-        {movie && (
-          <button
-            type="button"
-            className="icon-action-button draft-list-item-action"
-            aria-label={`Draft ${item.name}`}
-            title={movie.canPick ? `Draft ${item.name}` : movie.status}
-            disabled={!movie.canPick}
-            onClick={movie.choose}
-          >
-            <Plus aria-hidden="true" />
-          </button>
-        )}
-        {item.dataUrl ? (
-          <a
-            className="icon-action-button draft-list-item-action"
-            href={item.dataUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Open data page for ${item.name}`}
-            title="Open data page"
-          >
-            <ExternalLink aria-hidden="true" />
-          </a>
-        ) : null}
-        <button
-          className="icon-action-button draft-list-item-action"
-          type="button"
-          data-draft-list-edit={item.id}
-          aria-label={`Edit ${item.name}`}
-          title="Edit item"
-        >
-          <Pencil aria-hidden="true" />
-        </button>
-      </div>
-      {handle}
-    </article>
   );
 }

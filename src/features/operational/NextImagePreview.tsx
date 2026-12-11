@@ -1,7 +1,25 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { NextCard, type NextItemView } from "./NextCard";
 
 export function NextImagePreview({ item }: { item: NextItemView }) {
+  return (
+    <CardImagePreview listSelector="#next-list .next-list, #next-list">
+      <NextCard
+        item={item}
+        view={{ editMode: false, activeItemId: "" }}
+        preview
+      />
+    </CardImagePreview>
+  );
+}
+
+export function CardImagePreview({
+  children,
+  listSelector,
+}: {
+  children: ReactNode;
+  listSelector: string;
+}) {
   const frameRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState({ width: 0, height: 0, scale: 1 });
@@ -9,9 +27,10 @@ export function NextImagePreview({ item }: { item: NextItemView }) {
   useLayoutEffect(() => {
     const frame = frameRef.current;
     const canvas = canvasRef.current;
-    const list =
-      document.querySelector("#next-list .next-list") ||
-      document.querySelector("#next-list");
+    const list = listSelector
+      .split(",")
+      .map((selector) => document.querySelector(selector.trim()))
+      .find(Boolean);
     if (!frame || !canvas || !list) return;
     const measure = () => {
       // Keep the page's layout width so wrapping, padding, and image aspect
@@ -37,7 +56,7 @@ export function NextImagePreview({ item }: { item: NextItemView }) {
     observer.observe(canvas);
     measure();
     return () => observer.disconnect();
-  }, []);
+  }, [listSelector]);
 
   return (
     <div
@@ -53,11 +72,7 @@ export function NextImagePreview({ item }: { item: NextItemView }) {
           transform: `scale(${layout.scale})`,
         }}
       >
-        <NextCard
-          item={item}
-          view={{ editMode: false, activeItemId: "" }}
-          preview
-        />
+        {children}
       </div>
     </div>
   );

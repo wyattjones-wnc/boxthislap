@@ -12,3 +12,11 @@ Use this skill when adding or changing visible page controls, headings, dialogs,
 - Preserve complete labels. Avoid overlap, clipped controls, awkward single-word title wrapping, and horizontal page scrolling.
 - Verify the actual changed page at 320px, 375px, and a desktop width, including the longest labels and all admin actions. Check bounds and visually inspect screenshots. Tests that only cover a dialog do not validate its surrounding page.
 - Deliver only after addressing visible spacing, hierarchy, contrast, wrapping, and alignment problems found in that inspection.
+
+## Settings and switch groups
+
+- Render each setting as its own full-width row with a readable label and a fixed-size switch. Never allow repeated labels and switches to flow as inline text.
+- Reset fieldset border, margin, padding, and minimum width explicitly. Use a scoped layout for the form, rows, and action group; styling a switch input alone does not lay out its label or group.
+- Place save and cancel actions after the settings group. Keep one primary action, and hide unnecessary reload actions during ordinary editing.
+- Do not show guessed enabled states while settings load or after a failed read. Show a concise loading or error state with one recovery action. Translate raw API errors such as “Not found” into useful interface copy.
+- Visually inspect both successful and unavailable-service states on the actual settings page at the required widths. Unit and build checks do not replace this review.

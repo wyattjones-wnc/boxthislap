@@ -1,3 +1,4 @@
+import { LeaguePresentButton } from "../presentations/LeaguePresentationControls";
 import { FantasyOfficeExport } from "./FantasyOfficeExport";
 import { FantasyOfficeAwards } from "./FantasyOfficeAwards";
 import { FloatingField } from "../../components/FloatingField/FloatingField";
@@ -221,6 +222,7 @@ export function FantasyOffice2026Page({
       {mode === "movies" ? <MoviesView movies={data.movies} /> : null}
       {mode === "results" ? (
         <>
+          <LeaguePresentButton presentationId="fantasy-office-2026" />
           <FantasyOfficeExport year={2026} />
           <ResultsView data={data} />
         </>

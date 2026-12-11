@@ -15,6 +15,12 @@ on:
         type: boolean
         default: false
 
+      apply_league_results:
+        description: Create only the empty league results visibility table (0022)
+        required: true
+        type: boolean
+        default: false
+
 permissions:
   contents: read
 
@@ -48,6 +54,13 @@ jobs:
       - name: Create empty site feature settings table
         if: ${{ inputs.apply_site_features && !inputs.apply_migrations }}
         run: npx wrangler d1 execute rankings --remote --config workers/rankings/wrangler.toml --file workers/rankings/migrations/0020_site_features.sql
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Create empty league results visibility table
+        if: ${{ inputs.apply_league_results && !inputs.apply_migrations }}
+        run: npx wrangler d1 execute rankings --remote --config workers/rankings/wrangler.toml --file workers/rankings/migrations/0022_league_results_visibility.sql
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

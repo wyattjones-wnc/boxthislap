@@ -33,3 +33,14 @@ Before using these controls, apply migration
 Rankings Worker. The Deploy Rankings Worker workflow on `dev` can apply pending
 migrations and deploy. No remote migration or Worker deployment is performed by
 pushing the frontend change alone.
+
+To deploy only the league results settings schema without applying other pending
+migrations, run:
+
+```bash
+gh workflow run deploy-rankings-worker.yml --ref dev -f apply_migrations=false -f apply_league_results=true
+```
+
+This creates only an empty table and primary-key index; it does not scan or
+rewrite existing league data. Verification uses a bounded number of indexed
+settings reads. No scheduled job or additional recurring writes are introduced.

@@ -11,12 +11,15 @@
 - Migration and seed tools: [scripts/migrate-formula-one-2026.mjs](../scripts/migrate-formula-one-2026.mjs) and [scripts/build-formula-one-seed-sql.mjs](../scripts/build-formula-one-seed-sql.mjs).
 - Google Sheets export boundary: [scripts/formula-one-export-webapp.gs](../scripts/formula-one-export-webapp.gs).
 
+- Current/Pretesting datasets and shared-answer rescoring: [modules/formulaOneQuestionContexts.js](../modules/formulaOneQuestionContexts.js), [data/formula-one/2026-pretesting.json](../data/formula-one/2026-pretesting.json), and [src/features/competition/FormulaOneDatasetResults.tsx](../src/features/competition/FormulaOneDatasetResults.tsx).
+
 ## Invariants
 
 - Imported sessions enter `needs_review`; admins explicitly approve sessions, and qualifying/race approval gates weekly publication independently.
 - Preserve raw session facts and derive standings/scoring outputs. Subjective or unavailable facts remain manual.
 - Weekly manager endpoints expose only the signed-in manager's entries; admin reads and exports may include all managers.
 - Weekly deadlines use qualifying start and are not guessed when time data is incomplete.
+- Pretesting verdicts/skips use their own `(year, context, question_number)` table. Reuse approved factual answers, strip current manager score/bet overrides, and rescore only Pretesting participants. Never merge these standings into Current or Manager Hub.
 - Main and Weekly exports are separate full-season operations using year-prefixed tabs. No cron auto-approves data.
 
 ## Detailed Reference

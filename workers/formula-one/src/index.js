@@ -52,7 +52,11 @@ export default {
         return json(
           {
             ok: true,
-            ...(await readQuestionResults(env, parseYear(questionsMatch[1]))),
+            ...(await readQuestionResults(
+              env,
+              parseYear(questionsMatch[1]),
+              url.searchParams.get("context"),
+            )),
           },
           200,
           cors,
@@ -72,6 +76,7 @@ export default {
               Number(verdictMatch[2]),
               admin.managerId,
               await readBody(request),
+              url.searchParams.get("context"),
             )),
           },
           200,

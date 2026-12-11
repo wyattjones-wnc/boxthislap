@@ -218,3 +218,49 @@
 .managerScore {
   text-align: right;
 }
+
+.datasetControls {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.datasetControls > :global(.select-control) {
+  min-width: 0;
+  width: 100%;
+}
+.resultsNote {
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  .datasetControls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.datasetStandings {
+  min-width: 0;
+  width: 100%;
+}
+.datasetStandings th,
+.datasetStandings td {
+  padding: 10px 8px;
+}
+
+.datasetStandings {
+  table-layout: fixed;
+}
+.datasetStandings tbody th {
+  background: transparent;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.datasetStandings th:first-child,
+.datasetStandings td:first-child {
+  width: 3.25rem;
+}
+.datasetStandings th:last-child,
+.datasetStandings td:last-child {
+  width: 6rem;
+  text-align: right;
+}
+.datasetResultsControls :global(.select-control) {
+  width: 100%;
+  max-width: 320px;
+}

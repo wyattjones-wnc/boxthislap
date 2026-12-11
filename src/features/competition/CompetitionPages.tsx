@@ -1,3 +1,4 @@
+import { FormulaOneDatasetResults } from "./FormulaOneDatasetResults";
 import { NotificationTestButton } from "../notifications/NotificationControls";
 import { FloatingField } from "../../components/FloatingField/FloatingField";
 import type { ReactNode } from "react";
@@ -550,11 +551,24 @@ export function FormulaOneQuestionsPage({ year }: { year: 2024 | 2025 }) {
 }
 
 export function FormulaOneResultsPage({ year }: { year: 2024 | 2025 | 2026 }) {
+  if (year === 2026)
+    return (
+      <FormulaOneDatasetResults
+        heading={<LeagueHeading title="Formula 1" subtitle="2026 Results" />}
+      >
+        <FormulaOneResultsBody year={year} />
+      </FormulaOneDatasetResults>
+    );
+  return <FormulaOneResultsBody year={year} />;
+}
+function FormulaOneResultsBody({ year }: { year: 2024 | 2025 | 2026 }) {
   const resultsPrefix = year === 2024 ? "formula-one" : `formula-one-${year}`;
   const awardsPrefix = `formula-one-${year}`;
   return (
     <>
-      <LeagueHeading title="Formula 1" subtitle={`${year} Results`} />
+      {year !== 2026 ? (
+        <LeagueHeading title="Formula 1" subtitle={`${year} Results`} />
+      ) : null}
       {year !== 2024 ? (
         <div
           className="formula-one-results-toggle"

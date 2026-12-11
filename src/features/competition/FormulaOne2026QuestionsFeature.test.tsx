@@ -1,3 +1,4 @@
+import { setQuestionDataset } from "./formulaOneQuestionDataset";
 import { scoreQuestionVerdict } from "../../../modules/formulaOneQuestions.js";
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -24,6 +25,7 @@ const state = vi.hoisted(() => ({
 vi.mock("../../app/providers", () => ({ useAppState: () => state }));
 afterEach(() => {
   cleanup();
+  setQuestionDataset("main");
   vi.restoreAllMocks();
   state.route = "formula-1-2026-questions";
   state.session = null;
@@ -198,7 +200,10 @@ describe("2026 Formula 1 Questions React page", () => {
     expect(
       screen.queryByRole("heading", { name: questions[1].question }),
     ).toBeNull();
-    await user.selectOptions(screen.getByRole("combobox"), "question-2");
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Question" }),
+      "question-2",
+    );
     expect(
       screen.getByRole("heading", { name: questions[1].question }),
     ).toBeTruthy();
@@ -210,7 +215,10 @@ describe("2026 Formula 1 Questions React page", () => {
     await screen.findByText(
       "Provisional results are unavailable. Select All questions to view bets.",
     );
-    await user.selectOptions(screen.getByRole("combobox"), "");
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Question" }),
+      "",
+    );
     expect(
       screen.getByRole("heading", { name: questions[0].question }),
     ).toBeTruthy();

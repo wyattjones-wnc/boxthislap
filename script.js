@@ -18176,7 +18176,8 @@ function renderRulesNationBreakdownRow(row) {
   `;
 }
 
-window.addEventListener("boxthislap:formula-one-question-verdict", () => {
+window.addEventListener("boxthislap:formula-one-question-verdict", (event) => {
+  if (event.detail?.context === "pretesting") return;
   formulaOneDataPromises.delete("formula-one:formulaOne2026");
   void ensureFormulaOneData("2026").then(() => {
     renderFormulaOneResults("2026");

@@ -1,3 +1,7 @@
+import {
+  questionDatasetKey,
+  type FormulaOneQuestionDataset,
+} from "./formulaOneQuestionDataset";
 import { FormulaOneQuestionEvidence } from "./FormulaOneQuestionEvidence";
 import { questionNeedsVerdict } from "./formulaOneReviewQueue";
 import { FormulaOneVerdictChoice } from "./FormulaOneVerdictChoice";
@@ -25,12 +29,14 @@ export type { QuestionVerdict } from "../../../modules/formulaOneQuestions.js";
 import type { QuestionVerdict } from "../../../modules/formulaOneQuestions.js";
 export function FormulaOneQuestionVerdict({
   question,
+  context = "main",
   close,
   next,
   season,
   loadingSeason = false,
 }: {
   question: FormulaOneQuestion;
+  context?: FormulaOneQuestionDataset;
   close: () => void;
   next?: () => void;
   season?: SeasonProgress;
@@ -79,7 +85,7 @@ export function FormulaOneQuestionVerdict({
       const token = await window.boxThisLapGetManagerAccessToken?.();
       if (!token) throw new Error("Sign in as an administrator to continue.");
       const response = await fetch(
-        `${FORMULA_ONE_ENDPOINT.replace(/\/$/, "")}/api/admin/seasons/2026/questions/${question.number}/verdict`,
+        `${FORMULA_ONE_ENDPOINT.replace(/\/$/, "")}/api/admin/seasons/2026/questions/${question.number}/verdict${context === "main" ? "" : "?context=pretesting"}`,
         {
           method: "PUT",
           headers: {
@@ -101,11 +107,13 @@ export function FormulaOneQuestionVerdict({
     },
     onSuccess: async (_result, { advance, skip }) => {
       await client.invalidateQueries({
-        queryKey: ["formula-one", 2026, "questions"],
+        queryKey: questionDatasetKey(context),
       });
       if (!skip)
         window.dispatchEvent(
-          new CustomEvent("boxthislap:formula-one-question-verdict"),
+          new CustomEvent("boxthislap:formula-one-question-verdict", {
+            detail: { context },
+          }),
         );
       if (advance && next) next();
       else close();
@@ -150,14 +158,17 @@ export function FormulaOneQuestionVerdict({
           >
             Skip for now
           </button>
-          {question.verdict || question.verdictConflict ? (
+          {(question.verdict && !question.inheritedVerdict) ||
+          question.verdictConflict ? (
             <button
               type="button"
               className="footer-copy-link"
               disabled={mutation.isPending}
               onClick={() => mutation.mutate({ reopen: true })}
             >
-              Reopen question
+              {context === "pretesting" && question.sharedVerdictAvailable
+                ? "Use shared verdict"
+                : "Reopen question"}
             </button>
           ) : null}
           <button
@@ -184,6 +195,15 @@ export function FormulaOneQuestionVerdict({
       <div className={styles.editor}>
         <h3>{question.question}</h3>
         <p>{questionRuleDescription(question)}</p>
+        {question.inheritedVerdict ? (
+          <p>
+            Using the shared final answer. Scores use only Pretesting
+            predictions.
+          </p>
+        ) : null}
+        {question.scoringIssue ? (
+          <p role="status">{question.scoringIssue}</p>
+        ) : null}
         {question.verdictConflict ? (
           <p role="alert">
             The question or choices changed since the last verdict. Review every
@@ -433,7 +453,7 @@ export function FormulaOneQuestionVerdict({
               className="footer-copy-link"
               onClick={async () => {
                 await client.invalidateQueries({
-                  queryKey: ["formula-one", 2026, "questions"],
+                  queryKey: questionDatasetKey(context),
                 });
                 close();
               }}

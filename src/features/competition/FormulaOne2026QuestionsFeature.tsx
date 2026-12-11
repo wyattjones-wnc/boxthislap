@@ -1,3 +1,10 @@
+import { loadQuestionDataset } from "./formulaOneQuestionData";
+import { FormulaOneDatasetSelect } from "./FormulaOneDatasetSelect";
+import {
+  questionDatasetKey,
+  useQuestionDataset,
+  type FormulaOneQuestionDataset,
+} from "./formulaOneQuestionDataset";
 import {
   questionReviewQueue,
   questionNeedsVerdict,
@@ -12,7 +19,6 @@ import { FloatingField } from "../../components/FloatingField/FloatingField";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type CSSProperties } from "react";
 import { useAppState } from "../../app/providers";
-import { DATA_SOURCES } from "../../../dataLoader.js";
 import {
   FORMULA_ONE_ENDPOINT,
   MANAGER_COLORS,
@@ -39,6 +45,9 @@ export interface FormulaOneQuestion {
   betEditingAvailable?: boolean;
   skipReviewAvailable?: boolean;
   skipped?: boolean;
+  inheritedVerdict?: boolean;
+  sharedVerdictAvailable?: boolean;
+  scoringIssue?: string;
 }
 export interface ProgressSection {
   label: string;
@@ -65,26 +74,6 @@ export function parseFormulaOne2026Questions(
   return parseFormulaOneQuestions(csv, 2026);
 }
 
-async function loadQuestions(signal: AbortSignal) {
-  const service = await fetch(
-    `${FORMULA_ONE_ENDPOINT.replace(/\/$/, "")}/api/seasons/2026/questions`,
-    { signal, cache: "no-store" },
-  );
-  // Existing deployments can still show workbook questions until the Worker rollout.
-  if (service.status !== 404) {
-    if (!service.ok) throw new Error("Formula 1 questions are unavailable.");
-    const data = await service.json();
-    if (!data.ok || !Array.isArray(data.questions))
-      throw new Error("Formula 1 questions are unavailable.");
-    return data.questions as FormulaOneQuestion[];
-  }
-  const response = await fetch(DATA_SOURCES.sheets.formulaOne2026, {
-    signal,
-    cache: "no-store",
-  });
-  if (!response.ok) throw new Error("Formula 1 questions are unavailable.");
-  return parseFormulaOne2026Questions(await response.text());
-}
 async function loadProgress(signal: AbortSignal): Promise<SeasonProgress> {
   const response = await fetch(
     `${FORMULA_ONE_ENDPOINT.replace(/\/$/, "")}/api/seasons/2026/questions/progress`,
@@ -169,16 +158,26 @@ function ManagerChip({ name }: { name: string }) {
 }
 
 export function FormulaOne2026QuestionsPage() {
+  const context = useQuestionDataset();
+  return <FormulaOneQuestionsForDataset key={context} context={context} />;
+}
+function FormulaOneQuestionsForDataset({
+  context,
+}: {
+  context: FormulaOneQuestionDataset;
+}) {
   const { route, session } = useAppState();
   const client = useQueryClient();
   const [reviewMode, setReviewMode] = useState<QuestionReviewMode>("pending");
-  const [selection, setSelection] = useState("in-progress");
+  const [selection, setSelection] = useState(
+    context === "pretesting" ? "" : "in-progress",
+  );
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const enabled = route === "formula-1-2026-questions";
   const questions = useQuery({
-    queryKey: ["formula-one", 2026, "questions"],
-    queryFn: ({ signal }) => loadQuestions(signal),
+    queryKey: questionDatasetKey(context),
+    queryFn: ({ signal }) => loadQuestionDataset(signal, context),
     enabled,
   });
   const season = useQuery({
@@ -206,11 +205,7 @@ export function FormulaOne2026QuestionsPage() {
   };
   const advanceReview = (number: number) => {
     const latest =
-      client.getQueryData<FormulaOneQuestion[]>([
-        "formula-one",
-        2026,
-        "questions",
-      ]) ||
+      client.getQueryData<FormulaOneQuestion[]>(questionDatasetKey(context)) ||
       questions.data ||
       [];
     setEditing(
@@ -298,7 +293,8 @@ export function FormulaOne2026QuestionsPage() {
           </div>
         ) : null}
       </div>
-      <div className="formula-one-controls">
+      <div className={`formula-one-controls ${styles.datasetControls}`}>
+        <FormulaOneDatasetSelect />
         <FloatingField className="select-control">
           <span>Question</span>
           <select
@@ -395,6 +391,9 @@ export function FormulaOne2026QuestionsPage() {
                       : <strong>{question.answer}</strong>
                     </p>
                   ) : null}
+                  {question.scoringIssue ? (
+                    <p role="status">{question.scoringIssue}</p>
+                  ) : null}
                   {progress ? <ProvisionalResult progress={progress} /> : null}
                 </header>
                 <div>
@@ -440,6 +439,7 @@ export function FormulaOne2026QuestionsPage() {
               <FormulaOneQuestionVerdict
                 key={editing}
                 question={questions.data[index]}
+                context={context}
                 season={season.data}
                 loadingSeason={season.isPending}
                 close={() => setEditing(null)}

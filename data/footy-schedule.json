@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-10T00:58:18.336Z",
+  "generatedAt": "2026-12-11T03:37:40.250Z",
   "schemaVersion": 4,
   "source": "football-data.org + TheSportsDB + Arsenal.com + U.S. Soccer + UEFA.com + iCalendar",
   "updateTracker": {
-    "generatedAt": "2026-12-10T00:58:18.336Z",
-    "attemptedAt": "2026-12-10T00:58:18.336Z",
-    "updatedAt": "2026-12-10T00:58:18.336Z",
-    "oldestTeamUpdatedAt": "2026-12-10T00:58:18.336Z",
+    "generatedAt": "2026-12-11T03:37:40.250Z",
+    "attemptedAt": "2026-12-11T03:37:40.250Z",
+    "updatedAt": "2026-12-11T03:37:40.250Z",
+    "oldestTeamUpdatedAt": "2026-12-11T03:37:40.250Z",
     "competitionCount": 12,
     "competitionFixtureCount": 2317,
     "teamCount": 7,
@@ -44,14 +44,14 @@
     "sync": {
       "status": "synced",
       "rows": 288,
-      "syncedAt": "2026-12-10T00:58:18.336Z",
+      "syncedAt": "2026-12-11T03:37:40.250Z",
       "appended": 0,
       "updated": 288
     }
   },
   "competitionSchedules": [
     {
-      "attemptedAt": "2026-12-10T01:03:51.098Z",
+      "attemptedAt": "2026-12-11T03:43:12.901Z",
       "competition": {
         "code": "PL",
         "followedTeamNames": [
@@ -16323,15 +16323,15 @@
       "notes": [
         "Loaded the full Premier League 2026 schedule (380 matches)."
       ],
-      "previousUpdatedAt": "2026-12-08T21:58:14.969Z",
+      "previousUpdatedAt": "2026-12-10T00:58:18.336Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-10T00:58:18.336Z"
+      "updatedAt": "2026-12-11T03:37:40.250Z"
     },
     {
-      "attemptedAt": "2026-12-10T01:04:22.699Z",
+      "attemptedAt": "2026-12-11T03:43:44.596Z",
       "competition": {
         "category": "",
         "code": "ELC",
@@ -17118,15 +17118,15 @@
       "notes": [
         "Loaded all 15 currently published EFL Cup matches from TheSportsDB."
       ],
-      "previousUpdatedAt": "2026-12-08T21:58:14.969Z",
+      "previousUpdatedAt": "2026-12-10T00:58:18.336Z",
       "sources": [
         "TheSportsDB"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-10T00:58:18.336Z"
+      "updatedAt": "2026-12-11T03:37:40.250Z"
     },
     {
-      "attemptedAt": "2026-12-10T01:04:03.713Z",
+      "attemptedAt": "2026-12-11T03:43:25.454Z",
       "competition": {
         "code": "CL",
         "followedTeamNames": [
@@ -24000,15 +24000,15 @@
       "notes": [
         "Loaded the full UEFA Champions League 2026 schedule (144 matches)."
       ],
-      "previousUpdatedAt": "2026-12-08T21:58:14.969Z",
+      "previousUpdatedAt": "2026-12-10T00:58:18.336Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-10T00:58:18.336Z"
+      "updatedAt": "2026-12-11T03:37:40.250Z"
     },
     {
-      "attemptedAt": "2026-12-10T01:04:11.146Z",
+      "attemptedAt": "2026-12-11T03:43:31.993Z",
       "competition": {
         "code": "PD",
         "followedTeamNames": [
@@ -40172,15 +40172,15 @@
       "notes": [
         "Loaded the full Primera Division 2026 schedule (380 matches)."
       ],
-      "previousUpdatedAt": "2026-12-08T21:58:14.969Z",
+      "previousUpdatedAt": "2026-12-10T00:58:18.336Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-10T00:58:18.336Z"
+      "updatedAt": "2026-12-11T03:37:40.250Z"
     },
     {
-      "attemptedAt": "2026-12-10T01:04:17.434Z",
+      "attemptedAt": "2026-12-11T03:43:39.002Z",
       "competition": {
         "code": "ELC",
         "followedTeamNames": [
@@ -64113,15 +64113,15 @@
       "notes": [
         "Loaded the full Championship 2026 schedule (552 matches)."
       ],
-      "previousUpdatedAt": "2026-12-08T21:58:14.969Z",
+      "previousUpdatedAt": "2026-12-10T00:58:18.336Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-10T00:58:18.336Z"
+      "updatedAt": "2026-12-11T03:37:40.250Z"
     },
     {
-      "attemptedAt": "2026-12-10T01:04:29.172Z",
+      "attemptedAt": "2026-12-11T03:43:51.082Z",
       "competition": {
         "category": "",
         "code": "SDE",
@@ -64226,15 +64226,15 @@
       "notes": [
         "Loaded all 2 currently published Supercopa de España matches from TheSportsDB."
       ],
-      "previousUpdatedAt": "2026-12-08T21:58:14.969Z",
+      "previousUpdatedAt": "2026-12-10T00:58:18.336Z",
       "sources": [
         "TheSportsDB"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-10T00:58:18.336Z"
+      "updatedAt": "2026-12-11T03:37:40.250Z"
     },
     {
-      "attemptedAt": "2026-12-10T01:04:29.173Z",
+      "attemptedAt": "2026-12-11T03:43:51.083Z",
       "competition": {
         "category": "international",
         "code": "INT-FRIENDLY",
@@ -64689,16 +64689,16 @@
       "notes": [
         "Preserved 10 USMNT and USWNT international friendlies."
       ],
-      "previousUpdatedAt": "2026-12-08T21:58:14.969Z",
+      "previousUpdatedAt": "2026-12-10T00:58:18.336Z",
       "sources": [
         "TheSportsDB",
         "U.S. Soccer"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-10T00:58:18.336Z"
+      "updatedAt": "2026-12-11T03:37:40.250Z"
     },
     {
-      "attemptedAt": "2026-12-10T01:04:29.173Z",
+      "attemptedAt": "2026-12-11T03:43:51.083Z",
       "competition": {
         "category": "international",
         "code": "UNL",
@@ -70022,15 +70022,15 @@
       "notes": [
         "Loaded all 156 published UEFA Nations League matches from UEFA.com."
       ],
-      "previousUpdatedAt": "2026-12-08T21:58:14.969Z",
+      "previousUpdatedAt": "2026-12-10T00:58:18.336Z",
       "sources": [
         "UEFA.com"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-10T00:58:18.336Z"
+      "updatedAt": "2026-12-11T03:37:40.250Z"
     },
     {
-      "attemptedAt": "2026-12-10T01:04:42.293Z",
+      "attemptedAt": "2026-12-11T03:44:04.184Z",
       "competition": {
         "code": "MLS",
         "followedTeamNames": [
@@ -88036,15 +88036,15 @@
       "notes": [
         "Loaded the full available MLS schedule (510 matches)."
       ],
-      "previousUpdatedAt": "2026-12-08T21:58:14.969Z",
+      "previousUpdatedAt": "2026-12-10T00:58:18.336Z",
       "sources": [
         "iCalendar"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-10T00:58:18.336Z"
+      "updatedAt": "2026-12-11T03:37:40.250Z"
     },
     {
-      "attemptedAt": "2026-12-10T01:04:42.298Z",
+      "attemptedAt": "2026-12-11T03:44:04.188Z",
       "competition": {
         "code": "",
         "followedTeamNames": [
@@ -90803,15 +90803,15 @@
       "notes": [
         "Loaded the full available U.S. Open Cup schedule (78 matches)."
       ],
-      "previousUpdatedAt": "2026-12-08T21:58:14.969Z",
+      "previousUpdatedAt": "2026-12-10T00:58:18.336Z",
       "sources": [
         "iCalendar"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-10T00:58:18.336Z"
+      "updatedAt": "2026-12-11T03:37:40.250Z"
     },
     {
-      "attemptedAt": "2026-12-10T01:04:42.301Z",
+      "attemptedAt": "2026-12-11T03:44:04.191Z",
       "competition": {
         "code": "",
         "followedTeamNames": [
@@ -93015,15 +93015,15 @@
       "notes": [
         "Loaded the full available Leagues Cup schedule (62 matches)."
       ],
-      "previousUpdatedAt": "2026-12-08T21:58:14.969Z",
+      "previousUpdatedAt": "2026-12-10T00:58:18.336Z",
       "sources": [
         "iCalendar"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-10T00:58:18.336Z"
+      "updatedAt": "2026-12-11T03:37:40.250Z"
     },
     {
-      "attemptedAt": "2026-12-10T01:04:42.302Z",
+      "attemptedAt": "2026-12-11T03:44:04.191Z",
       "competition": {
         "code": "",
         "followedTeamNames": [
@@ -93084,7 +93084,7 @@
             "eventId": "401933535",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261119&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000acq",
@@ -93142,7 +93142,7 @@
             "eventId": "401933555",
             "reportedStatus": "STATUS_FINAL_PEN",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261119&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000acp",
@@ -93200,7 +93200,7 @@
             "eventId": "401933733",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261121&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000ade",
@@ -93258,7 +93258,7 @@
             "eventId": "401933732",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261121&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000acu",
@@ -93318,7 +93318,7 @@
             "eventId": "401933739",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261121&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           }
         },
         {
@@ -93364,7 +93364,7 @@
             "eventId": "401933731",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261122&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000ad8",
@@ -93459,7 +93459,7 @@
             "eventId": "401933729",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261122&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000acr",
@@ -93552,7 +93552,7 @@
             "eventId": "401933738",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261124&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000ad4",
@@ -93612,7 +93612,7 @@
             "eventId": "401933727",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261127&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           }
         },
         {
@@ -93658,7 +93658,7 @@
             "eventId": "401933725",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261127&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000acs",
@@ -93753,7 +93753,7 @@
             "eventId": "401933724",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261128&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000ad6",
@@ -93811,7 +93811,7 @@
             "eventId": "401933723",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261128&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000adf",
@@ -93869,7 +93869,7 @@
             "eventId": "401933722",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261128&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000ad9",
@@ -93962,7 +93962,7 @@
             "eventId": "401933721",
             "reportedStatus": "STATUS_FINAL_PEN",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261128&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000acv",
@@ -94020,7 +94020,7 @@
             "eventId": "401933719",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261202&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000adg",
@@ -94113,7 +94113,7 @@
             "eventId": "401933715",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261202&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000ad7",
@@ -94171,7 +94171,7 @@
             "eventId": "401937601",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261205&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000adn",
@@ -94266,7 +94266,7 @@
             "eventId": "401937600",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261206&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000adl",
@@ -94324,7 +94324,7 @@
             "eventId": "401937447",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261206&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000adk",
@@ -94450,12 +94450,12 @@
       "notes": [
         "Loaded the full available MLS - Cup Playoffs schedule (28 matches)."
       ],
-      "previousUpdatedAt": "2026-12-08T21:58:14.969Z",
+      "previousUpdatedAt": "2026-12-10T00:58:18.336Z",
       "sources": [
         "iCalendar"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-10T00:58:18.336Z"
+      "updatedAt": "2026-12-11T03:37:40.250Z"
     }
   ],
   "teamCatalog": [
@@ -100284,9 +100284,9 @@
   ],
   "teamSchedules": [
     {
-      "attemptedAt": "2026-12-10T00:58:18.336Z",
-      "updatedAt": "2026-12-10T00:58:18.336Z",
-      "previousUpdatedAt": "2026-12-08T21:58:14.969Z",
+      "attemptedAt": "2026-12-11T03:37:40.250Z",
+      "updatedAt": "2026-12-11T03:37:40.250Z",
+      "previousUpdatedAt": "2026-12-10T00:58:18.336Z",
       "status": "updated",
       "team": {
         "badge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
@@ -102670,19 +102670,19 @@
         }
       ],
       "notes": [
-        "Loaded 32 all-status matches from 2026-11-10 through 2027-12-10.",
+        "Loaded 32 all-status matches from 2026-11-11 through 2027-12-11.",
         "Running competitions: Premier League (PL), Football League Cup (FLC), UEFA Champions League (CL).",
         "Loaded 1 TheSportsDB team-upcoming matches and 0 league-season matches.",
         "Loaded 33 Arsenal.com fixtures from monthly GraphQL windows.",
-        "Loaded 31 iCalendar fixtures from 2026-07-01 through 2027-12-10.",
+        "Loaded 31 iCalendar fixtures from 2026-07-01 through 2027-12-11.",
         "Preserved 21 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-10T00:58:18.336Z",
-      "updatedAt": "2026-12-10T00:58:18.336Z",
-      "previousUpdatedAt": "2026-12-08T21:58:14.969Z",
+      "attemptedAt": "2026-12-11T03:37:40.250Z",
+      "updatedAt": "2026-12-11T03:37:40.250Z",
+      "previousUpdatedAt": "2026-12-10T00:58:18.336Z",
       "status": "updated",
       "team": {
         "badge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
@@ -104982,18 +104982,18 @@
         }
       ],
       "notes": [
-        "Loaded 30 all-status matches from 2026-11-10 through 2027-12-10.",
+        "Loaded 30 all-status matches from 2026-11-11 through 2027-12-11.",
         "Running competitions: Primera Division (PD), UEFA Champions League (CL).",
         "Loaded 1 TheSportsDB team-upcoming matches and 1 league-season matches.",
-        "Loaded 31 iCalendar fixtures from 2026-07-01 through 2027-12-10.",
+        "Loaded 31 iCalendar fixtures from 2026-07-01 through 2027-12-11.",
         "Preserved 21 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-10T00:58:18.336Z",
-      "updatedAt": "2026-12-10T00:58:18.336Z",
-      "previousUpdatedAt": "2026-12-08T21:58:14.969Z",
+      "attemptedAt": "2026-12-11T03:37:40.250Z",
+      "updatedAt": "2026-12-11T03:37:40.250Z",
+      "previousUpdatedAt": "2026-12-10T00:58:18.336Z",
       "status": "updated",
       "team": {
         "badge": "https://r2.thesportsdb.com/images/media/team/badge/ezpymt1675092551.png",
@@ -107132,18 +107132,18 @@
         }
       ],
       "notes": [
-        "Loaded 31 all-status matches from 2026-11-10 through 2027-12-10.",
+        "Loaded 31 all-status matches from 2026-11-11 through 2027-12-11.",
         "Running competitions: Championship (ELC), Football League Cup (FLC).",
         "Loaded 1 TheSportsDB team-upcoming matches and 0 league-season matches.",
-        "Loaded 31 iCalendar fixtures from 2026-07-01 through 2027-12-10.",
+        "Loaded 31 iCalendar fixtures from 2026-07-01 through 2027-12-11.",
         "Preserved 19 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-10T00:58:18.336Z",
-      "updatedAt": "2026-12-10T00:58:18.336Z",
-      "previousUpdatedAt": "2026-12-08T21:58:14.969Z",
+      "attemptedAt": "2026-12-11T03:37:40.250Z",
+      "updatedAt": "2026-12-11T03:37:40.250Z",
+      "previousUpdatedAt": "2026-12-10T00:58:18.336Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/usmnt.svg",
@@ -107379,9 +107379,9 @@
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-10T00:58:18.336Z",
-      "updatedAt": "2026-12-10T00:58:18.336Z",
-      "previousUpdatedAt": "2026-12-08T21:58:14.969Z",
+      "attemptedAt": "2026-12-11T03:37:40.250Z",
+      "updatedAt": "2026-12-11T03:37:40.250Z",
+      "previousUpdatedAt": "2026-12-10T00:58:18.336Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/uswnt.svg",
@@ -107816,9 +107816,9 @@
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-10T00:58:18.336Z",
-      "updatedAt": "2026-12-10T00:58:18.336Z",
-      "previousUpdatedAt": "2026-12-08T21:58:14.969Z",
+      "attemptedAt": "2026-12-11T03:37:40.250Z",
+      "updatedAt": "2026-12-11T03:37:40.250Z",
+      "previousUpdatedAt": "2026-12-10T00:58:18.336Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/charlotte-fc.svg",
@@ -109128,15 +109128,15 @@
       "notes": [
         "Skipped football-data.org; no provider team ID configured.",
         "Skipped TheSportsDB; no SportDB Team ID configured.",
-        "Loaded 14 iCalendar fixtures from 2026-01-01 through 2027-12-10.",
+        "Loaded 14 iCalendar fixtures from 2026-01-01 through 2027-12-11.",
         "Preserved 20 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-10T00:58:18.336Z",
-      "updatedAt": "2026-12-10T00:58:18.336Z",
-      "previousUpdatedAt": "2026-12-08T21:58:14.969Z",
+      "attemptedAt": "2026-12-11T03:37:40.250Z",
+      "updatedAt": "2026-12-11T03:37:40.250Z",
+      "previousUpdatedAt": "2026-12-10T00:58:18.336Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/inter-miami-cf.webp",
@@ -110186,7 +110186,7 @@
             "eventId": "401933739",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261121&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           }
         },
         {
@@ -110231,7 +110231,7 @@
             "eventId": "401933727",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261127&limit=100",
-            "checkedAt": "2026-12-10T00:58:18.336Z"
+            "checkedAt": "2026-12-11T03:37:40.250Z"
           },
           "lastSeen": ""
         }
@@ -110239,7 +110239,7 @@
       "notes": [
         "Skipped football-data.org; no provider team ID configured.",
         "Skipped TheSportsDB; no SportDB Team ID configured.",
-        "Loaded 11 iCalendar fixtures from 2026-01-01 through 2027-12-10.",
+        "Loaded 11 iCalendar fixtures from 2026-01-01 through 2027-12-11.",
         "Preserved 17 registered fixtures that were not returned by providers this run."
       ],
       "errors": []

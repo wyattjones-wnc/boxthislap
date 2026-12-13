@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-12T03:28:48.242Z",
+  "generatedAt": "2026-12-13T02:05:15.146Z",
   "schemaVersion": 4,
   "source": "football-data.org + TheSportsDB + Arsenal.com + U.S. Soccer + UEFA.com + iCalendar",
   "updateTracker": {
-    "generatedAt": "2026-12-12T03:28:48.242Z",
-    "attemptedAt": "2026-12-12T03:28:48.242Z",
-    "updatedAt": "2026-12-12T03:28:48.242Z",
-    "oldestTeamUpdatedAt": "2026-12-12T03:28:48.242Z",
+    "generatedAt": "2026-12-13T02:05:15.146Z",
+    "attemptedAt": "2026-12-13T02:05:15.146Z",
+    "updatedAt": "2026-12-13T02:05:15.146Z",
+    "oldestTeamUpdatedAt": "2026-12-13T02:05:15.146Z",
     "competitionCount": 12,
     "competitionFixtureCount": 2317,
     "teamCount": 7,
-    "fixtureCount": 241,
+    "fixtureCount": 242,
     "statuses": {
       "updated": 7
     }
@@ -40,18 +40,18 @@
     }
   ],
   "footyMatchRegistry": {
-    "matchCount": 291,
+    "matchCount": 292,
     "sync": {
       "status": "synced",
-      "rows": 291,
-      "syncedAt": "2026-12-12T03:28:48.242Z",
-      "appended": 3,
-      "updated": 288
+      "rows": 292,
+      "syncedAt": "2026-12-13T02:05:15.146Z",
+      "appended": 1,
+      "updated": 291
     }
   },
   "competitionSchedules": [
     {
-      "attemptedAt": "2026-12-12T03:34:21.960Z",
+      "attemptedAt": "2026-12-13T02:10:47.938Z",
       "competition": {
         "code": "PL",
         "followedTeamNames": [
@@ -7363,8 +7363,11 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "TIMED",
-          "finalResult": null,
+          "status": "FINISHED",
+          "finalResult": {
+            "homeScore": "0",
+            "awayScore": "3"
+          },
           "time": "15:00:00",
           "timestamp": "2026-12-12T15:00:00Z",
           "venue": "",
@@ -7377,7 +7380,19 @@
           "teamId": "",
           "teamName": "",
           "homeTeamId": "team:ipswich-town-fc",
-          "awayTeamId": "team:newcastle-united-fc"
+          "awayTeamId": "team:newcastle-united-fc",
+          "matchNote": {
+            "matchId": "footy_comp_football_data_org_560686",
+            "homeScore": "0",
+            "awayScore": "3",
+            "kit": "",
+            "followGoalAssists": [],
+            "opponentGoalAssists": [],
+            "note": "",
+            "highlightLink": "",
+            "revision": 1,
+            "updatedAt": "2026-12-13 02:14:04"
+          }
         },
         {
           "away": "Leeds United FC",
@@ -7400,8 +7415,11 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "TIMED",
-          "finalResult": null,
+          "status": "FINISHED",
+          "finalResult": {
+            "homeScore": "0",
+            "awayScore": "0"
+          },
           "time": "15:00:00",
           "timestamp": "2026-12-12T15:00:00Z",
           "venue": "",
@@ -7414,7 +7432,19 @@
           "teamId": "",
           "teamName": "",
           "homeTeamId": "team:liverpool-fc",
-          "awayTeamId": "team:leeds-united-fc"
+          "awayTeamId": "team:leeds-united-fc",
+          "matchNote": {
+            "matchId": "footy_comp_football_data_org_560690",
+            "homeScore": "0",
+            "awayScore": "0",
+            "kit": "",
+            "followGoalAssists": [],
+            "opponentGoalAssists": [],
+            "note": "",
+            "highlightLink": "",
+            "revision": 1,
+            "updatedAt": "2026-12-13 02:14:04"
+          }
         },
         {
           "away": "Brentford FC",
@@ -7437,8 +7467,11 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "TIMED",
-          "finalResult": null,
+          "status": "FINISHED",
+          "finalResult": {
+            "homeScore": "0",
+            "awayScore": "2"
+          },
           "time": "15:00:00",
           "timestamp": "2026-12-12T15:00:00Z",
           "venue": "",
@@ -7451,7 +7484,19 @@
           "teamId": "",
           "teamName": "",
           "homeTeamId": "team:fulham-fc",
-          "awayTeamId": "team:brentford-fc"
+          "awayTeamId": "team:brentford-fc",
+          "matchNote": {
+            "matchId": "footy_comp_football_data_org_560691",
+            "homeScore": "0",
+            "awayScore": "2",
+            "kit": "",
+            "followGoalAssists": [],
+            "opponentGoalAssists": [],
+            "note": "",
+            "highlightLink": "",
+            "revision": 1,
+            "updatedAt": "2026-12-13 02:14:04"
+          }
         },
         {
           "away": "Chelsea FC",
@@ -7474,8 +7519,11 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "TIMED",
-          "finalResult": null,
+          "status": "FINISHED",
+          "finalResult": {
+            "homeScore": "3",
+            "awayScore": "3"
+          },
           "time": "17:30:00",
           "timestamp": "2026-12-12T17:30:00Z",
           "venue": "",
@@ -7488,7 +7536,19 @@
           "teamId": "",
           "teamName": "",
           "homeTeamId": "team:manchester-city-fc",
-          "awayTeamId": "team:chelsea-fc"
+          "awayTeamId": "team:chelsea-fc",
+          "matchNote": {
+            "matchId": "footy_comp_football_data_org_560689",
+            "homeScore": "3",
+            "awayScore": "3",
+            "kit": "",
+            "followGoalAssists": [],
+            "opponentGoalAssists": [],
+            "note": "",
+            "highlightLink": "",
+            "revision": 1,
+            "updatedAt": "2026-12-13 02:14:05"
+          }
         },
         {
           "away": "Nottingham Forest FC",
@@ -16323,15 +16383,15 @@
       "notes": [
         "Loaded the full Premier League 2026 schedule (380 matches)."
       ],
-      "previousUpdatedAt": "2026-12-11T03:37:40.250Z",
+      "previousUpdatedAt": "2026-12-12T03:28:48.242Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-12T03:28:48.242Z"
+      "updatedAt": "2026-12-13T02:05:15.146Z"
     },
     {
-      "attemptedAt": "2026-12-12T03:34:52.471Z",
+      "attemptedAt": "2026-12-13T02:11:19.401Z",
       "competition": {
         "category": "",
         "code": "ELC",
@@ -17118,15 +17178,15 @@
       "notes": [
         "Loaded all 15 currently published EFL Cup matches from TheSportsDB."
       ],
-      "previousUpdatedAt": "2026-12-11T03:37:40.250Z",
+      "previousUpdatedAt": "2026-12-12T03:28:48.242Z",
       "sources": [
         "TheSportsDB"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-12T03:28:48.242Z"
+      "updatedAt": "2026-12-13T02:05:15.146Z"
     },
     {
-      "attemptedAt": "2026-12-12T03:34:33.290Z",
+      "attemptedAt": "2026-12-13T02:11:00.173Z",
       "competition": {
         "code": "CL",
         "followedTeamNames": [
@@ -24000,15 +24060,15 @@
       "notes": [
         "Loaded the full UEFA Champions League 2026 schedule (144 matches)."
       ],
-      "previousUpdatedAt": "2026-12-11T03:37:40.250Z",
+      "previousUpdatedAt": "2026-12-12T03:28:48.242Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-12T03:28:48.242Z"
+      "updatedAt": "2026-12-13T02:05:15.146Z"
     },
     {
-      "attemptedAt": "2026-12-12T03:34:40.311Z",
+      "attemptedAt": "2026-12-13T02:11:06.806Z",
       "competition": {
         "code": "PD",
         "followedTeamNames": [
@@ -31663,13 +31723,6 @@
           "teamName": "",
           "homeTeamId": "team:elche-cf",
           "awayTeamId": "team:sevilla-fc",
-          "resultVerification": {
-            "source": "ESPN",
-            "eventId": "401882773",
-            "reportedStatus": "STATUS_FULL_TIME",
-            "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261211&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
-          },
           "matchNote": {
             "matchId": "footy_comp_football_data_org_564783",
             "homeScore": "0",
@@ -31704,8 +31757,11 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "TIMED",
-          "finalResult": null,
+          "status": "FINISHED",
+          "finalResult": {
+            "homeScore": "3",
+            "awayScore": "3"
+          },
           "time": "13:00:00",
           "timestamp": "2026-12-12T13:00:00Z",
           "venue": "",
@@ -31718,7 +31774,19 @@
           "teamId": "",
           "teamName": "",
           "homeTeamId": "team:levante-ud",
-          "awayTeamId": "team:deportivo-alaves"
+          "awayTeamId": "team:deportivo-alaves",
+          "matchNote": {
+            "matchId": "footy_comp_football_data_org_564782",
+            "homeScore": "3",
+            "awayScore": "3",
+            "kit": "",
+            "followGoalAssists": [],
+            "opponentGoalAssists": [],
+            "note": "",
+            "highlightLink": "",
+            "revision": 1,
+            "updatedAt": "2026-12-13 02:14:32"
+          }
         },
         {
           "away": "Rayo Vallecano de Madrid",
@@ -31741,8 +31809,11 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "TIMED",
-          "finalResult": null,
+          "status": "FINISHED",
+          "finalResult": {
+            "homeScore": "2",
+            "awayScore": "0"
+          },
           "time": "15:15:00",
           "timestamp": "2026-12-12T15:15:00Z",
           "venue": "",
@@ -31755,7 +31826,19 @@
           "teamId": "",
           "teamName": "",
           "homeTeamId": "team:villarreal-cf",
-          "awayTeamId": "team:rayo-vallecano-de-madrid"
+          "awayTeamId": "team:rayo-vallecano-de-madrid",
+          "matchNote": {
+            "matchId": "footy_comp_football_data_org_564784",
+            "homeScore": "2",
+            "awayScore": "0",
+            "kit": "",
+            "followGoalAssists": [],
+            "opponentGoalAssists": [],
+            "note": "",
+            "highlightLink": "",
+            "revision": 1,
+            "updatedAt": "2026-12-13 02:14:32"
+          }
         },
         {
           "away": "FC Barcelona",
@@ -31780,8 +31863,11 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "TIMED",
-          "finalResult": null,
+          "status": "FINISHED",
+          "finalResult": {
+            "homeScore": "0",
+            "awayScore": "6"
+          },
           "time": "17:30:00",
           "timestamp": "2026-12-12T17:30:00Z",
           "venue": "",
@@ -31819,8 +31905,11 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "TIMED",
-          "finalResult": null,
+          "status": "FINISHED",
+          "finalResult": {
+            "homeScore": "1",
+            "awayScore": "1"
+          },
           "time": "20:00:00",
           "timestamp": "2026-12-12T20:00:00Z",
           "venue": "",
@@ -31833,7 +31922,19 @@
           "teamId": "",
           "teamName": "",
           "homeTeamId": "team:real-betis-balompie",
-          "awayTeamId": "team:real-racing-club-de-santander"
+          "awayTeamId": "team:real-racing-club-de-santander",
+          "matchNote": {
+            "matchId": "footy_comp_football_data_org_564785",
+            "homeScore": "1",
+            "awayScore": "1",
+            "kit": "",
+            "followGoalAssists": [],
+            "opponentGoalAssists": [],
+            "note": "",
+            "highlightLink": "",
+            "revision": 1,
+            "updatedAt": "2026-12-13 02:14:32"
+          }
         },
         {
           "away": "Valencia CF",
@@ -40194,15 +40295,15 @@
       "notes": [
         "Loaded the full Primera Division 2026 schedule (380 matches)."
       ],
-      "previousUpdatedAt": "2026-12-11T03:37:40.250Z",
+      "previousUpdatedAt": "2026-12-12T03:28:48.242Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-12T03:28:48.242Z"
+      "updatedAt": "2026-12-13T02:05:15.146Z"
     },
     {
-      "attemptedAt": "2026-12-12T03:34:47.079Z",
+      "attemptedAt": "2026-12-13T02:11:13.831Z",
       "competition": {
         "code": "ELC",
         "followedTeamNames": [
@@ -52573,8 +52674,11 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "SCHEDULED",
-          "finalResult": null,
+          "status": "FINISHED",
+          "finalResult": {
+            "homeScore": "1",
+            "awayScore": "3"
+          },
           "time": "12:30:00",
           "timestamp": "2026-12-12T12:30:00Z",
           "venue": "",
@@ -52587,7 +52691,19 @@
           "teamId": "",
           "teamName": "",
           "homeTeamId": "team:preston-north-end-fc",
-          "awayTeamId": "team:middlesbrough-fc"
+          "awayTeamId": "team:middlesbrough-fc",
+          "matchNote": {
+            "matchId": "footy_comp_football_data_org_562003",
+            "homeScore": "1",
+            "awayScore": "3",
+            "kit": "",
+            "followGoalAssists": [],
+            "opponentGoalAssists": [],
+            "note": "",
+            "highlightLink": "",
+            "revision": 1,
+            "updatedAt": "2026-12-13 02:14:58"
+          }
         },
         {
           "away": "Watford FC",
@@ -52610,8 +52726,11 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "SCHEDULED",
-          "finalResult": null,
+          "status": "FINISHED",
+          "finalResult": {
+            "homeScore": "3",
+            "awayScore": "2"
+          },
           "time": "12:30:00",
           "timestamp": "2026-12-12T12:30:00Z",
           "venue": "",
@@ -52624,7 +52743,19 @@
           "teamId": "",
           "teamName": "",
           "homeTeamId": "team:queens-park-rangers-fc",
-          "awayTeamId": "team:watford-fc"
+          "awayTeamId": "team:watford-fc",
+          "matchNote": {
+            "matchId": "footy_comp_football_data_org_562004",
+            "homeScore": "3",
+            "awayScore": "2",
+            "kit": "",
+            "followGoalAssists": [],
+            "opponentGoalAssists": [],
+            "note": "",
+            "highlightLink": "",
+            "revision": 1,
+            "updatedAt": "2026-12-13 02:14:58"
+          }
         },
         {
           "away": "West Bromwich Albion FC",
@@ -52647,8 +52778,11 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "SCHEDULED",
-          "finalResult": null,
+          "status": "FINISHED",
+          "finalResult": {
+            "homeScore": "1",
+            "awayScore": "0"
+          },
           "time": "12:30:00",
           "timestamp": "2026-12-12T12:30:00Z",
           "venue": "",
@@ -52661,7 +52795,19 @@
           "teamId": "",
           "teamName": "",
           "homeTeamId": "team:stoke-city-fc",
-          "awayTeamId": "team:west-bromwich-albion-fc"
+          "awayTeamId": "team:west-bromwich-albion-fc",
+          "matchNote": {
+            "matchId": "footy_comp_football_data_org_562005",
+            "homeScore": "1",
+            "awayScore": "0",
+            "kit": "",
+            "followGoalAssists": [],
+            "opponentGoalAssists": [],
+            "note": "",
+            "highlightLink": "",
+            "revision": 1,
+            "updatedAt": "2026-12-13 02:14:58"
+          }
         },
         {
           "away": "Swansea City AFC",
@@ -52684,8 +52830,11 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "SCHEDULED",
-          "finalResult": null,
+          "status": "FINISHED",
+          "finalResult": {
+            "homeScore": "1",
+            "awayScore": "1"
+          },
           "time": "15:00:00",
           "timestamp": "2026-12-12T15:00:00Z",
           "venue": "",
@@ -52698,7 +52847,19 @@
           "teamId": "",
           "teamName": "",
           "homeTeamId": "team:charlton-athletic-fc",
-          "awayTeamId": "team:swansea-city-afc"
+          "awayTeamId": "team:swansea-city-afc",
+          "matchNote": {
+            "matchId": "footy_comp_football_data_org_562001",
+            "homeScore": "1",
+            "awayScore": "1",
+            "kit": "",
+            "followGoalAssists": [],
+            "opponentGoalAssists": [],
+            "note": "",
+            "highlightLink": "",
+            "revision": 1,
+            "updatedAt": "2026-12-13 02:14:58"
+          }
         },
         {
           "away": "Bristol City FC",
@@ -52721,8 +52882,11 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "SCHEDULED",
-          "finalResult": null,
+          "status": "FINISHED",
+          "finalResult": {
+            "homeScore": "2",
+            "awayScore": "0"
+          },
           "time": "15:00:00",
           "timestamp": "2026-12-12T15:00:00Z",
           "venue": "",
@@ -52735,7 +52899,19 @@
           "teamId": "",
           "teamName": "",
           "homeTeamId": "team:west-ham-united-fc",
-          "awayTeamId": "team:bristol-city-fc"
+          "awayTeamId": "team:bristol-city-fc",
+          "matchNote": {
+            "matchId": "footy_comp_football_data_org_562002",
+            "homeScore": "2",
+            "awayScore": "0",
+            "kit": "",
+            "followGoalAssists": [],
+            "opponentGoalAssists": [],
+            "note": "",
+            "highlightLink": "",
+            "revision": 1,
+            "updatedAt": "2026-12-13 02:14:58"
+          }
         },
         {
           "away": "Derby County FC",
@@ -52758,8 +52934,11 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "SCHEDULED",
-          "finalResult": null,
+          "status": "FINISHED",
+          "finalResult": {
+            "homeScore": "0",
+            "awayScore": "1"
+          },
           "time": "15:00:00",
           "timestamp": "2026-12-12T15:00:00Z",
           "venue": "",
@@ -52772,7 +52951,19 @@
           "teamId": "",
           "teamName": "",
           "homeTeamId": "team:blackburn-rovers-fc",
-          "awayTeamId": "team:derby-county-fc"
+          "awayTeamId": "team:derby-county-fc",
+          "matchNote": {
+            "matchId": "footy_comp_football_data_org_562008",
+            "homeScore": "0",
+            "awayScore": "1",
+            "kit": "",
+            "followGoalAssists": [],
+            "opponentGoalAssists": [],
+            "note": "",
+            "highlightLink": "",
+            "revision": 1,
+            "updatedAt": "2026-12-13 02:14:58"
+          }
         },
         {
           "away": "Birmingham City FC",
@@ -52795,8 +52986,11 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "SCHEDULED",
-          "finalResult": null,
+          "status": "FINISHED",
+          "finalResult": {
+            "homeScore": "0",
+            "awayScore": "1"
+          },
           "time": "15:00:00",
           "timestamp": "2026-12-12T15:00:00Z",
           "venue": "",
@@ -52809,7 +53003,19 @@
           "teamId": "",
           "teamName": "",
           "homeTeamId": "team:portsmouth-fc",
-          "awayTeamId": "team:birmingham-city-fc"
+          "awayTeamId": "team:birmingham-city-fc",
+          "matchNote": {
+            "matchId": "footy_comp_football_data_org_562009",
+            "homeScore": "0",
+            "awayScore": "1",
+            "kit": "",
+            "followGoalAssists": [],
+            "opponentGoalAssists": [],
+            "note": "",
+            "highlightLink": "",
+            "revision": 1,
+            "updatedAt": "2026-12-13 02:14:59"
+          }
         },
         {
           "away": "Burnley FC",
@@ -52832,8 +53038,11 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "SCHEDULED",
-          "finalResult": null,
+          "status": "FINISHED",
+          "finalResult": {
+            "homeScore": "3",
+            "awayScore": "0"
+          },
           "time": "15:00:00",
           "timestamp": "2026-12-12T15:00:00Z",
           "venue": "",
@@ -52846,7 +53055,19 @@
           "teamId": "",
           "teamName": "",
           "homeTeamId": "team:sheffield-united-fc",
-          "awayTeamId": "team:burnley-fc"
+          "awayTeamId": "team:burnley-fc",
+          "matchNote": {
+            "matchId": "footy_comp_football_data_org_562010",
+            "homeScore": "3",
+            "awayScore": "0",
+            "kit": "",
+            "followGoalAssists": [],
+            "opponentGoalAssists": [],
+            "note": "",
+            "highlightLink": "",
+            "revision": 1,
+            "updatedAt": "2026-12-13 02:14:59"
+          }
         },
         {
           "away": "Millwall FC",
@@ -52869,8 +53090,11 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "SCHEDULED",
-          "finalResult": null,
+          "status": "FINISHED",
+          "finalResult": {
+            "homeScore": "1",
+            "awayScore": "1"
+          },
           "time": "15:00:00",
           "timestamp": "2026-12-12T15:00:00Z",
           "venue": "",
@@ -52883,7 +53107,19 @@
           "teamId": "",
           "teamName": "",
           "homeTeamId": "team:wolverhampton-wanderers-fc",
-          "awayTeamId": "team:millwall-fc"
+          "awayTeamId": "team:millwall-fc",
+          "matchNote": {
+            "matchId": "footy_comp_football_data_org_562011",
+            "homeScore": "1",
+            "awayScore": "1",
+            "kit": "",
+            "followGoalAssists": [],
+            "opponentGoalAssists": [],
+            "note": "",
+            "highlightLink": "",
+            "revision": 1,
+            "updatedAt": "2026-12-13 02:14:59"
+          }
         },
         {
           "away": "Southampton FC",
@@ -52906,8 +53142,11 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "SCHEDULED",
-          "finalResult": null,
+          "status": "FINISHED",
+          "finalResult": {
+            "homeScore": "4",
+            "awayScore": "1"
+          },
           "time": "15:00:00",
           "timestamp": "2026-12-12T15:00:00Z",
           "venue": "",
@@ -52920,7 +53159,19 @@
           "teamId": "",
           "teamName": "",
           "homeTeamId": "team:cardiff-city-fc",
-          "awayTeamId": "team:southampton-fc"
+          "awayTeamId": "team:southampton-fc",
+          "matchNote": {
+            "matchId": "footy_comp_football_data_org_562012",
+            "homeScore": "4",
+            "awayScore": "1",
+            "kit": "",
+            "followGoalAssists": [],
+            "opponentGoalAssists": [],
+            "note": "",
+            "highlightLink": "",
+            "revision": 1,
+            "updatedAt": "2026-12-13 02:14:59"
+          }
         },
         {
           "away": "Norwich City FC",
@@ -64139,15 +64390,15 @@
       "notes": [
         "Loaded the full Championship 2026 schedule (552 matches)."
       ],
-      "previousUpdatedAt": "2026-12-11T03:37:40.250Z",
+      "previousUpdatedAt": "2026-12-12T03:28:48.242Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-12T03:28:48.242Z"
+      "updatedAt": "2026-12-13T02:05:15.146Z"
     },
     {
-      "attemptedAt": "2026-12-12T03:34:58.932Z",
+      "attemptedAt": "2026-12-13T02:11:25.840Z",
       "competition": {
         "category": "",
         "code": "SDE",
@@ -64252,15 +64503,15 @@
       "notes": [
         "Loaded all 2 currently published Supercopa de España matches from TheSportsDB."
       ],
-      "previousUpdatedAt": "2026-12-11T03:37:40.250Z",
+      "previousUpdatedAt": "2026-12-12T03:28:48.242Z",
       "sources": [
         "TheSportsDB"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-12T03:28:48.242Z"
+      "updatedAt": "2026-12-13T02:05:15.146Z"
     },
     {
-      "attemptedAt": "2026-12-12T03:34:58.934Z",
+      "attemptedAt": "2026-12-13T02:11:25.842Z",
       "competition": {
         "category": "international",
         "code": "INT-FRIENDLY",
@@ -64715,16 +64966,16 @@
       "notes": [
         "Preserved 10 USMNT and USWNT international friendlies."
       ],
-      "previousUpdatedAt": "2026-12-11T03:37:40.250Z",
+      "previousUpdatedAt": "2026-12-12T03:28:48.242Z",
       "sources": [
         "TheSportsDB",
         "U.S. Soccer"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-12T03:28:48.242Z"
+      "updatedAt": "2026-12-13T02:05:15.146Z"
     },
     {
-      "attemptedAt": "2026-12-12T03:34:58.934Z",
+      "attemptedAt": "2026-12-13T02:11:25.843Z",
       "competition": {
         "category": "international",
         "code": "UNL",
@@ -70048,15 +70299,15 @@
       "notes": [
         "Loaded all 156 published UEFA Nations League matches from UEFA.com."
       ],
-      "previousUpdatedAt": "2026-12-11T03:37:40.250Z",
+      "previousUpdatedAt": "2026-12-12T03:28:48.242Z",
       "sources": [
         "UEFA.com"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-12T03:28:48.242Z"
+      "updatedAt": "2026-12-13T02:05:15.146Z"
     },
     {
-      "attemptedAt": "2026-12-12T03:35:12.099Z",
+      "attemptedAt": "2026-12-13T02:11:39.320Z",
       "competition": {
         "code": "MLS",
         "followedTeamNames": [
@@ -88062,15 +88313,15 @@
       "notes": [
         "Loaded the full available MLS schedule (510 matches)."
       ],
-      "previousUpdatedAt": "2026-12-11T03:37:40.250Z",
+      "previousUpdatedAt": "2026-12-12T03:28:48.242Z",
       "sources": [
         "iCalendar"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-12T03:28:48.242Z"
+      "updatedAt": "2026-12-13T02:05:15.146Z"
     },
     {
-      "attemptedAt": "2026-12-12T03:35:12.103Z",
+      "attemptedAt": "2026-12-13T02:11:39.326Z",
       "competition": {
         "code": "",
         "followedTeamNames": [
@@ -90829,15 +91080,15 @@
       "notes": [
         "Loaded the full available U.S. Open Cup schedule (78 matches)."
       ],
-      "previousUpdatedAt": "2026-12-11T03:37:40.250Z",
+      "previousUpdatedAt": "2026-12-12T03:28:48.242Z",
       "sources": [
         "iCalendar"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-12T03:28:48.242Z"
+      "updatedAt": "2026-12-13T02:05:15.146Z"
     },
     {
-      "attemptedAt": "2026-12-12T03:35:12.106Z",
+      "attemptedAt": "2026-12-13T02:11:39.330Z",
       "competition": {
         "code": "",
         "followedTeamNames": [
@@ -93041,15 +93292,15 @@
       "notes": [
         "Loaded the full available Leagues Cup schedule (62 matches)."
       ],
-      "previousUpdatedAt": "2026-12-11T03:37:40.250Z",
+      "previousUpdatedAt": "2026-12-12T03:28:48.242Z",
       "sources": [
         "iCalendar"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-12T03:28:48.242Z"
+      "updatedAt": "2026-12-13T02:05:15.146Z"
     },
     {
-      "attemptedAt": "2026-12-12T03:35:12.106Z",
+      "attemptedAt": "2026-12-13T02:11:39.331Z",
       "competition": {
         "code": "",
         "followedTeamNames": [
@@ -93110,7 +93361,7 @@
             "eventId": "401933535",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261119&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000acq",
@@ -93168,7 +93419,7 @@
             "eventId": "401933555",
             "reportedStatus": "STATUS_FINAL_PEN",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261119&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000acp",
@@ -93226,7 +93477,7 @@
             "eventId": "401933733",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261121&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000ade",
@@ -93284,7 +93535,7 @@
             "eventId": "401933732",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261121&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000acu",
@@ -93344,7 +93595,7 @@
             "eventId": "401933739",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261121&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           }
         },
         {
@@ -93390,7 +93641,7 @@
             "eventId": "401933731",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261122&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000ad8",
@@ -93485,7 +93736,7 @@
             "eventId": "401933729",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261122&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000acr",
@@ -93578,7 +93829,7 @@
             "eventId": "401933738",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261124&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000ad4",
@@ -93638,7 +93889,7 @@
             "eventId": "401933727",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261127&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           }
         },
         {
@@ -93684,7 +93935,7 @@
             "eventId": "401933725",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261127&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000acs",
@@ -93779,7 +94030,7 @@
             "eventId": "401933724",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261128&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000ad6",
@@ -93837,7 +94088,7 @@
             "eventId": "401933723",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261128&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000adf",
@@ -93895,7 +94146,7 @@
             "eventId": "401933722",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261128&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000ad9",
@@ -93988,7 +94239,7 @@
             "eventId": "401933721",
             "reportedStatus": "STATUS_FINAL_PEN",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261128&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000acv",
@@ -94046,7 +94297,7 @@
             "eventId": "401933719",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261202&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000adg",
@@ -94139,7 +94390,7 @@
             "eventId": "401933715",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261202&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000ad7",
@@ -94197,7 +94448,7 @@
             "eventId": "401937601",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261205&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000adn",
@@ -94292,7 +94543,7 @@
             "eventId": "401937600",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261206&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000adl",
@@ -94350,7 +94601,7 @@
             "eventId": "401937447",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261206&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000adk",
@@ -94385,7 +94636,7 @@
             "iCalendar"
           ],
           "sourceDetail": "league-calendar-feed",
-          "status": "Scheduled",
+          "status": "FINISHED",
           "time": "23:30:00",
           "timestamp": "2026-12-12T23:30:00Z",
           "venue": "Gillette Stadium, Foxborough, MA",
@@ -94400,7 +94651,18 @@
           "teamId": "6",
           "teamName": "Charlotte FC",
           "homeTeamId": "team:new-england-revolution",
-          "awayTeamId": "6"
+          "awayTeamId": "6",
+          "finalResult": {
+            "homeScore": "2",
+            "awayScore": "0"
+          },
+          "resultVerification": {
+            "source": "ESPN",
+            "eventId": "401938766",
+            "reportedStatus": "STATUS_FULL_TIME",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261212&limit=100",
+            "checkedAt": "2026-12-13T02:05:15.146Z"
+          }
         },
         {
           "away": "St. Louis City SC",
@@ -94476,12 +94738,12 @@
       "notes": [
         "Loaded the full available MLS - Cup Playoffs schedule (28 matches)."
       ],
-      "previousUpdatedAt": "2026-12-11T03:37:40.250Z",
+      "previousUpdatedAt": "2026-12-12T03:28:48.242Z",
       "sources": [
         "iCalendar"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-12T03:28:48.242Z"
+      "updatedAt": "2026-12-13T02:05:15.146Z"
     }
   ],
   "teamCatalog": [
@@ -94902,6 +95164,10 @@
           "name": "Club Friendlies"
         },
         {
+          "id": "4483",
+          "name": "Copa del Rey"
+        },
+        {
           "id": "la-liga",
           "name": "La Liga"
         },
@@ -94916,10 +95182,6 @@
         {
           "id": "la liga",
           "name": "Primera Division"
-        },
-        {
-          "id": "spanish-copa-del-rey",
-          "name": "Spanish Copa Del Rey"
         },
         {
           "id": "4335",
@@ -98346,11 +98608,17 @@
         {
           "id": "8x62utr2uti3i7kk14isbnip6",
           "name": "FIFA Women's World Cup"
+        },
+        {
+          "id": "4565",
+          "name": "FIFA Womens World Cup"
         }
       ],
       "name": "Philippines Women",
       "prettyName": "Philippines Women",
-      "providerTeamIds": {}
+      "providerTeamIds": {
+        "TheSportsDB": "144950"
+      }
     },
     {
       "active": true,
@@ -98898,13 +99166,15 @@
       "id": "team:real-zaragoza",
       "leagues": [
         {
-          "id": "spanish-copa-del-rey",
-          "name": "Spanish Copa Del Rey"
+          "id": "4483",
+          "name": "Copa del Rey"
         }
       ],
       "name": "Real Zaragoza",
       "prettyName": "Real Zaragoza",
-      "providerTeamIds": {}
+      "providerTeamIds": {
+        "TheSportsDB": "133737"
+      }
     },
     {
       "active": true,
@@ -99895,6 +100165,10 @@
           "name": "FIFA Women's World Cup"
         },
         {
+          "id": "4565",
+          "name": "FIFA Womens World Cup"
+        },
+        {
           "id": "dzdh9f7vyvzpq3nmvl22dyx2h",
           "name": "HerLENS Cup"
         },
@@ -100356,9 +100630,9 @@
   ],
   "teamSchedules": [
     {
-      "attemptedAt": "2026-12-12T03:28:48.242Z",
-      "updatedAt": "2026-12-12T03:28:48.242Z",
-      "previousUpdatedAt": "2026-12-11T03:37:40.250Z",
+      "attemptedAt": "2026-12-13T02:05:15.146Z",
+      "updatedAt": "2026-12-13T02:05:15.146Z",
+      "previousUpdatedAt": "2026-12-12T03:28:48.242Z",
       "status": "updated",
       "team": {
         "badge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
@@ -102742,19 +103016,19 @@
         }
       ],
       "notes": [
-        "Loaded 32 all-status matches from 2026-11-12 through 2027-12-12.",
+        "Loaded 32 all-status matches from 2026-11-13 through 2027-12-13.",
         "Running competitions: Premier League (PL), Football League Cup (FLC), UEFA Champions League (CL).",
         "Loaded 1 TheSportsDB team-upcoming matches and 0 league-season matches.",
         "Loaded 33 Arsenal.com fixtures from monthly GraphQL windows.",
-        "Loaded 31 iCalendar fixtures from 2026-07-01 through 2027-12-12.",
+        "Loaded 31 iCalendar fixtures from 2026-07-01 through 2027-12-13.",
         "Preserved 21 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-12T03:28:48.242Z",
-      "updatedAt": "2026-12-12T03:28:48.242Z",
-      "previousUpdatedAt": "2026-12-11T03:37:40.250Z",
+      "attemptedAt": "2026-12-13T02:05:15.146Z",
+      "updatedAt": "2026-12-13T02:05:15.146Z",
+      "previousUpdatedAt": "2026-12-12T03:28:48.242Z",
       "status": "updated",
       "team": {
         "badge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
@@ -103996,7 +104270,7 @@
           "priority": "2",
           "round": "16",
           "season": "2026",
-          "source": "football-data.org + TheSportsDB + iCalendar",
+          "source": "football-data.org + iCalendar + TheSportsDB",
           "sourceIds": {
             "iCalendar": "6a4455e954aa8848aa0baad1",
             "football-data.org": "564779",
@@ -104004,22 +104278,25 @@
           },
           "sources": [
             "football-data.org",
-            "TheSportsDB",
-            "iCalendar"
+            "iCalendar",
+            "TheSportsDB"
           ],
-          "sourceDetail": "team-upcoming",
-          "status": "TIMED",
+          "sourceDetail": "calendar-feed",
+          "status": "FINISHED",
           "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "17:30:00",
           "timestamp": "2026-12-12T17:30:00Z",
-          "venue": "Estadio La Rosaleda",
+          "venue": "Málaga, Málaga",
           "awayProviderTeamId": "81",
           "awaySportDbTeamId": "133739",
           "homeProviderTeamId": "84",
           "homeSportDbTeamId": "133736",
-          "finalResult": null,
+          "finalResult": {
+            "homeScore": "0",
+            "awayScore": "6"
+          },
           "lastSeen": "",
           "matchId": "footy_80422df3842f",
           "isFriendly": false,
@@ -104027,36 +104304,44 @@
           "awayTeamId": "2"
         },
         {
-          "away": "FC Barcelona",
+          "away": "Barcelona",
           "awayBadge": "",
           "date": "2026-12-15",
           "home": "Real Zaragoza",
           "homeBadge": "",
-          "id": "iCalendar:6b12d43754aa8839517ecb05",
-          "leagueId": "",
+          "id": "TheSportsDB:2646263",
+          "leagueId": "4483",
           "isHome": false,
-          "league": "Spanish Copa Del Rey",
+          "league": "Copa del Rey",
           "opponent": "Real Zaragoza",
           "priority": "2",
-          "round": "",
-          "season": "",
-          "source": "iCalendar",
+          "round": "32",
+          "season": "2026-2027",
+          "source": "TheSportsDB + iCalendar",
           "sourceIds": {
-            "iCalendar": "6b12d43754aa8839517ecb05"
+            "iCalendar": "6b12d43754aa8839517ecb05",
+            "TheSportsDB": "2646263"
           },
           "sources": [
+            "TheSportsDB",
             "iCalendar"
           ],
-          "sourceDetail": "calendar-feed",
-          "status": "Scheduled",
+          "sourceDetail": "team-upcoming",
+          "status": "NS",
           "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "20:00:00",
           "timestamp": "2026-12-15T20:00:00Z",
-          "venue": "Zaragoza, Zaragoza",
-          "isFriendly": false,
+          "venue": "Estadio de La Romareda",
+          "awayProviderTeamId": "133739",
+          "awaySportDbTeamId": "133739",
+          "homeProviderTeamId": "133737",
+          "homeSportDbTeamId": "133737",
+          "finalResult": null,
+          "lastSeen": "",
           "matchId": "footy_comp_icalendar_6b12d43754aa8839517ecb05",
+          "isFriendly": false,
           "homeTeamId": "team:real-zaragoza",
           "awayTeamId": "2"
         },
@@ -105054,18 +105339,18 @@
         }
       ],
       "notes": [
-        "Loaded 30 all-status matches from 2026-11-12 through 2027-12-12.",
+        "Loaded 30 all-status matches from 2026-11-13 through 2027-12-13.",
         "Running competitions: Primera Division (PD), UEFA Champions League (CL).",
         "Loaded 1 TheSportsDB team-upcoming matches and 1 league-season matches.",
-        "Loaded 31 iCalendar fixtures from 2026-07-01 through 2027-12-12.",
+        "Loaded 31 iCalendar fixtures from 2026-07-01 through 2027-12-13.",
         "Preserved 21 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-12T03:28:48.242Z",
-      "updatedAt": "2026-12-12T03:28:48.242Z",
-      "previousUpdatedAt": "2026-12-11T03:37:40.250Z",
+      "attemptedAt": "2026-12-13T02:05:15.146Z",
+      "updatedAt": "2026-12-13T02:05:15.146Z",
+      "previousUpdatedAt": "2026-12-12T03:28:48.242Z",
       "status": "updated",
       "team": {
         "badge": "https://r2.thesportsdb.com/images/media/team/badge/ezpymt1675092551.png",
@@ -107211,18 +107496,18 @@
         }
       ],
       "notes": [
-        "Loaded 31 all-status matches from 2026-11-12 through 2027-12-12.",
+        "Loaded 31 all-status matches from 2026-11-13 through 2027-12-13.",
         "Running competitions: Championship (ELC), Football League Cup (FLC).",
         "Loaded 1 TheSportsDB team-upcoming matches and 0 league-season matches.",
-        "Loaded 31 iCalendar fixtures from 2026-07-01 through 2027-12-12.",
+        "Loaded 31 iCalendar fixtures from 2026-07-01 through 2027-12-13.",
         "Preserved 19 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-12T03:28:48.242Z",
-      "updatedAt": "2026-12-12T03:28:48.242Z",
-      "previousUpdatedAt": "2026-12-11T03:37:40.250Z",
+      "attemptedAt": "2026-12-13T02:05:15.146Z",
+      "updatedAt": "2026-12-13T02:05:15.146Z",
+      "previousUpdatedAt": "2026-12-12T03:28:48.242Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/usmnt.svg",
@@ -107458,9 +107743,9 @@
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-12T03:28:48.242Z",
-      "updatedAt": "2026-12-12T03:28:48.242Z",
-      "previousUpdatedAt": "2026-12-11T03:37:40.250Z",
+      "attemptedAt": "2026-12-13T02:05:15.146Z",
+      "updatedAt": "2026-12-13T02:05:15.146Z",
+      "previousUpdatedAt": "2026-12-12T03:28:48.242Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/uswnt.svg",
@@ -107474,7 +107759,7 @@
         "TheSportsDB",
         "U.S. Soccer"
       ],
-      "fixtureCount": 14,
+      "fixtureCount": 15,
       "fixtures": [
         {
           "away": "Spain Women",
@@ -107887,6 +108172,45 @@
         {
           "away": "Philippines Women",
           "awayBadge": "",
+          "awayProviderTeamId": "144950",
+          "awaySportDbTeamId": "144950",
+          "date": "2027-06-28",
+          "home": "USA Women",
+          "homeBadge": "",
+          "homeProviderTeamId": "136819",
+          "homeSportDbTeamId": "136819",
+          "id": "TheSportsDB:2649126",
+          "leagueId": "4565",
+          "isHome": true,
+          "league": "FIFA Womens World Cup",
+          "opponent": "Philippines Women",
+          "priority": "5",
+          "round": "1",
+          "season": "2027",
+          "source": "TheSportsDB",
+          "sourceIds": {
+            "TheSportsDB": "2649126"
+          },
+          "sources": [
+            "TheSportsDB"
+          ],
+          "sourceDetail": "team-upcoming",
+          "status": "SCHEDULED",
+          "finalResult": null,
+          "teamBadge": "assets/teams/uswnt.svg",
+          "teamId": "5",
+          "teamName": "USWNT",
+          "time": "18:00:00",
+          "timestamp": "2027-06-28T18:00:00Z",
+          "venue": "",
+          "isFriendly": false,
+          "matchId": "footy_comp_thesportsdb_2649126",
+          "homeTeamId": "5",
+          "awayTeamId": "team:philippines-women"
+        },
+        {
+          "away": "Philippines Women",
+          "awayBadge": "",
           "awayProviderTeamId": "5opk0golbu48dh9j38of1tc2o",
           "date": "2027-06-29",
           "home": "USWNT",
@@ -107990,16 +108314,16 @@
       "notes": [
         "Skipped football-data.org; no provider team ID configured.",
         "No TheSportsDB League IDs configured; team-upcoming matches still checked.",
-        "Loaded 0 TheSportsDB team-upcoming matches and 0 league-season matches.",
+        "Loaded 1 TheSportsDB team-upcoming matches and 0 league-season matches.",
         "Loaded 10 U.S. Soccer fixtures.",
         "Preserved 3 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-12T03:28:48.242Z",
-      "updatedAt": "2026-12-12T03:28:48.242Z",
-      "previousUpdatedAt": "2026-12-11T03:37:40.250Z",
+      "attemptedAt": "2026-12-13T02:05:15.146Z",
+      "updatedAt": "2026-12-13T02:05:15.146Z",
+      "previousUpdatedAt": "2026-12-12T03:28:48.242Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/charlotte-fc.svg",
@@ -109293,7 +109617,7 @@
             "iCalendar"
           ],
           "sourceDetail": "calendar-feed",
-          "status": "Scheduled",
+          "status": "FINISHED",
           "teamBadge": "assets/teams/charlotte-fc.svg",
           "teamId": "6",
           "teamName": "Charlotte FC",
@@ -109303,21 +109627,33 @@
           "isFriendly": false,
           "matchId": "footy_comp_icalendar_mls_mat_000adp",
           "homeTeamId": "team:new-england-revolution",
-          "awayTeamId": "6"
+          "awayTeamId": "6",
+          "lastSeen": "",
+          "finalResult": {
+            "homeScore": "2",
+            "awayScore": "0"
+          },
+          "resultVerification": {
+            "source": "ESPN",
+            "eventId": "401938766",
+            "reportedStatus": "STATUS_FULL_TIME",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261212&limit=100",
+            "checkedAt": "2026-12-13T02:05:15.146Z"
+          }
         }
       ],
       "notes": [
         "Skipped football-data.org; no provider team ID configured.",
         "Skipped TheSportsDB; no SportDB Team ID configured.",
-        "Loaded 14 iCalendar fixtures from 2026-01-01 through 2027-12-12.",
+        "Loaded 14 iCalendar fixtures from 2026-01-01 through 2027-12-13.",
         "Preserved 20 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-12T03:28:48.242Z",
-      "updatedAt": "2026-12-12T03:28:48.242Z",
-      "previousUpdatedAt": "2026-12-11T03:37:40.250Z",
+      "attemptedAt": "2026-12-13T02:05:15.146Z",
+      "updatedAt": "2026-12-13T02:05:15.146Z",
+      "previousUpdatedAt": "2026-12-12T03:28:48.242Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/inter-miami-cf.webp",
@@ -110367,7 +110703,7 @@
             "eventId": "401933739",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261121&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           }
         },
         {
@@ -110412,7 +110748,7 @@
             "eventId": "401933727",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261127&limit=100",
-            "checkedAt": "2026-12-12T03:28:48.242Z"
+            "checkedAt": "2026-12-13T02:05:15.146Z"
           },
           "lastSeen": ""
         }
@@ -110420,7 +110756,7 @@
       "notes": [
         "Skipped football-data.org; no provider team ID configured.",
         "Skipped TheSportsDB; no SportDB Team ID configured.",
-        "Loaded 11 iCalendar fixtures from 2026-01-01 through 2027-12-12.",
+        "Loaded 11 iCalendar fixtures from 2026-01-01 through 2027-12-13.",
         "Preserved 17 registered fixtures that were not returned by providers this run."
       ],
       "errors": []

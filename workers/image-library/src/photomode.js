@@ -1,3 +1,4 @@
+import { normalizeGameTitle } from "../../../modules/gameIdentity.js";
 import { mediaBudget, reserveMedia } from "../../shared/media-budget.js";
 import { imageInfo } from "./image-info.js";
 const fail = (status, message) => Object.assign(new Error(message), { status });
@@ -43,7 +44,7 @@ async function requireOwner(request, env, authenticate) {
   return owner;
 }
 function details(input) {
-  const game = clean(input.game),
+  const game = clean(input.game, 180),
     alt = clean(input.alt || "", 500);
   if (!game) throw fail(400, "Choose a game.");
   const captured = input.captured || new Date().toISOString().slice(0, 10);
@@ -71,12 +72,23 @@ function details(input) {
     spoiler: input.spoiler ? 1 : 0,
   };
 }
-async function gameId(env, name) {
+async function gameId(env, name, selectedId) {
+  if (selectedId !== undefined && selectedId !== null && selectedId !== "") {
+    if (typeof selectedId !== "string" || !/^[a-f0-9]{32}$/.test(selectedId))
+      throw fail(400, "Choose a saved game.");
+    const saved = await env.DB.prepare(
+      "SELECT id FROM photomode_games WHERE id=?",
+    )
+      .bind(selectedId)
+      .first();
+    if (!saved) throw fail(409, "That game is no longer available.");
+    return saved.id;
+  }
   const id = Array.from(
     new Uint8Array(
       await crypto.subtle.digest(
         "SHA-256",
-        new TextEncoder().encode(name.toLowerCase()),
+        new TextEncoder().encode(normalizeGameTitle(name)),
       ),
     ),
   )
@@ -170,6 +182,54 @@ export async function photomodeRequest(
       budget,
       uploadsEnabled: env.PHOTOMODE_UPLOADS_ENABLED === "true",
       publicEnabled: publicEnabled(env),
+    });
+  }
+  if (path === "/api/photomode/game-options" && read) {
+    owner = owner || (await requireOwner(request, env, authenticate));
+    const saved =
+      (
+        await env.DB.prepare(
+          "SELECT id,name FROM photomode_games ORDER BY name LIMIT 500",
+        ).all()
+      ).results || [];
+    const options = new Map(saved.map((g) => [normalizeGameTitle(g.name), g]));
+    let rankingsAvailable = false;
+    try {
+      const response = await env.MANAGER_AUTH.fetch(
+        `https://rankings.internal/api/managers/${encodeURIComponent(owner)}/games-catalog`,
+        {
+          headers: {
+            Authorization: request.headers.get("Authorization") || "",
+          },
+          signal: AbortSignal.timeout(5000),
+        },
+      );
+      if (response.ok) {
+        const value = await response.json();
+        if (Array.isArray(value.games)) {
+          rankingsAvailable = true;
+          for (const g of value.games.slice(0, 500)) {
+            if (
+              typeof g.name !== "string" ||
+              !g.name.trim() ||
+              g.name.length > 180
+            )
+              continue;
+            const key = normalizeGameTitle(g.name);
+            if (!options.has(key))
+              options.set(key, {
+                id: `ranking:${owner}:${g.id}`,
+                name: g.name.trim(),
+              });
+          }
+        }
+      }
+    } catch {
+      /* Saved games remain selectable when Rankings is unavailable. */
+    }
+    return json({
+      games: [...options.values()].sort((a, b) => a.name.localeCompare(b.name)),
+      rankingsAvailable,
     });
   }
   // No DB or R2 operations for disabled public browsing.
@@ -323,7 +383,7 @@ export async function photomodeRequest(
     )
       throw fail(429, "Storage budget is unavailable or full.");
     const id = crypto.randomUUID(),
-      gid = await gameId(env, d.game);
+      gid = await gameId(env, d.game, input.gameId);
     try {
       await env.DB.prepare(
         `INSERT INTO photomode_photos(id,owner,source_hash,game_id,title,alt,platform,captured,imported,tags,spoiler,orientation,thumb_bytes,display_bytes,width,height) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
@@ -503,7 +563,11 @@ export async function photomodeRequest(
           ? "Add alt text before publishing."
           : "Public publishing is not enabled.",
       );
-    const gid = await gameId(env, d.game);
+    const gid = await gameId(
+      env,
+      d.game,
+      input.gameId ?? (input.game === undefined ? row.game_id : undefined),
+    );
     await env.DB.batch([
       env.DB.prepare(
         "UPDATE photomode_photos SET state=?,game_id=?,alt=?,title=?,platform=?,captured=?,tags=?,spoiler=?,featured=? WHERE id=? AND owner=? AND state IN ('private','published')",

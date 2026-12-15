@@ -518,3 +518,115 @@ test("stale interrupted uploads can be removed and a late completion cannot resu
     0,
   );
 });
+
+test("owner game options merge ranking names without writing metadata or exposing private games", async (t) => {
+  const f = await fixture(t),
+    id = await f.reserve({ game: "Red Dead Redemption II" });
+  const existing = await (
+    await f.call(`/api/photomode/pending?owner=1`, { token: "owner" })
+  ).json();
+  assert.equal(existing.photos.length, 1);
+  const authenticate = f.env.MANAGER_AUTH.fetch;
+  f.env.MANAGER_AUTH.fetch = async (url, options) =>
+    String(url).endsWith("/games-catalog")
+      ? Response.json({
+          games: [
+            { id: "1", name: " RED DEAD  REDEMPTION II " },
+            { id: "2", name: "Ghost of Tsushima" },
+            { id: "3", name: "Ghost of Tsushima" },
+          ],
+        })
+      : authenticate(url, options);
+  const before = f.sql
+    .prepare("SELECT COUNT(*) AS n FROM photomode_games")
+    .get().n;
+  const response = await f.call("/api/photomode/game-options?owner=1", {
+    token: "owner",
+  });
+  assert.equal(response.status, 200);
+  const value = await response.json();
+  assert.equal(value.rankingsAvailable, true);
+  assert.equal(value.games.length, 2);
+  const saved = f.sql
+    .prepare("SELECT game_id FROM photomode_photos WHERE id=?")
+    .get(id).game_id;
+  assert.equal(
+    value.games.find((g) => g.name === "Red Dead Redemption II").id,
+    saved,
+  );
+  assert.equal(
+    f.sql.prepare("SELECT COUNT(*) AS n FROM photomode_games").get().n,
+    before,
+  );
+  assert.equal((await f.call("/api/photomode/game-options")).status, 401);
+  assert.equal(
+    (await f.call("/api/photomode/game-options?owner=1", { token: "other" }))
+      .status,
+    403,
+  );
+  assert.deepEqual(
+    (await (await f.call("/api/photomode/games")).json()).games,
+    [],
+  );
+  f.env.MANAGER_AUTH.fetch = async (url, options) =>
+    String(url).endsWith("/games-catalog")
+      ? new Response(null, { status: 503 })
+      : authenticate(url, options);
+  const partial = await (
+    await f.call("/api/photomode/game-options?owner=1", { token: "owner" })
+  ).json();
+  assert.equal(partial.rankingsAvailable, false);
+  assert.equal(partial.games.length, 1);
+  assert.equal(f.counts().gets, 0);
+});
+test("uploads and edits retain selected game identity instead of trusting a typed label", async (t) => {
+  const f = await fixture(t),
+    id = await f.reserve({ game: "Red Dead Redemption II" });
+  await f.upload(id);
+  const saved = f.sql
+    .prepare("SELECT game_id FROM photomode_photos WHERE id=?")
+    .get(id).game_id;
+  const another = await f.reserve({
+    hash: "b".repeat(64),
+    game: "Typo",
+    gameId: saved,
+  });
+  assert.equal(
+    f.sql
+      .prepare("SELECT game_id FROM photomode_photos WHERE id=?")
+      .get(another).game_id,
+    saved,
+  );
+  assert.equal(
+    f.sql.prepare("SELECT COUNT(*) AS n FROM photomode_games").get().n,
+    1,
+  );
+  assert.equal(
+    (
+      await f.call(`/api/photomode/photos/${id}`, {
+        method: "PUT",
+        token: "owner",
+        data: { title: "New title", gameId: saved },
+      })
+    ).status,
+    200,
+  );
+  assert.equal(
+    (
+      await f.call("/api/photomode/photos", {
+        method: "POST",
+        token: "owner",
+        data: {
+          game: "Unknown",
+          gameId: "0".repeat(32),
+          hash: "c".repeat(64),
+          width: 2,
+          height: 1,
+          thumbBytes: 20,
+          displayBytes: 20,
+        },
+      })
+    ).status,
+    409,
+  );
+});

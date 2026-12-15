@@ -20,11 +20,15 @@ import { PhotoGrid } from "./PhotoGrid";
 import { PhotoViewer } from "./PhotoViewer";
 import { UploadDialog, type GalleryStatus } from "./UploadDialog";
 import styles from "./Photomode.module.css";
+import { GamePicker } from "./GamePicker";
+import { SearchPicker } from "../../components/SearchPicker/SearchPicker";
+import type { GameChoice } from "./games";
 
 export default function PhotomodeFeature() {
   const { route, session } = useAppState();
   const client = useQueryClient();
   const profile = route === "profile";
+  const [gameSearch, setGameSearch] = useState<string | null>(null);
   const [params, setParams] = useState(galleryParams),
     [manage, setManage] = useState(false),
     [filters, setFilters] = useState(false),
@@ -40,6 +44,8 @@ export default function PhotomodeFeature() {
   const canManage = String(session?.managerId) === "6";
   const owner = canManage && manage && !profile;
   const photoId = params.get("photo");
+  const gameFilterId = params.get("game");
+  useEffect(() => setGameSearch(null), [gameFilterId]);
   useEffect(() => {
     const update = () => setParams(galleryParams());
     window.addEventListener("hashchange", update);
@@ -335,20 +341,29 @@ export default function PhotomodeFeature() {
         </a>
       ) : (
         <div className={styles.toolbar}>
-          <FloatingField label="Game">
-            <select
-              aria-label="Game"
-              value={params.get("game") || ""}
-              onChange={(e) => change("game", e.target.value)}
-            >
-              <option value="">All games</option>
-              {games.data?.games.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-            </select>
-          </FloatingField>
+          <div className={styles.gameFilter}>
+            <SearchPicker
+              label="Game"
+              value={
+                gameSearch ??
+                games.data?.games.find((g) => g.id === params.get("game"))
+                  ?.name ??
+                "All games"
+              }
+              options={[
+                { id: "", label: "All games" },
+                ...(games.data?.games || []).map((g) => ({
+                  id: g.id,
+                  label: g.name,
+                })),
+              ]}
+              input={setGameSearch}
+              change={(option) => {
+                setGameSearch(null);
+                change("game", option.id);
+              }}
+            />
+          </div>
           <IconButton
             icon={<SlidersHorizontal />}
             label={filterCount ? `Filters (${filterCount})` : "Filters"}
@@ -605,7 +620,11 @@ function EditPhoto({
   const [alt, setAlt] = useState(photo.alt),
     [title, setTitle] = useState(photo.title),
     [platform, setPlatform] = useState(photo.platform),
-    [game, setGame] = useState(photo.game),
+    [game, setGame] = useState<GameChoice>({
+      name: photo.game,
+      id: photo.gameId,
+      confirmed: true,
+    }),
     [captured, setCaptured] = useState(photo.captured),
     [tags, setTags] = useState(photo.tags.join(", ")),
     [spoiler, setSpoiler] = useState(photo.spoiler),
@@ -621,7 +640,8 @@ function EditPhoto({
           title,
           platform,
           spoiler,
-          game,
+          game: game.name,
+          gameId: game.id,
           captured,
           tags: tags
             .split(",")
@@ -649,7 +669,7 @@ function EditPhoto({
           </button>
           <button
             className={styles.primary}
-            disabled={busy}
+            disabled={busy || !game.confirmed}
             onClick={() => void save()}
           >
             Save
@@ -658,13 +678,7 @@ function EditPhoto({
       }
     >
       <div className={styles.importFields}>
-        <FloatingField label="Game">
-          <input
-            value={game}
-            maxLength={120}
-            onChange={(e) => setGame(e.target.value)}
-          />
-        </FloatingField>
+        <GamePicker value={game} change={setGame} disabled={busy} />
         <FloatingField label="Captured">
           <input
             type="date"

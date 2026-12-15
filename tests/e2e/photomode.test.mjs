@@ -56,6 +56,33 @@ async function setup(page, { owner = false, empty = false } = {}) {
           },
         },
       });
+    if (/\/api\/managers\/6\/rankings\/games$/.test(u.pathname))
+      return route.fulfill({
+        json: {
+          ok: true,
+          managerId: "6",
+          rankingType: "games",
+          revision: 1,
+          items: [{ id: "linked-game", name: fixture[0].game, manualRank: 1 }],
+          elo: [],
+          exclusions: [],
+          seeds: [],
+          pairCounts: [],
+          snapshots: [],
+          snapshotItems: [],
+        },
+      });
+    if (u.pathname === "/api/photomode/game-options")
+      return route.fulfill({
+        json: {
+          games: [
+            { id: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", name: "Game" },
+            { id: "ranking:6:rdr2", name: "Red Dead Redemption II" },
+            { id: "ranking:6:remake", name: "Red Dead Redemption" },
+          ],
+          rankingsAvailable: true,
+        },
+      });
     if (u.pathname === "/api/photomode/games")
       return route.fulfill({
         json: { games: [{ id: "game", name: fixture[0].game }] },
@@ -277,6 +304,7 @@ test("batch prepares actual pixels locally and uploads private variants without 
   const dialog = page.getByRole("dialog", { name: "Add photos", exact: true });
   await expect(dialog).toBeVisible();
   await dialog.getByLabel("Game", { exact: true }).fill("Game");
+  await dialog.getByRole("option", { name: "Game", exact: true }).click();
   await dialog.getByLabel("Alt text", { exact: true }).fill("Green landscape");
   await expect(dialog.getByText("Ready", { exact: true })).toBeVisible();
   await expect(
@@ -365,6 +393,9 @@ for (const mode of ["png", "null", "throw"]) {
     await dialog
       .getByLabel("Game", { exact: true })
       .fill("Red Dead Redemption II");
+    await dialog
+      .getByRole("option", { name: "Red Dead Redemption II", exact: true })
+      .click();
     await expect(dialog.getByText("Ready", { exact: true })).toBeVisible();
     await expect(dialog.locator("img")).toBeVisible();
     await expect(
@@ -458,4 +489,136 @@ test("preparation failures use the full row width on mobile and desktop", async 
   await expect(
     dialog.getByRole("button", { name: "Upload", exact: true }),
   ).toBeDisabled();
+});
+
+test("upload game picker searches rankings, reuses saved IDs and supports new games", async ({
+  page,
+}, testInfo) => {
+  await setup(page, { owner: true });
+  await page.goto("/#photomode");
+  await page.evaluate(() => {
+    /** @type {Window & {boxThisLapGetManagerAccessToken?: () => Promise<string>}} */ (
+      window
+    ).boxThisLapGetManagerAccessToken = async () => "test";
+  });
+  const image = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 20;
+    c.height = 10;
+    return c.toDataURL("image/png").split(",")[1];
+  });
+  await page.locator('[data-page="photomode"] input[type=file]').setInputFiles({
+    name: "capture.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(image, "base64"),
+  });
+  const dialog = page.getByRole("dialog", { name: "Add photos", exact: true }),
+    game = dialog.getByRole("combobox", { name: "Game", exact: true });
+  await game.fill("red dead");
+  await expect(
+    dialog.getByRole("option", { name: "Red Dead Redemption II", exact: true }),
+  ).toBeVisible();
+  for (const width of [320, 375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.screenshot({
+      path: testInfo.outputPath(`game-picker-${width}.png`),
+    });
+    const option = await dialog
+      .getByRole("option", { name: "Red Dead Redemption II", exact: true })
+      .boundingBox();
+    expect(option?.x).toBeGreaterThanOrEqual(0);
+    expect((option?.x || 0) + (option?.width || 0)).toBeLessThanOrEqual(width);
+  }
+  await game.fill("Red Dead Redemption II");
+  await game.press("ArrowDown");
+  await game.press("Enter");
+  await expect(game).toHaveValue("Red Dead Redemption II");
+  await expect(game).toHaveAttribute("aria-expanded", "false");
+  await game.fill("Game");
+  await dialog.getByRole("option", { name: "Game", exact: true }).click();
+  const reserved = page.waitForRequest(
+    (r) =>
+      r.method() === "POST" &&
+      new URL(r.url()).pathname === "/api/photomode/photos",
+  );
+  await dialog.getByRole("button", { name: "Upload", exact: true }).click();
+  expect((await reserved).postDataJSON().gameId).toBe(
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  );
+  await expect(dialog.getByText("Private", { exact: true })).toBeVisible();
+  await game.fill("A new game");
+  await expect(
+    dialog.getByRole("button", { name: "Upload", exact: true }),
+  ).toBeDisabled();
+  await dialog
+    .getByRole("option", { name: "Add “A new game”", exact: true })
+    .click();
+  await expect(game).toHaveValue("A new game");
+});
+
+test("ranking camera links open the matching public gallery without per-row requests", async ({
+  page,
+}, testInfo) => {
+  const calls = await setup(page, { owner: true });
+  await page.goto("/#rankings");
+  await expect(
+    page.getByRole("heading", { name: "Rankings", exact: true }),
+  ).toBeVisible();
+  await page.evaluate(
+    (name) =>
+      window.dispatchEvent(
+        new CustomEvent("boxthislap:ranking-list:games", {
+          detail: {
+            canAdd: false,
+            emptyLabel: "",
+            itemLabel: "game",
+            loading: false,
+            messages: [],
+            rows: [
+              {
+                archived: false,
+                canEdit: false,
+                canArchive: false,
+                draggable: false,
+                guideLinks: [],
+                id: "linked-game",
+                meta: [],
+                movement: "",
+                name,
+                rankLabel: "1",
+              },
+            ],
+          },
+        }),
+      ),
+    fixture[0].game,
+  );
+  const link = page.getByRole("link", {
+    name: `Photos for ${fixture[0].game}`,
+    exact: true,
+  });
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute("href", "#photomode?game=game");
+  for (const width of [320, 375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const box = await link.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    const bounds = await page.evaluate(() => ({
+      width: document.documentElement.clientWidth,
+      scroll: document.documentElement.scrollWidth,
+    }));
+    expect(bounds.scroll).toBeLessThanOrEqual(bounds.width + 1);
+    await page.screenshot({
+      path: testInfo.outputPath(`ranking-photo-link-${width}.png`),
+    });
+  }
+  expect(calls.filter((path) => path === "/api/photomode/games")).toHaveLength(
+    1,
+  );
+  await link.click();
+  await expect(page).toHaveURL(/#photomode\?game=game$/);
+  await expect(
+    page.getByRole("heading", { name: "Photomode", exact: true }),
+  ).toBeVisible();
 });

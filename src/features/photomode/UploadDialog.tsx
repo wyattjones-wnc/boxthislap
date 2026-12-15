@@ -6,6 +6,8 @@ import { ownerApi } from "./api";
 import { preparePhoto } from "./prepare";
 import type { PreparedPhoto } from "./prepare";
 import styles from "./Photomode.module.css";
+import { GamePicker } from "./GamePicker";
+import type { GameChoice } from "./games";
 export interface GalleryStatus {
   uploadsEnabled: boolean;
   publicEnabled: boolean;
@@ -35,7 +37,7 @@ export function UploadDialog({
   const [items, setItems] = useState<Item[]>(() =>
     files.map((file) => ({ file, alt: "", status: "Preparing" })),
   );
-  const [game, setGame] = useState(""),
+  const [game, setGame] = useState<GameChoice>({ name: "", confirmed: false }),
     [captured, setCaptured] = useState(""),
     [tags, setTags] = useState(""),
     [spoiler, setSpoiler] = useState(false),
@@ -125,7 +127,8 @@ export function UploadDialog({
         }>("/photos", {
           method: "POST",
           body: JSON.stringify({
-            game,
+            game: game.name,
+            gameId: game.id,
             alt: item.alt,
             captured: captured || undefined,
             tags: tags
@@ -188,7 +191,7 @@ export function UploadDialog({
             className="action-button"
             disabled={
               busy ||
-              !game.trim() ||
+              !game.confirmed ||
               !fits ||
               items.some((i) => i.status === "Preparing") ||
               !items.some((i) => i.prepared && !i.done)
@@ -201,13 +204,7 @@ export function UploadDialog({
       }
     >
       <div className={styles.importFields}>
-        <FloatingField label="Game">
-          <input
-            value={game}
-            onChange={(e) => setGame(e.target.value)}
-            maxLength={120}
-          />
-        </FloatingField>
+        <GamePicker value={game} change={setGame} disabled={busy} />
         <FloatingField label="Captured">
           <input
             type="date"

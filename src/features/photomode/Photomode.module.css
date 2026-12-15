@@ -76,7 +76,8 @@
 .toolbar {
   margin-bottom: 16px;
 }
-.toolbar > label {
+.toolbar > label,
+.gameFilter {
   flex: 0 1 220px;
   min-width: 0;
 }
@@ -362,7 +363,8 @@
   .grid {
     gap: 6px;
   }
-  .toolbar > label {
+  .toolbar > label,
+  .gameFilter {
     flex-basis: calc(100% - 56px);
   }
   .toolbar > label:last-child {

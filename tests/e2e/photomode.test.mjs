@@ -277,8 +277,87 @@ test("responsive gallery and management controls fit 320, 375 and desktop in bot
 });
 test("batch prepares actual pixels locally and uploads private variants without publishing", async ({
   page,
-}) => {
-  const calls = await setup(page, { owner: true });
+}, testInfo) => {
+  await setup(page, { owner: true });
+  let uploaded = false;
+  await page.route("**/api/photomode/photos/**/assets*", async (route) => {
+    uploaded = true;
+    await route.fulfill({ json: { ok: true } });
+  });
+  await page.route("**/api/photomode/photos?**", async (route) => {
+    if (route.request().method() !== "GET") return route.fallback();
+    const url = new URL(route.request().url());
+    await route.fulfill({
+      json: {
+        photos:
+          uploaded &&
+          url.searchParams.get("owner") === "1" &&
+          !url.searchParams.has("tag")
+            ? [{ ...makePhoto(100), state: "private", alt: "Green landscape" }]
+            : [],
+        next: null,
+      },
+    });
+  });
+  await page.goto("/#photomode?tag=absent&sort=oldest");
+  await page.evaluate(() => {
+    /** @type {Window & {boxThisLapGetManagerAccessToken?: () => Promise<string>}} */ (
+      window
+    ).boxThisLapGetManagerAccessToken = async () => "test";
+  });
+  await page.getByRole("button", { name: "Add photos", exact: true }).click();
+  const bytes = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 640;
+    c.height = 360;
+    const ctx = c.getContext("2d");
+    if (!ctx) throw new Error("Canvas unavailable");
+    ctx.fillStyle = "#387060";
+    ctx.fillRect(0, 0, 640, 360);
+    return c.toDataURL("image/png").split(",")[1];
+  });
+  await page.locator('[data-page="photomode"] input[type=file]').setInputFiles({
+    name: "capture.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(bytes, "base64"),
+  });
+  const dialog = page.getByRole("dialog", { name: "Add photos", exact: true });
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel("Game", { exact: true }).fill("Game");
+  await dialog.getByRole("option", { name: "Game", exact: true }).click();
+  await dialog.getByLabel("Alt text", { exact: true }).fill("Green landscape");
+  await expect(dialog.getByText("Ready", { exact: true })).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "Upload", exact: true }),
+  ).toBeEnabled();
+  await dialog.getByRole("button", { name: "Upload", exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+  expect(uploaded).toBe(true);
+  await expect(
+    page.getByRole("checkbox", { name: "Select Capture 100" }),
+  ).toBeVisible();
+  for (const width of [320, 375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.screenshot({
+      path: testInfo.outputPath(`after-upload-${width}.png`),
+    });
+  }
+  await expect(
+    page.getByRole("button", { name: "View gallery", exact: true }),
+  ).toBeVisible();
+});
+
+test("failed uploads stay open and can be retried", async ({ page }) => {
+  await setup(page, { owner: true });
+  let attempts = 0;
+  await page.route("**/api/photomode/photos/**/assets*", async (route) => {
+    attempts++;
+    await route.fulfill(
+      attempts === 1
+        ? { status: 503, json: { error: "Try again" } }
+        : { json: { ok: true } },
+    );
+  });
   await page.goto("/#photomode");
   await page.evaluate(() => {
     /** @type {Window & {boxThisLapGetManagerAccessToken?: () => Promise<string>}} */ (
@@ -311,9 +390,14 @@ test("batch prepares actual pixels locally and uploads private variants without 
     dialog.getByRole("button", { name: "Upload", exact: true }),
   ).toBeEnabled();
   await dialog.getByRole("button", { name: "Upload", exact: true }).click();
-  await expect(dialog.getByText("Private", { exact: true })).toBeVisible();
-  expect(calls.some((p) => p.endsWith("/assets"))).toBe(true);
-  await dialog.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(dialog.getByText("Try again", { exact: true })).toBeVisible();
+  await expect(dialog).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "Upload", exact: true }),
+  ).toBeEnabled();
+  await dialog.getByRole("button", { name: "Upload", exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+  expect(attempts).toBe(2);
 });
 
 for (const mode of ["png", "null", "throw"]) {
@@ -434,7 +518,7 @@ for (const mode of ["png", "null", "throw"]) {
         file.variant === "thumb" ? [960, 540] : [1600, 900],
       );
     }
-    await expect(dialog.getByText("Private", { exact: true })).toBeVisible();
+    await expect(dialog).not.toBeVisible();
   });
 }
 
@@ -534,6 +618,14 @@ test("upload game picker searches rankings, reuses saved IDs and supports new ga
   await game.press("Enter");
   await expect(game).toHaveValue("Red Dead Redemption II");
   await expect(game).toHaveAttribute("aria-expanded", "false");
+  await game.fill("A new game");
+  await expect(
+    dialog.getByRole("button", { name: "Upload", exact: true }),
+  ).toBeDisabled();
+  await dialog
+    .getByRole("option", { name: "Add “A new game”", exact: true })
+    .click();
+  await expect(game).toHaveValue("A new game");
   await game.fill("Game");
   await dialog.getByRole("option", { name: "Game", exact: true }).click();
   const reserved = page.waitForRequest(
@@ -545,15 +637,7 @@ test("upload game picker searches rankings, reuses saved IDs and supports new ga
   expect((await reserved).postDataJSON().gameId).toBe(
     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
   );
-  await expect(dialog.getByText("Private", { exact: true })).toBeVisible();
-  await game.fill("A new game");
-  await expect(
-    dialog.getByRole("button", { name: "Upload", exact: true }),
-  ).toBeDisabled();
-  await dialog
-    .getByRole("option", { name: "Add “A new game”", exact: true })
-    .click();
-  await expect(game).toHaveValue("A new game");
+  await expect(dialog).not.toBeVisible();
 });
 
 test("ranking camera links open the matching public gallery without per-row requests", async ({

@@ -32,7 +32,7 @@ export function UploadDialog({
 }: {
   files: File[];
   close: () => void;
-  finished: () => void;
+  finished: (complete: boolean, uploaded: boolean) => void;
 }) {
   const [items, setItems] = useState<Item[]>(() =>
     files.map((file) => ({ file, alt: "", status: "Preparing" })),
@@ -109,6 +109,10 @@ export function UploadDialog({
     setBusy(true);
     setError("");
     cancelled.current = false;
+    const completed = new Set(
+      items.flatMap((item, i) => (item.done ? [i] : [])),
+    );
+    let uploaded = false;
     for (let index = 0; index < items.length; index++) {
       const item = items[index],
         p = item.prepared;
@@ -146,6 +150,8 @@ export function UploadDialog({
         update({ id: reserved.id });
         if (["private", "published"].includes(reserved.state)) {
           update({ status: "Already imported", done: true });
+          completed.add(index);
+          uploaded = true;
           continue;
         }
         const form = new FormData();
@@ -164,13 +170,16 @@ export function UploadDialog({
           body: form,
         });
         update({ status: "Private", done: true });
+        completed.add(index);
+        uploaded = true;
       } catch (e) {
         update({ status: e instanceof Error ? e.message : "Upload failed" });
       }
     }
     setBusy(false);
-    finished();
-    void status.refetch();
+    const complete = completed.size === items.length && !cancelled.current;
+    finished(complete, uploaded);
+    if (!complete) void status.refetch();
   };
   return (
     <ContainedDialog

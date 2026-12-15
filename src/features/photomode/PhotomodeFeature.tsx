@@ -4,7 +4,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { Camera, Check, SlidersHorizontal, Upload, X } from "lucide-react";
+import { Camera, SlidersHorizontal, Upload, X } from "lucide-react";
 import { useAppState } from "../../app/providers";
 import { IconButton } from "../../components/IconButton/IconButton";
 import { FloatingField } from "../../components/FloatingField/FloatingField";
@@ -232,7 +232,10 @@ export default function PhotomodeFeature() {
       );
       return;
     }
-    if (incoming.length) setFiles(incoming);
+    if (incoming.length) {
+      setManage(true);
+      setFiles(incoming);
+    }
   };
   const perform = async () => {
     setBusy(true);
@@ -307,15 +310,16 @@ export default function PhotomodeFeature() {
               <Upload size={16} />
               Add photos
             </button>
-            <IconButton
-              icon={<Check />}
-              label={owner ? "Exit management" : "Manage photos"}
+            <button
+              type="button"
               aria-pressed={owner}
               onClick={() => {
                 setManage((v) => !v);
                 setSelected(new Set());
               }}
-            />
+            >
+              {owner ? "View gallery" : "Manage photos"}
+            </button>
             <input
               ref={picker}
               hidden
@@ -565,7 +569,15 @@ export default function PhotomodeFeature() {
         <UploadDialog
           files={files}
           close={() => setFiles(null)}
-          finished={invalidate}
+          finished={(complete, uploaded) => {
+            if (uploaded) {
+              setManage(true);
+              setSelected(new Set());
+              updateHash(new URLSearchParams("sort=newest"));
+            }
+            invalidate();
+            if (complete) setFiles(null);
+          }}
         />
       ) : null}
       {action ? (

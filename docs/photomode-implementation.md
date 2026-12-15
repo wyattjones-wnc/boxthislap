@@ -20,7 +20,7 @@ Both variant byte reservations are atomic and idempotent in the existing ledger.
 
 Every media request checks visibility before R2 access and reserves its read against the shared gate. Gallery responses use `private, no-store` and are excluded from the service worker's library-image cache route. No gallery CDN cache is created. This favors immediate origin revocation over read savings; a previously downloaded copy still cannot be recalled. Metadata is session-memory cached in TanStack Query, with no per-view writes, polling, or durable private browser snapshots.
 
-Public media and uploads have separate fail-closed configuration switches:
+Public media and uploads have separate fail-closed configuration switches. The following shows the initial disabled rollout values; the activation record below documents their subsequent enablement:
 
 ```toml
 PHOTOMODE_OWNER_ID = "6"
@@ -30,7 +30,7 @@ PHOTOMODE_UPLOADS_ENABLED = "false"
 
 Disabled public listings return empty results before querying D1. Upload and publication require their explicit gates and the existing initialized, enabled shared media budget. The public switch is also the immediate gallery origin kill switch. These controls do not guarantee a $0 account bill; R2 operations, Workers, D1, and Durable Objects have separate usage limits.
 
-## Pending activation: no remote actions performed
+## Activation procedure
 
 Implementation and local tests do not authorize production migration, Worker deployment, gate enablement, or bulk import. Follow [deployment instructions](../.agents/deployment.md), which require explicit approval and a usage review before those actions.
 
@@ -74,3 +74,9 @@ Stage one uses the canonical deploy-image-library-worker.yml workflow on dev wit
 After schema/deployment verification, stage two enables only PHOTOMODE_PUBLIC_ENABLED and PHOTOMODE_UPLOADS_ENABLED, retaining the existing owner and media accounting. It requires one further Worker deployment without migration. Verify public empty listings and rejection of unauthenticated writes. No photos are uploaded or seeded, and no capacity is reserved for a 5,000-photo import. Owner uploads continue to require the initialized/enabled shared budget and all existing byte/operation ceilings. No paid transformations, cron job, or view counter is added. If live budget status cannot be read through owner authentication, report that verification limit rather than replacing or reinitializing it.
 
 Lower-usage alternative: leave stage-one switches disabled. Expected rollout load is negligible compared with observed daily headroom, so the requested continuation proceeds with bounded activation. Free allowances are not an account-wide hard billing cap; this rollout does not authorize paid overages or a larger import.
+
+## Activation execution — 2026-12-15
+
+Stage one succeeded through [workflow 49654072698](https://github.com/wyattjones-wnc/boxthislap/actions/runs/49654072698) at commit `28edf58`. Its logs confirm `0013_photomode.sql` was the sole pending/applied migration. The deployed Image Library version is `f2325f12-16bd-4c4f-b5cb-97a9a68883fb`. Footy deployment was skipped. An empty public collection returned HTTP 200 and an unauthenticated upload returned HTTP 401. The migration executed 13 commands in 5.79 ms and added 61,440 bytes (60 KiB) of D1 storage, within the estimate. A bounded schema read confirms all three tables and the migration ledger entry. No R2 objects were read or written by these checks. The established Durable Object namespace is preserved; no configuration/reset operation was called.
+
+Stage two sets both Photomode switches to true and deploys the same Worker through the canonical workflow with `apply_migrations=false` and `deploy_footy=false`. This enables the previously implemented public collection and owner importer under the existing ledger. No library population, sample captures, capacity increase, subscription change, or large import is included. Live owner-status verification still requires an actual owner login; do not replace that authorization with an operator bypass. The owner interface checks real budget state before enabling upload and the server enforces every reservation.

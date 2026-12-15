@@ -8,4 +8,4 @@ See [Image Studio](../../docs/image-studio.md) for editor behavior, cache repair
 
 Run `npm run test:images` and a Wrangler dry run against this configuration for focused validation. Tests use local SQLite and fake R2/authentication; they never query or mutate cloud storage.
 
-Photomode uses a separate private object prefix and metadata schema in this service. See [implementation and activation](../../docs/photomode-implementation.md) for rollout gates, usage estimates, and migration review. Public media and uploads remain disabled by default.
+Photomode uses a separate private object prefix and metadata schema in this service. See [implementation and activation](../../docs/photomode-implementation.md) for rollout gates, usage estimates, and migration review. Public media and owner uploads were enabled during the reviewed Photomode activation; missing or false rollout flags still fail closed, and the shared media limits continue to apply.

@@ -1,0 +1,60 @@
+# Photomode implementation and activation
+
+## Delivered code
+
+The public header camera opens `#photomode` without login; the footer profile link opens `#profile`. The public profile shows up to six featured, non-spoiler captures. Neither route exposes existing Admin Home or PSN data. The shared header retains normal site artwork. The gallery uses compact controls, justified rows, private-first imports, and the shared contained media dialog.
+
+Browse supports game/tag/orientation/featured filtering, newest/oldest sorting, 36-record cursor pages, and URL restoration. Offscreen rows retain geometry while unmounting image controls; focused rows stay mounted. The viewer loads one display asset at a time, supports keyboard/swipe/zoom, resolves adjacent metadata for cold links outside page one, and respects spoilers before requesting image bytes. Opening pushes one history entry; photo navigation replaces it, and Back/Forward closes/reopens. Rich per-photo social cards remain deferred.
+
+Owner ID defaults to manager 6, verified against signed authentication on every owner API request. Management provides private/public batch publication, featured selection, metadata edits, deletion, and incomplete-upload cleanup. Import converts sequentially in the browser into a 960 px thumbnail and a 2560 px display image without upscaling. Quality starts at WebP 0.75 / 0.86; variants over 300 KB / 2 MB are rejected rather than compressed indefinitely. Sources are limited to 24 MB, 8192 px per edge and 16 million pixels. Animated/profile-bearing sources are rejected; use still sRGB exports. Canvas export strips embedded source metadata. A representative owner-photo quality review is still needed before a large import.
+
+Batches allow up to 10 files / 80 MB on small screens and 50 files / 250 MB elsewhere. Alt text is optional for private imports and required for publication. The client retains prepared variants for retry in the open dialog. Refresh may require reselecting unfinished source files; server records and completed photos survive. A failed upload retains conservative reservations until retry or deletion. Recent active uploads cannot be deleted; interrupted uploads older than 15 minutes can be removed from Incomplete uploads. A late completion checks its original upload timestamp and cannot publish a removed record.
+
+## Storage and safety decisions
+
+Reuse the existing private Image Library R2 bucket under `photomode/<photo-id>/...`, the existing Footy D1 binding, and the existing `account-images-v1` MediaBudget Durable Object. No new bucket, scheduled job, baseline scan, or separate byte counter is needed. Gallery files are isolated from the general `image_files` catalog so an existing public library URL cannot bypass gallery visibility.
+
+The actual shared ledger is stricter than the proposed 5 GB gallery maximum: documented defaults are 512 MB storage, 100,000 reads/month, 2,500 writes/listings/month, and 2,000 R2 operations/day; configured values must be checked before activation. The existing implementation's absolute storage maximum is 4 GB across managed images. This feature does not raise any limit, reset counters, or reinitialize the ledger. A full 5,000-photo import therefore cannot be assumed to fit the currently configured limits.
+
+Both variant byte reservations are atomic and idempotent in the existing ledger. Retries retain storage reservations but count additional writes. Deletion releases only reservations that actually exist and only after deleting the corresponding objects; repeated cleanup cannot subtract unrelated storage. Preparing photos and pending partial objects are never public.
+
+Every media request checks visibility before R2 access and reserves its read against the shared gate. Gallery responses use `private, no-store` and are excluded from the service worker's library-image cache route. No gallery CDN cache is created. This favors immediate origin revocation over read savings; a previously downloaded copy still cannot be recalled. Metadata is session-memory cached in TanStack Query, with no per-view writes, polling, or durable private browser snapshots.
+
+Public media and uploads have separate fail-closed configuration switches:
+
+```toml
+PHOTOMODE_OWNER_ID = "6"
+PHOTOMODE_PUBLIC_ENABLED = "false"
+PHOTOMODE_UPLOADS_ENABLED = "false"
+```
+
+Disabled public listings return empty results before querying D1. Upload and publication require their explicit gates and the existing initialized, enabled shared media budget. The public switch is also the immediate gallery origin kill switch. These controls do not guarantee a $0 account bill; R2 operations, Workers, D1, and Durable Objects have separate usage limits.
+
+## Pending activation: no remote actions performed
+
+Implementation and local tests do not authorize production migration, Worker deployment, gate enablement, or bulk import. Follow [deployment instructions](../.agents/deployment.md), which require explicit approval and a usage review before those actions.
+
+1. Inspect the deployed Worker revision, current budget configuration/account usage, and pending D1 migration names using bounded reads. Do not reset the existing budget or treat unknown usage as zero.
+2. Review `workers/footy-notes/migrations/0013_photomode.sql`: three empty tables, seven explicit indexes plus primary/unique indexes, and visibility-counter triggers. No existing rows are rewritten or scanned. Ensure the canonical workflow will not unexpectedly apply earlier pending migrations; it applies **all** pending Footy migrations when `apply_migrations=true`.
+3. Obtain approval for the exact pending migrations and the Image Library Worker deployment. Use the manual `deploy-image-library-worker.yml` workflow against `dev`, with `deploy_footy=false`; this feature needs no Footy Worker deployment. Keep both gates false for the first deployment.
+4. After the approved empty schema and Worker are present, perform a bounded check: one public empty listing, one owner status request, and one unauthorized write. This needs no R2 objects or writes. The owner status request reads the existing Durable Object status.
+5. Resolve the public metered-service decision and approve a small pilot before changing either switch. Use the existing configured limits. Start with a handful of owner-selected photos, not a 5,000-image import.
+
+Before deploying, recheck the account's current free quotas and headroom. Historical figures in the design document are context, not live usage evidence.
+
+## Pilot usage estimate
+
+For **N** photos and **T** tags/photo, a successful import requires approximately:
+
+- R2: `2N` object writes, storage equal to the sum of actual variant bytes; no original files. Each displayed thumbnail/viewer image is a separately budgeted read, with no background display-image prefetch.
+- D1: per photo, an indexed duplicate lookup and game lookup/insert; one photo insert, upload-lock update, finalize update, and `T` tag inserts. Publication adds one metadata update plus replacement tag writes and two game-counter trigger statements. Index maintenance adds rows written; precise billing must be checked from a local representative query plan and current Cloudflare accounting rules before enabling uploads. There are no full-library backfills or existing-table index builds.
+- Worker: approximately three owner requests/photo for reserve, assets/finalize, and publish; grid listing/game-facet requests are separate. Media requests use an indexed photo/game lookup plus the shared budget reservation and one R2 read. A cold photo link also reads at most one previous and one next record using indexed date cursors.
+- Durable Object: one budget-status check per reserve plus two idempotent write reservations per photo; additional status/UI reads are demand-driven. Serving each origin image uses one budget reservation. Cleanup uses two delete reservations and two idempotent reservation releases per photo.
+
+For a 10-photo pilot at the 700 KB target: approximately **7 MB**, **20 R2 writes**, **30 owner Worker requests**, and metadata/index writes measured during the local pilot. Reads depend on browsing. No image transformation service, new recurring schedule, view counter, or paid plan is introduced. Actual account usage and current quotas remain prerequisites to production approval.
+
+## Verification
+
+Local SQLite/fake R2 tests exercise owner authorization, unpublished asset rejection, publish requirements, immediate unpublish, metadata/tag changes, stable cursor pagination, cold-link neighbors, retries, stale-upload cleanup, concurrent byte reservations, idempotent release, and disabled rollout switches. The 5,000-record layout test checks row bounds and aspect ratios at mobile/desktop widths.
+
+Playwright uses local synthetic test artwork and intercepted service responses, never seeded gallery content or real uploads. Chromium and WebKit checks cover discovery, spoilers, URL/filter persistence, viewer Back/Forward/Escape, cold links, local image conversion/private upload, and responsive owner controls at 320, 375, and 1440 px in both themes. Real game screenshots remain owner-supplied and are not committed with this implementation.

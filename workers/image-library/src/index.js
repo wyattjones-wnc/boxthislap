@@ -1,3 +1,4 @@
+import { photomodeRequest } from "./photomode.js";
 import {
   mediaBudget,
   reserveMedia,
@@ -82,6 +83,16 @@ export default {
         if (cache) ctx.waitUntil(cache.put(cacheKey, response.clone()));
         return withCors(response, headers);
       }
+      if (
+        url.pathname.startsWith("/api/photomode") ||
+        url.pathname.startsWith("/media/photomode/")
+      )
+        return await photomodeRequest(request, env, {
+          authenticate,
+          json,
+          headers,
+          body,
+        });
       const manager = await authenticate(request, env);
       const admin = String(env.ADMIN_MANAGER_IDS || "")
         .split(",")

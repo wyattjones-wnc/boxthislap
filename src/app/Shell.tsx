@@ -1,6 +1,7 @@
 import * as Tooltip from "@radix-ui/react-tooltip";
 import tooltipStyles from "../components/IconButton/IconButton.module.css";
 import {
+  Camera,
   BookOpen,
   CalendarDays,
   Calculator,
@@ -87,6 +88,8 @@ const headerArt = [
 ] as const;
 
 const navIcons: Record<string, LucideIcon> = {
+  profile: House,
+  photomode: Camera,
   bracket: GitFork,
   footy: SoccerBallIcon,
   guides: BookOpen,
@@ -130,7 +133,7 @@ export function SiteShell() {
     : "assets/box-this-lap-logo.jpg";
   const activeArt = !isOnline
     ? "offline"
-    : scope === "home" || scope.endsWith("-2027")
+    : scope === "home" || scope === "photography" || scope.endsWith("-2027")
       ? "default"
       : scope;
 
@@ -217,6 +220,16 @@ export function SiteShell() {
               <Calculator aria-hidden="true" />
             </a>
           ) : null}
+          <a
+            className="photomode-entry"
+            href="#photomode"
+            data-page-link="photomode"
+            aria-label="Photomode"
+            title="Photomode"
+          >
+            <Camera aria-hidden="true" />
+            <span>Photomode</span>
+          </a>
           <LegacyShortcuts />
           <div className="login-actions">
             <a

@@ -140,6 +140,8 @@ const competitionRoots = {
   tomorrow: document.querySelector('[data-page="tomorrow"]'),
 };
 const specialistRoots = {
+  profile: document.querySelector('[data-page="profile"]'),
+  photomode: document.querySelector('[data-page="photomode"]'),
   adminHome: document.querySelector('[data-page="the-monster-maniac"]'),
   collectibles: document.querySelector('[data-page="collectibles"]'),
   databaseAdmin: document.querySelector('[data-page="database-admin"]'),

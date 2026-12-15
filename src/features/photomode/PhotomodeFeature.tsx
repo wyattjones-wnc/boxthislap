@@ -1,0 +1,715 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useInfiniteQuery,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { Camera, Check, SlidersHorizontal, Upload, X } from "lucide-react";
+import { useAppState } from "../../app/providers";
+import { IconButton } from "../../components/IconButton/IconButton";
+import { FloatingField } from "../../components/FloatingField/FloatingField";
+import { ContainedDialog } from "../../components/ContainedDialog/ContainedDialog";
+import { publicApi, ownerApi } from "./api";
+import {
+  galleryHash,
+  galleryParams,
+  type Collection,
+  type Photo,
+} from "./model";
+import { PhotoGrid } from "./PhotoGrid";
+import { PhotoViewer } from "./PhotoViewer";
+import { UploadDialog, type GalleryStatus } from "./UploadDialog";
+import styles from "./Photomode.module.css";
+
+export default function PhotomodeFeature() {
+  const { route, session } = useAppState();
+  const client = useQueryClient();
+  const profile = route === "profile";
+  const [params, setParams] = useState(galleryParams),
+    [manage, setManage] = useState(false),
+    [filters, setFilters] = useState(false),
+    [files, setFiles] = useState<File[] | null>(null),
+    [selected, setSelected] = useState<Set<string>>(new Set()),
+    [action, setAction] = useState(""),
+    [busy, setBusy] = useState(false),
+    [message, setMessage] = useState(""),
+    [edit, setEdit] = useState<Photo | null>(null);
+  const picker = useRef<HTMLInputElement>(null),
+    opener = useRef<HTMLElement | null>(null),
+    scroll = useRef(0);
+  const canManage = String(session?.managerId) === "6";
+  const owner = canManage && manage && !profile;
+  const photoId = params.get("photo");
+  useEffect(() => {
+    const update = () => setParams(galleryParams());
+    window.addEventListener("hashchange", update);
+    window.addEventListener("popstate", update);
+    return () => {
+      window.removeEventListener("hashchange", update);
+      window.removeEventListener("popstate", update);
+    };
+  }, []);
+  useEffect(() => {
+    if (!canManage) {
+      setManage(false);
+      setSelected(new Set());
+      setFiles(null);
+      setEdit(null);
+      client.removeQueries({
+        predicate: (q) =>
+          q.queryKey[0] === "photomode" && q.queryKey.includes("owner"),
+      });
+    }
+  }, [canManage, client]);
+  const queryParams = new URLSearchParams(params);
+  queryParams.delete("photo");
+  if (profile) {
+    queryParams.delete("game");
+    queryParams.set("featured", "1");
+    queryParams.set("limit", "6");
+  }
+  const filterKey = queryParams.toString();
+  const collection = useInfiniteQuery({
+    queryKey: [
+      "photomode",
+      owner ? "owner" : "public",
+      profile ? "profile" : "gallery",
+      filterKey,
+    ],
+    initialPageParam: "",
+    queryFn: ({ pageParam, signal }) => {
+      const q = new URLSearchParams(filterKey);
+      if (pageParam) q.set("cursor", pageParam);
+      return owner
+        ? ownerApi<Collection>(`/photos?${q}`, { signal })
+        : publicApi<Collection>(`/photos?${q}`, signal);
+    },
+    getNextPageParam: (page) => page.next || undefined,
+    retry: false,
+  });
+  const games = useQuery({
+    queryKey: ["photomode", owner ? "owner" : "public", "games"],
+    queryFn: () =>
+      owner
+        ? ownerApi<{ games: { id: string; name: string }[] }>("/games")
+        : publicApi<{ games: { id: string; name: string }[] }>("/games"),
+    enabled: !profile,
+    retry: false,
+  });
+  const status = useQuery({
+    queryKey: ["photomode", "owner", "status"],
+    queryFn: () => ownerApi<GalleryStatus>("/status"),
+    enabled: owner,
+    retry: false,
+  });
+  const pending = useQuery({
+    queryKey: ["photomode", "owner", "pending"],
+    queryFn: () =>
+      ownerApi<{ photos: { id: string; state: string; imported: string }[] }>(
+        "/pending",
+      ),
+    enabled: owner,
+    retry: false,
+  });
+  const photos = collection.data?.pages.flatMap((p) => p.photos) || [];
+  const direct = useQuery({
+    queryKey: [
+      "photomode",
+      owner ? "owner" : "public",
+      "photo",
+      photoId,
+      filterKey,
+    ],
+    queryFn: () =>
+      owner
+        ? ownerApi<{ photo: Photo; previous?: Photo; next?: Photo }>(
+            `/photos/${encodeURIComponent(photoId!)}?${filterKey}`,
+          )
+        : publicApi<{ photo: Photo; previous?: Photo; next?: Photo }>(
+            `/photos/${encodeURIComponent(photoId!)}?${filterKey}`,
+          ),
+    enabled: Boolean(photoId),
+    retry: false,
+  });
+  const current = photos.find((p) => p.id === photoId) || direct.data?.photo;
+  const index = photos.findIndex((p) => p.id === photoId);
+  useEffect(() => {
+    if (
+      photoId &&
+      index >= 0 &&
+      index === photos.length - 1 &&
+      collection.hasNextPage &&
+      !collection.isFetchingNextPage &&
+      !collection.isFetchNextPageError
+    )
+      void collection.fetchNextPage();
+  }, [
+    photoId,
+    index,
+    photos.length,
+    collection.hasNextPage,
+    collection.isFetchingNextPage,
+    collection.isFetchNextPageError,
+    collection.fetchNextPage,
+  ]);
+
+  const updateHash = useCallback((next: URLSearchParams, replace = false) => {
+    history[replace ? "replaceState" : "pushState"](
+      history.state,
+      "",
+      galleryHash(next),
+    );
+    setParams(new URLSearchParams(next));
+  }, []);
+  const open = useCallback(
+    (p: Photo) => {
+      opener.current = document.activeElement as HTMLElement;
+      scroll.current = window.scrollY;
+      const next = galleryParams();
+      next.set("photo", p.id);
+      if (profile) {
+        next.set("featured", "1");
+        location.hash = galleryHash(next).slice(1);
+        return;
+      }
+      history.pushState(
+        { ...history.state, photomodeViewer: true },
+        "",
+        galleryHash(next),
+      );
+      setParams(next);
+    },
+    [profile],
+  );
+  const navigate = useCallback(
+    (p: Photo) => {
+      const next = galleryParams();
+      next.set("photo", p.id);
+      updateHash(next, true);
+    },
+    [updateHash],
+  );
+  const close = useCallback(() => {
+    if (history.state?.photomodeViewer) history.back();
+    else {
+      const next = galleryParams();
+      next.delete("photo");
+      updateHash(next, true);
+    }
+    requestAnimationFrame(() => {
+      window.scrollTo(0, scroll.current);
+      opener.current?.focus({ preventScroll: true });
+    });
+  }, [updateHash]);
+  const change = (key: string, value: string) => {
+    const next = galleryParams();
+    next.delete("photo");
+    if (value) next.set(key, value);
+    else next.delete(key);
+    updateHash(next);
+    setSelected(new Set());
+  };
+  const invalidate = () => {
+    void client.invalidateQueries({ queryKey: ["photomode"] });
+  };
+  const chooseFiles = (incoming: File[]) => {
+    if (!canManage) return;
+    const mobile = matchMedia("(max-width: 600px)").matches;
+    const maxFiles = mobile ? 10 : 50,
+      maxBytes = mobile ? 80_000_000 : 250_000_000;
+    if (
+      incoming.length > maxFiles ||
+      incoming.reduce((sum, f) => sum + f.size, 0) > maxBytes
+    ) {
+      setMessage(
+        `Choose up to ${maxFiles} photos and ${maxBytes / 1_000_000} MB per batch`,
+      );
+      return;
+    }
+    if (incoming.length) setFiles(incoming);
+  };
+  const perform = async () => {
+    setBusy(true);
+    setMessage("");
+    const completed: string[] = [];
+    try {
+      for (const id of selected) {
+        await ownerApi(`/photos/${id}`, {
+          method: action === "Delete" ? "DELETE" : "PUT",
+          body:
+            action === "Delete"
+              ? undefined
+              : JSON.stringify(
+                  action === "Feature"
+                    ? { featured: true }
+                    : action === "Unfeature"
+                      ? { featured: false }
+                      : {
+                          state: action === "Publish" ? "published" : "private",
+                        },
+                ),
+        });
+        completed.push(id);
+      }
+      setAction("");
+      setSelected(new Set());
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : "Couldn’t update photos");
+      setSelected(
+        (s) => new Set([...s].filter((id) => !completed.includes(id))),
+      );
+    } finally {
+      setBusy(false);
+      invalidate();
+    }
+  };
+  const filterCount = ["tag", "orientation", "featured"].filter((k) =>
+    params.has(k),
+  ).length;
+  return (
+    <section
+      className={styles.page}
+      onDragOver={(e) => {
+        if (canManage) e.preventDefault();
+      }}
+      onDrop={(e) => {
+        if (canManage) {
+          e.preventDefault();
+          chooseFiles(Array.from(e.dataTransfer.files));
+        }
+      }}
+    >
+      <header className={styles.heading}>
+        <div>
+          {!profile ? (
+            <a
+              className={styles.profileLink}
+              href="#profile"
+              data-page-link="profile"
+            >
+              TheMonsterManiac
+            </a>
+          ) : null}
+          <h1>{profile ? "TheMonsterManiac" : "Photomode"}</h1>
+        </div>
+        {canManage && !profile ? (
+          <div className={styles.actions}>
+            <button
+              className={styles.primary}
+              onClick={() => picker.current?.click()}
+            >
+              <Upload size={16} />
+              Add photos
+            </button>
+            <IconButton
+              icon={<Check />}
+              label={owner ? "Exit management" : "Manage photos"}
+              aria-pressed={owner}
+              onClick={() => {
+                setManage((v) => !v);
+                setSelected(new Set());
+              }}
+            />
+            <input
+              ref={picker}
+              hidden
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => {
+                chooseFiles(Array.from(e.target.files || []));
+                e.target.value = "";
+              }}
+            />
+          </div>
+        ) : null}
+      </header>
+      {profile ? (
+        <a
+          className={styles.explore}
+          href="#photomode"
+          data-page-link="photomode"
+        >
+          <Camera size={18} />
+          Photomode<span aria-hidden="true">↗</span>
+        </a>
+      ) : (
+        <div className={styles.toolbar}>
+          <FloatingField label="Game">
+            <select
+              aria-label="Game"
+              value={params.get("game") || ""}
+              onChange={(e) => change("game", e.target.value)}
+            >
+              <option value="">All games</option>
+              {games.data?.games.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+          </FloatingField>
+          <IconButton
+            icon={<SlidersHorizontal />}
+            label={filterCount ? `Filters (${filterCount})` : "Filters"}
+            aria-expanded={filters}
+            onClick={() => setFilters((v) => !v)}
+          />
+          <FloatingField label="Sort">
+            <select
+              aria-label="Sort"
+              value={params.get("sort") || "newest"}
+              onChange={(e) => change("sort", e.target.value)}
+            >
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+            </select>
+          </FloatingField>
+        </div>
+      )}
+      {filters && !profile ? (
+        <div className={styles.filters}>
+          <FloatingField label="Tag">
+            <input
+              defaultValue={params.get("tag") || ""}
+              maxLength={30}
+              onBlur={(e) => change("tag", e.target.value.trim().toLowerCase())}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") e.currentTarget.blur();
+              }}
+            />
+          </FloatingField>
+          <FloatingField label="Orientation">
+            <select
+              aria-label="Orientation"
+              value={params.get("orientation") || ""}
+              onChange={(e) => change("orientation", e.target.value)}
+            >
+              <option value="">All</option>
+              <option value="landscape">Landscape</option>
+              <option value="portrait">Portrait</option>
+            </select>
+          </FloatingField>
+          <label>
+            <input
+              type="checkbox"
+              checked={params.get("featured") === "1"}
+              onChange={(e) => change("featured", e.target.checked ? "1" : "")}
+            />{" "}
+            Featured
+          </label>
+        </div>
+      ) : null}
+      {!profile && (filterCount > 0 || params.has("game")) ? (
+        <div className={styles.chips}>
+          {["game", "tag", "orientation", "featured"]
+            .filter((k) => params.has(k))
+            .map((k) => (
+              <button key={k} onClick={() => change(k, "")}>
+                {k === "game"
+                  ? games.data?.games.find((g) => g.id === params.get(k))
+                      ?.name || "Game"
+                  : k === "featured"
+                    ? "Featured"
+                    : params.get(k)}
+                <X size={12} />
+              </button>
+            ))}
+          <button onClick={() => updateHash(new URLSearchParams())}>
+            Clear
+          </button>
+        </div>
+      ) : null}
+      {owner ? (
+        <div className={styles.management}>
+          <span>{selected.size} selected</span>
+          <button onClick={() => setSelected(new Set(photos.map((p) => p.id)))}>
+            Select loaded
+          </button>
+          {selected.size === 1 ? (
+            <button
+              onClick={() =>
+                setEdit(photos.find((p) => selected.has(p.id)) || null)
+              }
+            >
+              Edit
+            </button>
+          ) : null}
+          {selected.size
+            ? ["Publish", "Unpublish", "Feature", "Unfeature", "Delete"].map(
+                (a) => (
+                  <button
+                    key={a}
+                    onClick={() => setAction(a)}
+                    disabled={a === "Publish" && !status.data?.publicEnabled}
+                  >
+                    {a}
+                  </button>
+                ),
+              )
+            : null}
+          {status.data ? (
+            <span className={styles.muted}>
+              {(status.data.budget.storage / 1_000_000).toFixed(1)} /{" "}
+              {(status.data.budget.config.storageLimit / 1_000_000).toFixed(0)}{" "}
+              MB
+            </span>
+          ) : status.isError ? (
+            <button onClick={() => void status.refetch()}>
+              Retry storage check
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      {message ? <p role="status">{message}</p> : null}
+      {collection.isPending ? (
+        <div
+          className={styles.skeletons}
+          aria-label="Loading photos"
+          aria-busy="true"
+        >
+          {Array.from({ length: 6 }, (_, i) => (
+            <span key={i} />
+          ))}
+        </div>
+      ) : null}
+      {collection.isError ? (
+        <p role="alert">
+          Couldn’t load photos{" "}
+          <button onClick={() => void collection.refetch()}>Retry</button>
+        </p>
+      ) : null}
+      {!collection.isPending && !collection.isError && !photos.length ? (
+        <p className={styles.empty}>
+          {filterCount || params.has("game") ? "No matches" : "No photos yet"}
+        </p>
+      ) : null}
+      <PhotoGrid
+        photos={photos}
+        owner={owner}
+        manage={owner}
+        selected={selected}
+        toggle={(id) =>
+          setSelected((s) => {
+            const next = new Set(s);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            return next;
+          })
+        }
+        open={open}
+      />
+      {!profile && collection.hasNextPage ? (
+        <button
+          className={styles.loadMore}
+          disabled={collection.isFetchingNextPage}
+          onClick={() => void collection.fetchNextPage()}
+        >
+          {collection.isFetchingNextPage ? "Loading…" : "Load more"}
+        </button>
+      ) : null}
+      {owner && pending.data?.photos.length ? (
+        <details className={styles.pending}>
+          <summary>Incomplete uploads</summary>
+          {pending.data.photos.map((p) => (
+            <div key={p.id}>
+              <span>
+                {p.imported.slice(0, 10)} · {p.state}
+              </span>
+              <button
+                onClick={() => {
+                  setSelected(new Set([p.id]));
+                  setAction("Delete");
+                }}
+              >
+                Remove
+              </button>
+            </div>
+          ))}
+        </details>
+      ) : null}
+      {photoId && current ? (
+        <PhotoViewer
+          photo={current}
+          owner={owner}
+          previous={
+            direct.data?.previous || (index > 0 ? photos[index - 1] : undefined)
+          }
+          next={
+            direct.data?.next || (index >= 0 ? photos[index + 1] : undefined)
+          }
+          navigate={navigate}
+          close={close}
+        />
+      ) : photoId && direct.isError ? (
+        <ContainedDialog title="Photo unavailable" close={close}>
+          <button onClick={close}>Gallery</button>
+        </ContainedDialog>
+      ) : null}
+      {files ? (
+        <UploadDialog
+          files={files}
+          close={() => setFiles(null)}
+          finished={invalidate}
+        />
+      ) : null}
+      {action ? (
+        <ContainedDialog
+          title={`${action} ${selected.size} photos?`}
+          close={() => {
+            if (!busy) setAction("");
+          }}
+          footer={
+            <>
+              <button disabled={busy} onClick={() => setAction("")}>
+                Cancel
+              </button>
+              <button
+                className={styles.primary}
+                disabled={busy}
+                onClick={() => void perform()}
+              >
+                {busy ? "Saving…" : action}
+              </button>
+            </>
+          }
+        >
+          {action === "Delete" || action === "Unpublish" ? (
+            <p>Previously downloaded public copies may remain.</p>
+          ) : null}
+          {message ? <p role="alert">{message}</p> : null}
+        </ContainedDialog>
+      ) : null}
+      {edit ? (
+        <EditPhoto
+          photo={edit}
+          close={() => setEdit(null)}
+          saved={() => {
+            setEdit(null);
+            invalidate();
+          }}
+        />
+      ) : null}
+    </section>
+  );
+}
+function EditPhoto({
+  photo,
+  close,
+  saved,
+}: {
+  photo: Photo;
+  close: () => void;
+  saved: () => void;
+}) {
+  const [alt, setAlt] = useState(photo.alt),
+    [title, setTitle] = useState(photo.title),
+    [platform, setPlatform] = useState(photo.platform),
+    [game, setGame] = useState(photo.game),
+    [captured, setCaptured] = useState(photo.captured),
+    [tags, setTags] = useState(photo.tags.join(", ")),
+    [spoiler, setSpoiler] = useState(photo.spoiler),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  const save = async () => {
+    setBusy(true);
+    try {
+      await ownerApi(`/photos/${photo.id}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          alt,
+          title,
+          platform,
+          spoiler,
+          game,
+          captured,
+          tags: tags
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean),
+        }),
+      });
+      saved();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn’t save");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <ContainedDialog
+      title="Edit photo"
+      close={() => {
+        if (!busy) close();
+      }}
+      footer={
+        <>
+          <button disabled={busy} onClick={close}>
+            Cancel
+          </button>
+          <button
+            className={styles.primary}
+            disabled={busy}
+            onClick={() => void save()}
+          >
+            Save
+          </button>
+        </>
+      }
+    >
+      <div className={styles.importFields}>
+        <FloatingField label="Game">
+          <input
+            value={game}
+            maxLength={120}
+            onChange={(e) => setGame(e.target.value)}
+          />
+        </FloatingField>
+        <FloatingField label="Captured">
+          <input
+            type="date"
+            value={captured}
+            onChange={(e) => setCaptured(e.target.value)}
+          />
+        </FloatingField>
+        <FloatingField label="Tags">
+          <input
+            value={tags}
+            maxLength={300}
+            onChange={(e) => setTags(e.target.value)}
+          />
+        </FloatingField>
+        <FloatingField label="Alt text">
+          <textarea
+            value={alt}
+            maxLength={500}
+            onChange={(e) => setAlt(e.target.value)}
+          />
+        </FloatingField>
+        <FloatingField label="Title">
+          <input
+            value={title}
+            maxLength={120}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </FloatingField>
+        <FloatingField label="Platform">
+          <input
+            value={platform}
+            maxLength={50}
+            onChange={(e) => setPlatform(e.target.value)}
+          />
+        </FloatingField>
+        <label>
+          <input
+            type="checkbox"
+            checked={spoiler}
+            onChange={(e) => setSpoiler(e.target.checked)}
+          />{" "}
+          Spoiler
+        </label>
+        {error ? <p role="alert">{error}</p> : null}
+      </div>
+    </ContainedDialog>
+  );
+}

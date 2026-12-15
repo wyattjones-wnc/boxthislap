@@ -154,7 +154,51 @@ export class MediaBudget {
           state.config = config;
           refreshPeriod(state);
         } else if (path === "/reserve" && request.method === "POST") {
-          reserve(state, await request.json());
+          const input = await request.json();
+          if (input.key !== undefined) {
+            if (
+              typeof input.key !== "string" ||
+              !/^photomode:[a-f0-9-]+:(thumb|display)$/.test(input.key) ||
+              input.operation !== "write"
+            )
+              throw Object.assign(new Error("Invalid reservation key."), {
+                status: 400,
+              });
+            const previous = await storage.get(`reservation:${input.key}`);
+            if (previous !== undefined) {
+              if (previous !== input.bytes)
+                throw Object.assign(new Error("Reservation changed."), {
+                  status: 409,
+                });
+              return Response.json({ ok: true, reused: true, ...state });
+            }
+            if (await storage.get(`released:${input.key}`))
+              throw Object.assign(new Error("Reservation already released."), {
+                status: 409,
+              });
+            reserve(state, input);
+            await storage.put(`reservation:${input.key}`, input.bytes);
+          } else reserve(state, input);
+        } else if (
+          path === "/release-reservation" &&
+          request.method === "POST"
+        ) {
+          const input = await request.json();
+          if (
+            typeof input.key !== "string" ||
+            !/^photomode:[a-f0-9-]+:(thumb|display)$/.test(input.key)
+          )
+            throw Object.assign(new Error("Invalid reservation key."), {
+              status: 400,
+            });
+          const bytes = await storage.get(`reservation:${input.key}`);
+          if (
+            bytes !== undefined &&
+            !(await storage.get(`released:${input.key}`))
+          ) {
+            state.storage = Math.max(0, state.storage - bytes);
+            await storage.put(`released:${input.key}`, true);
+          }
         } else if (path === "/release" && request.method === "POST") {
           const input = await request.json();
           if (

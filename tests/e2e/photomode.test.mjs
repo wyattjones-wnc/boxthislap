@@ -1,0 +1,289 @@
+import { expect, test } from "@playwright/test";
+/** @param {number} i */
+const makePhoto = (i) => ({
+  id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+  gameId: "game",
+  game: "A game with a long collection name",
+  title: `Capture ${i}`,
+  alt: `Test landscape ${i}`,
+  platform: "PS5",
+  captured: "2026-01-01",
+  tags: ["landscape"],
+  spoiler: i === 3,
+  featured: true,
+  state: "published",
+  width: i === 2 ? 900 : 1600,
+  height: i === 2 ? 1600 : 900,
+  bytes: 1000,
+});
+const fixture = Array.from({ length: 80 }, (_, i) => makePhoto(i + 1));
+/** @param {import("@playwright/test").Page} page */
+async function setup(page, { owner = false, empty = false } = {}) {
+  if (owner)
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        "boxThisLapManagerSession",
+        JSON.stringify({
+          isAdmin: true,
+          manager: { id: "6", displayName: "Wyatt", isAdmin: true },
+          managerId: "6",
+          rankingAuth: {
+            accessExpiresAt: "2099-01-01T00:00:00.000Z",
+            accessToken: "test",
+          },
+        }),
+      ),
+    );
+  /** @type {string[]} */
+  const calls = [];
+  await page.route("**/*", async (route) => {
+    const u = new URL(route.request().url());
+    if (u.origin === "http://127.0.0.1:4173") return route.continue();
+    calls.push(u.pathname);
+    if (u.pathname.startsWith("/media/photomode/"))
+      return route.fulfill({
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="#1c3645"/><stop offset="1" stop-color="#c58363"/></linearGradient></defs><path fill="url(#a)" d="M0 0h1600v900H0z"/><path fill="#203036" d="M0 900V650l400-300 300 230 500-400 400 400v320"/></svg>',
+      });
+    if (u.pathname === "/api/photomode/status")
+      return route.fulfill({
+        json: {
+          uploadsEnabled: true,
+          publicEnabled: true,
+          budget: {
+            storage: 1000,
+            config: { enabled: true, initialized: true, storageLimit: 5000000 },
+          },
+        },
+      });
+    if (u.pathname === "/api/photomode/games")
+      return route.fulfill({
+        json: { games: [{ id: "game", name: fixture[0].game }] },
+      });
+    if (u.pathname === "/api/photomode/pending")
+      return route.fulfill({ json: { photos: [] } });
+    if (u.pathname === "/api/photomode/photos") {
+      if (route.request().method() === "POST")
+        return route.fulfill({
+          status: 201,
+          json: { id: makePhoto(100).id, state: "preparing", duplicate: false },
+        });
+      const start = Number(u.searchParams.get("cursor") || 0),
+        limit = Number(u.searchParams.get("limit") || 36);
+      return route.fulfill({
+        json: {
+          photos:
+            empty || u.searchParams.get("tag") === "absent"
+              ? []
+              : fixture.slice(start, start + limit),
+          next:
+            !empty && start + limit < fixture.length
+              ? String(start + limit)
+              : null,
+        },
+      });
+    }
+    if (u.pathname.match(/\/api\/photomode\/photos\//)) {
+      if (route.request().method() !== "GET")
+        return route.fulfill({ json: { ok: true } });
+      const id = u.pathname.split("/").pop(),
+        index = fixture.findIndex((p) => p.id === id);
+      if (index < 0)
+        return route.fulfill({
+          status: 404,
+          json: { error: "Photo unavailable" },
+        });
+      return route.fulfill({
+        json: {
+          photo: fixture[index],
+          previous: fixture[index - 1],
+          next: fixture[index + 1],
+        },
+      });
+    }
+    return route.fulfill({
+      json: {
+        ok: true,
+        items: [],
+        managers: [],
+        notes: [],
+        rosters: [],
+        sets: [],
+      },
+    });
+  });
+  return calls;
+}
+test("signed-out discovery, spoiler guard, viewer history and filters", async ({
+  page,
+}, testInfo) => {
+  const calls = await setup(page);
+  await page.goto("/#profile");
+  await expect(
+    page.getByRole("heading", { name: "TheMonsterManiac", exact: true }),
+  ).toBeVisible();
+  await page.locator(".photomode-entry").click();
+  const gallery = page.locator('[data-page="photomode"]');
+  await expect(
+    gallery.getByRole("heading", { name: "Photomode", exact: true }),
+  ).toBeVisible();
+  await expect(
+    gallery.getByRole("button", { name: "Open Capture 1", exact: true }),
+  ).toBeVisible();
+  expect(calls.filter((p) => p.endsWith("/display"))).toHaveLength(0);
+  expect(
+    calls.some((p) => p.includes(fixture[2].id) && p.endsWith("/thumb")),
+  ).toBe(false);
+  await gallery
+    .getByRole("button", { name: "Open Capture 1", exact: true })
+    .click();
+  const viewer = page.getByRole("dialog", { name: "Photomode", exact: true });
+  await expect(viewer).toBeVisible();
+  await expect(viewer.getByRole("img")).toHaveAttribute(
+    "alt",
+    "Test landscape 1",
+  );
+  await expect(viewer.getByText("PS5", { exact: true })).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath("viewer.png") });
+  await viewer
+    .getByRole("button", { name: "Photo details", exact: true })
+    .click();
+  await expect(viewer.getByText("PS5", { exact: true })).toBeVisible();
+  await viewer.getByRole("button", { name: "Next photo", exact: true }).click();
+  await expect(viewer.getByRole("img")).toHaveAttribute(
+    "alt",
+    "Test landscape 2",
+  );
+  await page.goBack();
+  await expect(viewer).toHaveCount(0);
+  await expect(page).toHaveURL(/#photomode$/);
+  await page.goForward();
+  await expect(viewer).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+  await gallery
+    .getByRole("button", { name: "Open Capture 1", exact: true })
+    .click();
+  await expect(viewer).toBeVisible();
+  await viewer.getByRole("button", { name: "Close Photomode" }).click();
+  await expect(viewer).toHaveCount(0);
+  await gallery.getByRole("button", { name: "Filters", exact: true }).click();
+  await gallery.getByLabel("Tag", { exact: true }).fill("absent");
+  await gallery.getByLabel("Tag", { exact: true }).press("Enter");
+  await expect(gallery.getByText("No matches", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(gallery.getByText("No matches", { exact: true })).toBeVisible();
+  await gallery.getByRole("button", { name: "Clear", exact: true }).click();
+  await expect(
+    gallery.getByRole("button", { name: "Open Capture 1", exact: true }),
+  ).toBeVisible();
+});
+test("cold links navigate beyond the first page and unavailable IDs return to gallery", async ({
+  page,
+}) => {
+  await setup(page);
+  await page.goto(`/#photomode?photo=${fixture[70].id}`);
+  const viewer = page.getByRole("dialog", { name: "Photomode", exact: true });
+  await expect(viewer).toBeVisible();
+  await expect(viewer.getByRole("img")).toHaveAttribute(
+    "alt",
+    "Test landscape 71",
+  );
+  await viewer.getByRole("button", { name: "Next photo", exact: true }).click();
+  await expect(viewer.getByRole("img")).toHaveAttribute(
+    "alt",
+    "Test landscape 72",
+  );
+  await viewer.getByRole("button", { name: "Close Photomode" }).click();
+  await expect(page).toHaveURL(/#photomode$/);
+  await page.goto("/#photomode?photo=unknown");
+  await expect(
+    page.getByRole("dialog", { name: "Photo unavailable" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Gallery", exact: true }).click();
+  await expect(page).toHaveURL(/#photomode$/);
+});
+test("responsive gallery and management controls fit 320, 375 and desktop in both themes", async ({
+  page,
+}, testInfo) => {
+  await setup(page, { owner: true });
+  await page.goto("/#photomode");
+  await page.evaluate(() => {
+    /** @type {Window & {boxThisLapGetManagerAccessToken?: () => Promise<string>}} */ (
+      window
+    ).boxThisLapGetManagerAccessToken = async () => "test";
+  });
+  const gallery = page.locator('[data-page="photomode"]');
+  await expect(
+    gallery.getByRole("button", { name: "Manage photos", exact: true }),
+  ).toBeVisible();
+  await gallery
+    .getByRole("button", { name: "Manage photos", exact: true })
+    .click();
+  await gallery.getByRole("button", { name: "Filters", exact: true }).click();
+  for (const theme of ["dark", "light"])
+    for (const width of [320, 375, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(
+        (theme) => (document.documentElement.dataset.theme = theme),
+        theme,
+      );
+      await expect(
+        gallery.getByRole("button", { name: "Add photos", exact: true }),
+      ).toBeVisible();
+      await page.screenshot({
+        path: testInfo.outputPath(`before-${theme}-${width}.png`),
+      });
+
+      await expect(gallery.getByLabel("Game", { exact: true })).toBeVisible();
+      const bounds = await page.evaluate(() => ({
+        width: document.documentElement.clientWidth,
+        scroll: document.documentElement.scrollWidth,
+      }));
+
+      expect(bounds.scroll).toBeLessThanOrEqual(bounds.width + 1);
+      await page.screenshot({
+        path: testInfo.outputPath(`gallery-${theme}-${width}.png`),
+        fullPage: false,
+      });
+    }
+});
+test("batch prepares actual pixels locally and uploads private variants without publishing", async ({
+  page,
+}) => {
+  const calls = await setup(page, { owner: true });
+  await page.goto("/#photomode");
+  await page.evaluate(() => {
+    /** @type {Window & {boxThisLapGetManagerAccessToken?: () => Promise<string>}} */ (
+      window
+    ).boxThisLapGetManagerAccessToken = async () => "test";
+  });
+  await page.getByRole("button", { name: "Add photos", exact: true }).click();
+  const bytes = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 640;
+    c.height = 360;
+    const ctx = c.getContext("2d");
+    if (!ctx) throw new Error("Canvas unavailable");
+    ctx.fillStyle = "#387060";
+    ctx.fillRect(0, 0, 640, 360);
+    return c.toDataURL("image/png").split(",")[1];
+  });
+  await page.locator('[data-page="photomode"] input[type=file]').setInputFiles({
+    name: "capture.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(bytes, "base64"),
+  });
+  const dialog = page.getByRole("dialog", { name: "Add photos", exact: true });
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel("Game", { exact: true }).fill("Game");
+  await dialog.getByLabel("Alt text", { exact: true }).fill("Green landscape");
+  await expect(dialog.getByText("Ready", { exact: true })).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "Upload", exact: true }),
+  ).toBeEnabled();
+  await dialog.getByRole("button", { name: "Upload", exact: true }).click();
+  await expect(dialog.getByText("Private", { exact: true })).toBeVisible();
+  expect(calls.some((p) => p.endsWith("/assets"))).toBe(true);
+  await dialog.getByRole("button", { name: "Done", exact: true }).click();
+});

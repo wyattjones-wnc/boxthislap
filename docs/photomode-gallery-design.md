@@ -1,6 +1,6 @@
 # Photomode collection: design and free-usage plan
 
-Status: proposal, not an implemented gallery. No uploads, infrastructure, or billing settings changed.
+Status: implementation is tracked in [Photomode implementation and activation](photomode-implementation.md). This document preserves the agreed design; rollout differences, verification, and pending activation are recorded there. No production uploads or billing settings have been changed.
 
 ## Recommendation
 
@@ -180,4 +180,4 @@ Use focused React and API tests for route parsing/history, authorization, cursor
 
 Deferred: public trophy publishing, rich share cards until a hostname is approved, 4K variants, collections/albums beyond games, favorites for visitors, comments, global text search, automated tagging, and full Image Studio integration.
 
-This revision defines the implementation plan only. No gallery code, infrastructure, production uploads, migrations, or billing changes are included.
+This document records the design baseline. See [implementation and activation](photomode-implementation.md) for delivered code, local verification, rollout differences, and the production activation gate.

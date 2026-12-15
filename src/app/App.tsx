@@ -61,6 +61,19 @@ import {
   YouTubePage,
 } from "../features/specialist/SpecialistPages";
 
+const PhotomodeFeature = lazy(
+  () => import("../features/photomode/PhotomodeFeature"),
+);
+function DeferredPhotomode({ page }: { page: "profile" | "photomode" }) {
+  const { route } = useAppState();
+  if (route !== page) return null;
+  return (
+    <Suspense fallback={<p className="table-message">Loading photos…</p>}>
+      <PhotomodeFeature />
+    </Suspense>
+  );
+}
+
 const DatabaseAdminPage = lazy(() =>
   import("../features/specialist/DatabaseAdminPage").then((module) => ({
     default: module.DatabaseAdminPage,
@@ -220,6 +233,8 @@ function DeferredMatchImagesFeature() {
 }
 
 export interface SpecialistRoots {
+  profile?: Element;
+  photomode?: Element;
   adminHome: Element;
   collectibles: Element;
   databaseAdmin: Element;
@@ -318,6 +333,18 @@ export function App({
     <AppProviders>
       <AppErrorBoundary>
         <SiteShell />
+        {specialistRoots.profile
+          ? createPortal(
+              <DeferredPhotomode page="profile" />,
+              specialistRoots.profile,
+            )
+          : null}
+        {specialistRoots.photomode
+          ? createPortal(
+              <DeferredPhotomode page="photomode" />,
+              specialistRoots.photomode,
+            )
+          : null}
         <Suspense fallback={null}>
           <ImageBridge root={specialistRoots.imageEditor} />
         </Suspense>

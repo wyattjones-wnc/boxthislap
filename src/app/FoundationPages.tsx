@@ -416,6 +416,13 @@ export const SiteFooter = memo(function SiteFooter() {
       )}
       <div className={styles.footerActions}>
         <a
+          className={styles.footerProfileLink}
+          href="#profile"
+          data-page-link="profile"
+        >
+          TheMonsterManiac
+        </a>
+        <a
           className={styles.footerHelpLink}
           href="#archive"
           data-page-link="archive"

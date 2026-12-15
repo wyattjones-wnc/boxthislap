@@ -53,6 +53,16 @@ export function AdminHomePage() {
               </small>
             </span>
           </a>
+          <a
+            className="admin-tool-card"
+            href="#photomode"
+            data-page-link="photomode"
+          >
+            <Images aria-hidden="true" />
+            <span>
+              <strong>Photomode</strong>
+            </span>
+          </a>
           <a className="admin-tool-card" href="#psn" data-page-link="psn">
             <Gamepad2 aria-hidden="true" />
             <span>

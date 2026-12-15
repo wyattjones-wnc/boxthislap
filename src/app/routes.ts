@@ -1,5 +1,6 @@
 export type NavScope =
   | "home"
+  | "photography"
   | "the-monster-maniac"
   | "world-cup"
   | "formula-one-2024"
@@ -32,6 +33,10 @@ function draftNavigation(league: "fantasy-office" | "world-cup"): NavItem[] {
 }
 
 export const navItems: Record<NavScope, NavItem[]> = {
+  photography: [
+    { label: "Overview", route: "profile" },
+    { label: "Photomode", route: "photomode" },
+  ],
   "fantasy-office-2027": draftNavigation("fantasy-office"),
   "world-cup-2027": draftNavigation("world-cup"),
   home: [
@@ -116,10 +121,12 @@ const worldCupRoutes = new Set([
 ]);
 
 export function readRoute(): string {
-  return window.location.hash.replace(/^#/, "") || "footy";
+  return window.location.hash.replace(/^#/, "").split("?")[0] || "footy";
 }
 
 export function getNavScope(route: string): NavScope {
+  if (["profile", "photomode"].includes(route.split("?")[0]))
+    return "photography";
   if (route.startsWith("fantasy-office-2027-")) return "fantasy-office-2027";
   if (route.startsWith("world-cup-2027-")) return "world-cup-2027";
   if (personalRoutes.has(route)) return "the-monster-maniac";

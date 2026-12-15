@@ -1,0 +1,271 @@
+import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { ContainedDialog } from "../../components/ContainedDialog/ContainedDialog";
+import { FloatingField } from "../../components/FloatingField/FloatingField";
+import { ownerApi } from "./api";
+import { preparePhoto } from "./prepare";
+import type { PreparedPhoto } from "./prepare";
+import styles from "./Photomode.module.css";
+export interface GalleryStatus {
+  uploadsEnabled: boolean;
+  publicEnabled: boolean;
+  budget: {
+    storage: number;
+    config: { enabled: boolean; initialized: boolean; storageLimit: number };
+  };
+}
+type Item = {
+  file: File;
+  prepared?: PreparedPhoto;
+  preview?: string;
+  alt: string;
+  status: string;
+  id?: string;
+  done?: boolean;
+};
+export function UploadDialog({
+  files,
+  close,
+  finished,
+}: {
+  files: File[];
+  close: () => void;
+  finished: () => void;
+}) {
+  const [items, setItems] = useState<Item[]>(() =>
+    files.map((file) => ({ file, alt: "", status: "Preparing" })),
+  );
+  const [game, setGame] = useState(""),
+    [captured, setCaptured] = useState(""),
+    [tags, setTags] = useState(""),
+    [spoiler, setSpoiler] = useState(false),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  const cancelled = useRef(false),
+    urls = useRef<string[]>([]);
+  const status = useQuery({
+    queryKey: ["photomode", "status"],
+    queryFn: () => ownerApi<GalleryStatus>("/status"),
+    retry: false,
+  });
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      for (let i = 0; i < files.length; i++) {
+        if (!alive) break;
+        try {
+          const prepared = await preparePhoto(files[i]);
+          if (!alive) break;
+          const preview = URL.createObjectURL(prepared.thumb);
+          urls.current.push(preview);
+          setItems((rows) =>
+            rows.map((r, j) =>
+              i === j ? { ...r, prepared, preview, status: "Ready" } : r,
+            ),
+          );
+        } catch (e) {
+          if (alive)
+            setItems((rows) =>
+              rows.map((r, j) =>
+                i === j
+                  ? {
+                      ...r,
+                      status:
+                        e instanceof Error
+                          ? e.message
+                          : "Couldn’t prepare photo",
+                    }
+                  : r,
+              ),
+            );
+        }
+      }
+    })();
+    const current = urls.current;
+    return () => {
+      alive = false;
+      cancelled.current = true;
+      current.forEach(URL.revokeObjectURL);
+    };
+  }, [files]);
+  const bytes = items.reduce(
+    (sum, i) =>
+      sum +
+      (i.done
+        ? 0
+        : (i.prepared?.thumb.size || 0) + (i.prepared?.display.size || 0)),
+    0,
+  );
+  const budget = status.data?.budget;
+  const fits = Boolean(
+    budget?.config.enabled &&
+    budget.config.initialized &&
+    budget.storage + bytes <= budget.config.storageLimit &&
+    status.data?.uploadsEnabled,
+  );
+  const upload = async () => {
+    setBusy(true);
+    setError("");
+    cancelled.current = false;
+    for (let index = 0; index < items.length; index++) {
+      const item = items[index],
+        p = item.prepared;
+      if (cancelled.current) break;
+      if (!p || item.done) continue;
+      const update = (patch: Partial<Item>) =>
+        setItems((rows) =>
+          rows.map((r, i) => (i === index ? { ...r, ...patch } : r)),
+        );
+      try {
+        update({ status: "Uploading" });
+        const reserved = await ownerApi<{
+          id: string;
+          state: string;
+          duplicate: boolean;
+        }>("/photos", {
+          method: "POST",
+          body: JSON.stringify({
+            game,
+            alt: item.alt,
+            captured: captured || undefined,
+            tags: tags
+              .split(",")
+              .map((t) => t.trim())
+              .filter(Boolean),
+            spoiler,
+            hash: p.hash,
+            width: p.width,
+            height: p.height,
+            thumbBytes: p.thumb.size,
+            displayBytes: p.display.size,
+          }),
+        });
+        update({ id: reserved.id });
+        if (["private", "published"].includes(reserved.state)) {
+          update({ status: "Already imported", done: true });
+          continue;
+        }
+        const form = new FormData();
+        form.set("thumb", p.thumb, "thumb.webp");
+        form.set("display", p.display, "display.webp");
+        await ownerApi(`/photos/${reserved.id}/assets`, {
+          method: "PUT",
+          body: form,
+        });
+        update({ status: "Private", done: true });
+      } catch (e) {
+        update({ status: e instanceof Error ? e.message : "Upload failed" });
+      }
+    }
+    setBusy(false);
+    finished();
+    void status.refetch();
+  };
+  return (
+    <ContainedDialog
+      title="Add photos"
+      close={() => {
+        if (busy) {
+          cancelled.current = true;
+          setError("Stopping after the current photo");
+        } else close();
+      }}
+      footer={
+        <>
+          <span role="status">{error}</span>
+          <button type="button" disabled={busy} onClick={close}>
+            Done
+          </button>
+          <button
+            className="action-button"
+            disabled={
+              busy ||
+              !game.trim() ||
+              !fits ||
+              items.some((i) => i.status === "Preparing") ||
+              !items.some((i) => i.prepared && !i.done)
+            }
+            onClick={() => void upload()}
+          >
+            {busy ? "Uploading…" : "Upload"}
+          </button>
+        </>
+      }
+    >
+      <div className={styles.importFields}>
+        <FloatingField label="Game">
+          <input
+            value={game}
+            onChange={(e) => setGame(e.target.value)}
+            maxLength={120}
+          />
+        </FloatingField>
+        <FloatingField label="Captured">
+          <input
+            type="date"
+            value={captured}
+            onChange={(e) => setCaptured(e.target.value)}
+          />
+        </FloatingField>
+        <FloatingField label="Tags">
+          <input
+            value={tags}
+            onChange={(e) => setTags(e.target.value)}
+            maxLength={300}
+          />
+        </FloatingField>
+        <label>
+          <input
+            type="checkbox"
+            checked={spoiler}
+            onChange={(e) => setSpoiler(e.target.checked)}
+          />{" "}
+          Spoiler
+        </label>
+      </div>
+      <p className={styles.muted}>
+        {items.length} photos · {(bytes / 1_000_000).toFixed(1)} MB · Private
+      </p>
+      {status.isError ? (
+        <p role="alert">
+          Couldn’t check storage{" "}
+          <button onClick={() => void status.refetch()}>Retry</button>
+        </p>
+      ) : status.isPending ? (
+        <p>Checking storage…</p>
+      ) : !fits ? (
+        <p role="status">Uploads unavailable or storage budget full</p>
+      ) : (
+        <p className={styles.muted}>
+          {((budget!.storage + bytes) / 1_000_000).toFixed(1)} /{" "}
+          {(budget!.config.storageLimit / 1_000_000).toFixed(0)} MB
+        </p>
+      )}
+      <div className={styles.importList}>
+        {items.map((item, i) => (
+          <div className={styles.importItem} key={i}>
+            {item.preview ? <img src={item.preview} alt="" /> : null}
+            <div>
+              <span className={styles.filename}>{item.file.name}</span>
+              <FloatingField label="Alt text">
+                <input
+                  value={item.alt}
+                  maxLength={500}
+                  disabled={busy || item.done}
+                  onChange={(e) =>
+                    setItems((rows) =>
+                      rows.map((r, j) =>
+                        i === j ? { ...r, alt: e.target.value } : r,
+                      ),
+                    )
+                  }
+                />
+              </FloatingField>
+              <small role="status">{item.status}</small>
+            </div>
+          </div>
+        ))}
+      </div>
+    </ContainedDialog>
+  );
+}

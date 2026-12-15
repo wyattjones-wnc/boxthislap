@@ -146,8 +146,16 @@ export function UploadDialog({
           continue;
         }
         const form = new FormData();
-        form.set("thumb", p.thumb, "thumb.webp");
-        form.set("display", p.display, "display.webp");
+        form.set(
+          "thumb",
+          p.thumb,
+          `thumb.${p.thumb.type === "image/jpeg" ? "jpg" : "webp"}`,
+        );
+        form.set(
+          "display",
+          p.display,
+          `display.${p.display.type === "image/jpeg" ? "jpg" : "webp"}`,
+        );
         await ownerApi(`/photos/${reserved.id}/assets`, {
           method: "PUT",
           body: form,
@@ -243,7 +251,11 @@ export function UploadDialog({
       )}
       <div className={styles.importList}>
         {items.map((item, i) => (
-          <div className={styles.importItem} key={i}>
+          <div
+            className={styles.importItem}
+            data-has-preview={Boolean(item.preview)}
+            key={i}
+          >
             {item.preview ? <img src={item.preview} alt="" /> : null}
             <div>
               <span className={styles.filename}>{item.file.name}</span>

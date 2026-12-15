@@ -311,6 +311,13 @@
   border-top: 1px solid var(--border-subtle);
   padding-top: 12px;
 }
+.importItem[data-has-preview="false"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.importItem small {
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
 .importItem > img {
   width: 80px;
   height: 60px;

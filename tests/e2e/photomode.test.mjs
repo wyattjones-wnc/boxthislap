@@ -287,3 +287,175 @@ test("batch prepares actual pixels locally and uploads private variants without 
   expect(calls.some((p) => p.endsWith("/assets"))).toBe(true);
   await dialog.getByRole("button", { name: "Done", exact: true }).click();
 });
+
+for (const mode of ["png", "null", "throw"]) {
+  test(`JPEG fallback uploads when WebP encoding returns ${mode}`, async ({
+    page,
+  }) => {
+    await setup(page, { owner: true });
+    await page.addInitScript((mode) => {
+      const nativeFetch = window.fetch;
+      window.fetch =
+        /** @param {RequestInfo | URL} input @param {RequestInit} [init] */
+        async function (input, init) {
+          if (
+            init?.body instanceof FormData &&
+            String(input).includes("/assets")
+          ) {
+            const variants = [];
+            for (const variant of ["thumb", "display"]) {
+              const file = init.body.get(variant);
+              if (file instanceof File)
+                variants.push({
+                  variant,
+                  name: file.name,
+                  mime: file.type,
+                  bytes: Array.from(new Uint8Array(await file.arrayBuffer())),
+                });
+            }
+            sessionStorage.setItem(
+              "photomode-test-variants",
+              JSON.stringify(variants),
+            );
+          }
+          return nativeFetch(input, init);
+        };
+      const native = HTMLCanvasElement.prototype.toBlob;
+      HTMLCanvasElement.prototype.toBlob =
+        /** @this {HTMLCanvasElement} @param {BlobCallback} callback @param {string} [type] @param {number} [quality] */
+        function (callback, type, quality) {
+          if (type === "image/webp") {
+            if (mode === "null") {
+              callback(null);
+              return;
+            }
+            if (mode === "throw") throw new Error("Unsupported encoder");
+            return native.call(this, callback, "image/png", quality);
+          }
+          return native.call(this, callback, type, quality);
+        };
+    }, mode);
+    await page.goto("/#photomode");
+    await page.evaluate(() => {
+      /** @type {Window & {boxThisLapGetManagerAccessToken?: () => Promise<string>}} */ (
+        window
+      ).boxThisLapGetManagerAccessToken = async () => "test";
+    });
+    const bytes = await page.evaluate(() => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1600;
+      canvas.height = 900;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Canvas unavailable");
+      context.fillStyle = "#387060";
+      context.fillRect(0, 0, 1600, 900);
+      return canvas.toDataURL("image/png").split(",")[1];
+    });
+    await page
+      .locator('[data-page="photomode"] input[type=file]')
+      .setInputFiles({
+        name: "capture.png",
+        mimeType: "image/png",
+        buffer: Buffer.from(bytes, "base64"),
+      });
+    const dialog = page.getByRole("dialog", {
+      name: "Add photos",
+      exact: true,
+    });
+    await dialog
+      .getByLabel("Game", { exact: true })
+      .fill("Red Dead Redemption II");
+    await expect(dialog.getByText("Ready", { exact: true })).toBeVisible();
+    await expect(dialog.locator("img")).toBeVisible();
+    await expect(
+      dialog.getByRole("button", { name: "Upload", exact: true }),
+    ).toBeEnabled();
+    const uploaded = page.waitForRequest(
+      (request) =>
+        new URL(request.url()).pathname.endsWith("/assets") &&
+        request.method() === "PUT",
+    );
+    await dialog.getByRole("button", { name: "Upload", exact: true }).click();
+    await uploaded;
+    /** @type {{variant:string;name:string;mime:string;bytes:number[]}[]} */
+    const variants = await page.evaluate(() =>
+      JSON.parse(sessionStorage.getItem("photomode-test-variants") || "[]"),
+    );
+    expect(variants).toHaveLength(2);
+    for (const file of variants) {
+      expect(file.mime).toBe("image/jpeg");
+      expect(file.name).toBe(`${file.variant}.jpg`);
+      expect(file.bytes.slice(0, 2)).toEqual([255, 216]);
+      expect(
+        new TextDecoder("latin1")
+          .decode(new Uint8Array(file.bytes))
+          .includes("ICC_PROFILE"),
+      ).toBe(false);
+      const dimensions = await page.evaluate(async (data) => {
+        const image = await createImageBitmap(
+          new Blob([new Uint8Array(data)], { type: "image/jpeg" }),
+        );
+        const result = [image.width, image.height];
+        image.close();
+        return result;
+      }, file.bytes);
+      expect(dimensions).toEqual(
+        file.variant === "thumb" ? [960, 540] : [1600, 900],
+      );
+    }
+    await expect(dialog.getByText("Private", { exact: true })).toBeVisible();
+  });
+}
+
+test("preparation failures use the full row width on mobile and desktop", async ({
+  page,
+}, testInfo) => {
+  await setup(page, { owner: true });
+  await page.addInitScript(() => {
+    const native = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob =
+      /** @this {HTMLCanvasElement} @param {BlobCallback} callback @param {string} [_type] @param {number} [quality] */
+      function (callback, _type, quality) {
+        return native.call(this, callback, "image/png", quality);
+      };
+  });
+  await page.goto("/#photomode");
+  await page.evaluate(() => {
+    /** @type {Window & {boxThisLapGetManagerAccessToken?: () => Promise<string>}} */ (
+      window
+    ).boxThisLapGetManagerAccessToken = async () => "test";
+  });
+  const bytes = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 16;
+    canvas.height = 9;
+    return canvas.toDataURL("image/png").split(",")[1];
+  });
+  await page.locator('[data-page="photomode"] input[type=file]').setInputFiles({
+    name: "capture-with-a-long-filename.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(bytes, "base64"),
+  });
+  const dialog = page.getByRole("dialog", { name: "Add photos", exact: true });
+  const error = dialog.getByText("This browser cannot create display images", {
+    exact: true,
+  });
+  await expect(error).toBeVisible();
+  for (const width of [320, 375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const field = await dialog
+      .getByLabel("Alt text", { exact: true })
+      .boundingBox();
+    const row = await dialog
+      .locator('[data-has-preview="false"]')
+      .boundingBox();
+    expect(field?.width).toBeGreaterThan(200);
+    expect(row?.width).toBeLessThan(width);
+    await page.screenshot({
+      path: testInfo.outputPath(`upload-error-${width}.png`),
+    });
+  }
+  await expect(
+    dialog.getByRole("button", { name: "Upload", exact: true }),
+  ).toBeDisabled();
+});

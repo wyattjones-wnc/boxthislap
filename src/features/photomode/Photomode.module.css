@@ -162,6 +162,19 @@
 .photoButton:focus-visible .caption {
   opacity: 1;
 }
+.visibility {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  max-width: calc(100% - 60px);
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 80%);
+  color: white;
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: none;
+}
 .select {
   position: absolute;
   top: 0;

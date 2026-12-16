@@ -69,6 +69,11 @@ function Row({
                 </>
               )}
               {manage ? (
+                <span className={styles.visibility}>
+                  {p.state === "published" ? "Published" : "Private"}
+                </span>
+              ) : null}
+              {manage ? (
                 <label className={styles.select}>
                   <input
                     type="checkbox"

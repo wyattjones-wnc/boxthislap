@@ -102,7 +102,14 @@ async function setup(page, { owner = false, empty = false } = {}) {
           photos:
             empty || u.searchParams.get("tag") === "absent"
               ? []
-              : fixture.slice(start, start + limit),
+              : fixture.slice(start, start + limit).map((p) => ({
+                  ...p,
+                  state:
+                    u.searchParams.get("owner") === "1" &&
+                    p.id === makePhoto(2).id
+                      ? "private"
+                      : p.state,
+                })),
           next:
             !empty && start + limit < fixture.length
               ? String(start + limit)
@@ -194,6 +201,10 @@ test("signed-out discovery, spoiler guard, viewer history and filters", async ({
   await expect(viewer).toBeVisible();
   await viewer.getByRole("button", { name: "Close Photomode" }).click();
   await expect(viewer).toHaveCount(0);
+  await expect(
+    gallery.getByText("Published", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(gallery.getByText("Private", { exact: true })).toBeVisible();
   await gallery.getByRole("button", { name: "Filters", exact: true }).click();
   await gallery.getByLabel("Tag", { exact: true }).fill("absent");
   await gallery.getByLabel("Tag", { exact: true }).press("Enter");
@@ -247,6 +258,10 @@ test("responsive gallery and management controls fit 320, 375 and desktop in bot
   await gallery
     .getByRole("button", { name: "Manage photos", exact: true })
     .click();
+  await expect(
+    gallery.getByText("Published", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(gallery.getByText("Private", { exact: true })).toBeVisible();
   await gallery.getByRole("button", { name: "Filters", exact: true }).click();
   for (const theme of ["dark", "light"])
     for (const width of [320, 375, 1440]) {

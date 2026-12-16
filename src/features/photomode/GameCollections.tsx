@@ -9,7 +9,7 @@ import styles from "./GameCollections.module.css";
 export interface GameCollection {
   id: string;
   name: string;
-  cover: Photo;
+  cover: Photo | null;
 }
 export function GameCollections({ open }: { open: (photo: Photo) => void }) {
   const [search, setSearch] = useState("");
@@ -87,8 +87,8 @@ export function GameCollections({ open }: { open: (photo: Photo) => void }) {
                 aria-label={`Photos for ${g.name}`}
               >
                 <div className={styles.cover}>
-                  {g.cover.spoiler ? (
-                    <span className={styles.hiddenCover}>Spoiler</span>
+                  {!g.cover || g.cover.spoiler ? (
+                    <span className={styles.hiddenCover}>No preview</span>
                   ) : (
                     <PhotoImage photo={g.cover} />
                   )}

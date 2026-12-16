@@ -712,3 +712,33 @@ test("favorites enforce a shared maximum of three and revoke immediately", async
   );
   assert.equal(f.counts().gets, 0);
 });
+
+test("game tiles choose a non-spoiler cover and retain spoiler-only collections", async (t) => {
+  const f = await fixture(t);
+  const add = async (game, hash, spoiler, captured) => {
+    const id = await f.reserve({
+      game,
+      hash: hash.repeat(64),
+      spoiler,
+      captured,
+    });
+    await f.upload(id);
+    await f.call(`/api/photomode/photos/${id}`, {
+      method: "PUT",
+      token: "owner",
+      data: { state: "published" },
+    });
+    return id;
+  };
+  const safe = await add("Mixed", "1", false, "2025-01-01");
+  await add("Mixed", "2", true, "2026-01-01");
+  await add("Spoilers only", "3", true, "2026-01-01");
+  const result = await (await f.call("/api/photomode/collections")).json();
+  assert.equal(result.games.find((g) => g.name === "Mixed").cover.id, safe);
+  assert.equal(
+    result.games.find((g) => g.name === "Spoilers only").cover,
+    null,
+  );
+  assert.ok(result.games.every((g) => !g.cover || !g.cover.spoiler));
+  assert.equal(f.counts().gets, 0);
+});

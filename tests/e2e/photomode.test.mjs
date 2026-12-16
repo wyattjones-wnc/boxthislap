@@ -95,7 +95,7 @@ async function setup(page, { owner = false, empty = false } = {}) {
                   name: "Red Dead Redemption II",
                   cover: fixture[1],
                 },
-                { id: "spoiler", name: "Spoiler game", cover: fixture[2] },
+                { id: "spoiler", name: "Spoiler game", cover: null },
               ],
         },
       });
@@ -759,6 +759,12 @@ test("game collections and three-photo showcase are the default discovery view",
     exact: true,
   });
   await expect(games.getByRole("link")).toHaveCount(3);
+  await expect(
+    games
+      .getByRole("link", { name: "Photos for Spoiler game", exact: true })
+      .getByRole("img"),
+  ).toHaveCount(0);
+  await expect(games.getByText("No preview", { exact: true })).toBeVisible();
   await expect(favorites.getByRole("button")).toHaveCount(2);
   for (const width of [320, 375, 1440]) {
     await page.setViewportSize({ width, height: 900 });

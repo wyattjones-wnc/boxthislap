@@ -274,24 +274,24 @@ export async function photomodeRequest(
     return json({ games: result.results });
   }
   if (path === "/api/photomode/collections" && read) {
-    // One indexed cover lookup per game/state; no photo-library aggregation.
+    // Search only a bounded recent window using the existing game/date index.
     const published =
-      "(SELECT id FROM photomode_photos WHERE state='published' AND game_id=g.id ORDER BY captured DESC,id DESC LIMIT 1)";
+      "(SELECT id FROM (SELECT id,spoiler FROM photomode_photos WHERE state='published' AND game_id=g.id ORDER BY captured DESC,id DESC LIMIT 64) WHERE spoiler=0 LIMIT 1)";
     const cover = ownerMode
-      ? `COALESCE((SELECT id FROM photomode_photos WHERE state='private' AND game_id=g.id AND owner=? ORDER BY captured DESC,id DESC LIMIT 1),${published})`
+      ? `COALESCE((SELECT id FROM (SELECT id,spoiler FROM photomode_photos WHERE state='private' AND game_id=g.id AND owner=? ORDER BY captured DESC,id DESC LIMIT 64) WHERE spoiler=0 LIMIT 1),${published})`
       : published;
     const source = ownerMode
       ? "SELECT id,name FROM photomode_games ORDER BY name LIMIT 500"
       : "SELECT id,name FROM photomode_games WHERE public_count>0 ORDER BY name LIMIT 500";
     const query = env.DB.prepare(
-      `SELECT g.id AS collection_id,g.name AS game,p.* FROM (${source}) g JOIN photomode_photos p ON p.id=${cover} ORDER BY g.name`,
+      `SELECT g.id AS collection_id,g.name AS game,p.* FROM (${source}) g LEFT JOIN photomode_photos p ON p.id=${cover} ORDER BY g.name`,
     );
     const result = await (ownerMode ? query.bind(owner) : query).all();
     return json({
       games: (result.results || []).map((row) => ({
         id: row.collection_id,
         name: row.game,
-        cover: photo(row),
+        cover: row.id ? photo(row) : null,
       })),
     });
   }

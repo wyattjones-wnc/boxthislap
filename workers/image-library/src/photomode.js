@@ -236,7 +236,9 @@ export async function photomodeRequest(
   if (read && !ownerMode && !publicEnabled(env)) {
     if (path === "/api/photomode/photos")
       return json({ photos: [], next: null });
-    if (path === "/api/photomode/games") return json({ games: [] });
+    if (["/api/photomode/games", "/api/photomode/collections"].includes(path))
+      return json({ games: [] });
+    if (path === "/api/photomode/favorites") return json({ photos: [] });
     throw fail(404, "Photo unavailable.");
   }
   if (asset && read) {
@@ -270,6 +272,34 @@ export async function photomodeRequest(
         : "SELECT id,name FROM photomode_games WHERE public_count>0 ORDER BY name LIMIT 500",
     ).all();
     return json({ games: result.results });
+  }
+  if (path === "/api/photomode/collections" && read) {
+    // One indexed cover lookup per game/state; no photo-library aggregation.
+    const published =
+      "(SELECT id FROM photomode_photos WHERE state='published' AND game_id=g.id ORDER BY captured DESC,id DESC LIMIT 1)";
+    const cover = ownerMode
+      ? `COALESCE((SELECT id FROM photomode_photos WHERE state='private' AND game_id=g.id AND owner=? ORDER BY captured DESC,id DESC LIMIT 1),${published})`
+      : published;
+    const source = ownerMode
+      ? "SELECT id,name FROM photomode_games ORDER BY name LIMIT 500"
+      : "SELECT id,name FROM photomode_games WHERE public_count>0 ORDER BY name LIMIT 500";
+    const query = env.DB.prepare(
+      `SELECT g.id AS collection_id,g.name AS game,p.* FROM (${source}) g JOIN photomode_photos p ON p.id=${cover} ORDER BY g.name`,
+    );
+    const result = await (ownerMode ? query.bind(owner) : query).all();
+    return json({
+      games: (result.results || []).map((row) => ({
+        id: row.collection_id,
+        name: row.game,
+        cover: photo(row),
+      })),
+    });
+  }
+  if (path === "/api/photomode/favorites" && read) {
+    const result = await env.DB.prepare(
+      "SELECT p.*,g.name AS game FROM photomode_photos p JOIN photomode_games g ON g.id=p.game_id WHERE p.state='published' AND p.featured=1 AND p.spoiler=0 ORDER BY p.captured DESC,p.id DESC LIMIT 3",
+    ).all();
+    return json({ photos: (result.results || []).map(photo) });
   }
   if (path === "/api/photomode/photos" && read) {
     const { values, clauses, operator, direction, filterKey } =
@@ -546,6 +576,26 @@ export async function photomodeRequest(
     const input = await body(request);
     if (input.state && !["private", "published"].includes(input.state))
       throw fail(400, "Invalid visibility.");
+    if (input.featured !== undefined) {
+      if (
+        typeof input.featured !== "boolean" ||
+        Object.keys(input).some((key) => key !== "featured")
+      )
+        throw fail(400, "Update favorites separately.");
+      if (input.featured && (row.state !== "published" || row.spoiler))
+        throw fail(
+          409,
+          "Publish this photo and remove its spoiler flag before favoriting.",
+        );
+      const result = await env.DB.prepare(
+        "UPDATE photomode_photos SET featured=? WHERE id=? AND owner=? AND (?=0 OR (state='published' AND spoiler=0 AND (featured=1 OR (SELECT COUNT(*) FROM (SELECT id FROM photomode_photos WHERE state='published' AND featured=1 LIMIT 3))<3)))",
+      )
+        .bind(input.featured ? 1 : 0, row.id, owner, input.featured ? 1 : 0)
+        .run();
+      if (!result.meta?.changes)
+        throw fail(409, "Choose up to 3 favorites. Remove one first.");
+      return json({ ok: true });
+    }
     const d = details({
       game: input.game ?? row.game,
       alt: input.alt ?? row.alt,
@@ -565,7 +615,7 @@ export async function photomodeRequest(
     );
     await env.DB.batch([
       env.DB.prepare(
-        "UPDATE photomode_photos SET state=?,game_id=?,alt=?,title=?,platform=?,captured=?,tags=?,spoiler=?,featured=? WHERE id=? AND owner=? AND state IN ('private','published')",
+        "UPDATE photomode_photos SET state=?,game_id=?,alt=?,title=?,platform=?,captured=?,tags=?,spoiler=?,featured=CASE WHEN ?='published' AND ?=0 AND state='published' THEN featured ELSE 0 END WHERE id=? AND owner=? AND state IN ('private','published')",
       ).bind(
         state,
         gid,
@@ -575,7 +625,8 @@ export async function photomodeRequest(
         d.captured,
         JSON.stringify(d.tags),
         d.spoiler,
-        input.featured === undefined ? row.featured : input.featured ? 1 : 0,
+        state,
+        d.spoiler,
         row.id,
         owner,
       ),

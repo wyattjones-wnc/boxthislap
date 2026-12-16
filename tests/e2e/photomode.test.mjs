@@ -83,6 +83,26 @@ async function setup(page, { owner = false, empty = false } = {}) {
           rankingsAvailable: true,
         },
       });
+    if (u.pathname === "/api/photomode/collections")
+      return route.fulfill({
+        json: {
+          games: empty
+            ? []
+            : [
+                { id: "game", name: fixture[0].game, cover: fixture[0] },
+                {
+                  id: "second",
+                  name: "Red Dead Redemption II",
+                  cover: fixture[1],
+                },
+                { id: "spoiler", name: "Spoiler game", cover: fixture[2] },
+              ],
+        },
+      });
+    if (u.pathname === "/api/photomode/favorites")
+      return route.fulfill({
+        json: { photos: empty ? [] : [fixture[0], fixture[1]] },
+      });
     if (u.pathname === "/api/photomode/games")
       return route.fulfill({
         json: { games: [{ id: "game", name: fixture[0].game }] },
@@ -161,6 +181,9 @@ test("signed-out discovery, spoiler guard, viewer history and filters", async ({
   await expect(
     gallery.getByRole("heading", { name: "Photomode", exact: true }),
   ).toBeVisible();
+  await gallery
+    .getByRole("link", { name: `Photos for ${fixture[0].game}`, exact: true })
+    .click();
   await expect(
     gallery.getByRole("button", { name: "Open Capture 1", exact: true }),
   ).toBeVisible();
@@ -190,7 +213,7 @@ test("signed-out discovery, spoiler guard, viewer history and filters", async ({
   );
   await page.goBack();
   await expect(viewer).toHaveCount(0);
-  await expect(page).toHaveURL(/#photomode$/);
+  await expect(page).toHaveURL(/#photomode\?game=game$/);
   await page.goForward();
   await expect(viewer).toBeVisible();
   await page.keyboard.press("Escape");
@@ -201,10 +224,6 @@ test("signed-out discovery, spoiler guard, viewer history and filters", async ({
   await expect(viewer).toBeVisible();
   await viewer.getByRole("button", { name: "Close Photomode" }).click();
   await expect(viewer).toHaveCount(0);
-  await expect(
-    gallery.getByText("Published", { exact: true }).first(),
-  ).toBeVisible();
-  await expect(gallery.getByText("Private", { exact: true })).toBeVisible();
   await gallery.getByRole("button", { name: "Filters", exact: true }).click();
   await gallery.getByLabel("Tag", { exact: true }).fill("absent");
   await gallery.getByLabel("Tag", { exact: true }).press("Enter");
@@ -213,7 +232,10 @@ test("signed-out discovery, spoiler guard, viewer history and filters", async ({
   await expect(gallery.getByText("No matches", { exact: true })).toBeVisible();
   await gallery.getByRole("button", { name: "Clear", exact: true }).click();
   await expect(
-    gallery.getByRole("button", { name: "Open Capture 1", exact: true }),
+    gallery.getByRole("link", {
+      name: `Photos for ${fixture[0].game}`,
+      exact: true,
+    }),
   ).toBeVisible();
 });
 test("cold links navigate beyond the first page and unavailable IDs return to gallery", async ({
@@ -724,4 +746,89 @@ test("ranking camera links open the matching public gallery without per-row requ
   await expect(
     page.getByRole("heading", { name: "Photomode", exact: true }),
   ).toBeVisible();
+});
+
+test("game collections and three-photo showcase are the default discovery view", async ({
+  page,
+}, testInfo) => {
+  const calls = await setup(page);
+  await page.goto("/#photomode");
+  const games = page.getByRole("region", { name: "Games", exact: true });
+  const favorites = page.getByRole("region", {
+    name: "Favorites",
+    exact: true,
+  });
+  await expect(games.getByRole("link")).toHaveCount(3);
+  await expect(favorites.getByRole("button")).toHaveCount(2);
+  for (const width of [320, 375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.screenshot({
+      path: testInfo.outputPath(`collections-${width}.png`),
+      fullPage: true,
+    });
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth + 1,
+      ),
+    ).toBe(true);
+  }
+  expect(calls.filter((p) => p === "/api/photomode/photos")).toHaveLength(0);
+  await games
+    .getByRole("link", {
+      name: "Photos for Red Dead Redemption II",
+      exact: true,
+    })
+    .click();
+  await expect(page).toHaveURL(/game=second/);
+  await page.getByRole("link", { name: "← Games", exact: true }).click();
+  await expect(games).toBeVisible();
+  await page.getByRole("searchbox", { name: "Find a game" }).fill("Red Dead");
+  await expect(games.getByRole("link")).toHaveCount(1);
+  await favorites.getByRole("button").first().click();
+  await expect(
+    page.getByRole("dialog", { name: "Photomode", exact: true }),
+  ).toBeVisible();
+});
+
+test("management stars save favorites and show the three-photo limit", async ({
+  page,
+}) => {
+  await setup(page, { owner: true });
+  await page.route("**/api/photomode/photos?**", async (route) => {
+    if (route.request().method() !== "GET") return route.fallback();
+    return route.fulfill({
+      json: { photos: [{ ...fixture[0], featured: false }], next: null },
+    });
+  });
+  let favorite = false;
+  await page.route(
+    `**/api/photomode/photos/${fixture[0].id}?**`,
+    async (route) => {
+      favorite = route.request().postDataJSON().featured;
+      return route.fulfill({
+        status: 409,
+        json: { error: "Choose up to 3 favorites. Remove one first." },
+      });
+    },
+  );
+  await page.goto("/#photomode");
+  await page.evaluate(() => {
+    /** @type {Window & {boxThisLapGetManagerAccessToken?: () => Promise<string>}} */ (
+      window
+    ).boxThisLapGetManagerAccessToken = async () => "test";
+  });
+  await page
+    .getByRole("button", { name: "Manage photos", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Favorite Capture 1", exact: true })
+    .click();
+  await expect(
+    page.getByText("Choose up to 3 favorites. Remove one first.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  expect(favorite).toBe(true);
 });

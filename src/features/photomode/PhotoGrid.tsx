@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { justifiedRows, type Photo } from "./model";
+import { Star } from "lucide-react";
 import { PhotoImage } from "./PhotoImage";
 import styles from "./Photomode.module.css";
 function Row({
@@ -11,6 +12,8 @@ function Row({
   selected,
   toggle,
   open,
+  favorite,
+  busy = false,
 }: {
   photos: Photo[];
   height: number;
@@ -20,6 +23,8 @@ function Row({
   selected: Set<string>;
   toggle: (id: string) => void;
   open: (p: Photo) => void;
+  favorite?: (p: Photo) => void;
+  busy?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(
@@ -73,6 +78,21 @@ function Row({
                   {p.state === "published" ? "Published" : "Private"}
                 </span>
               ) : null}
+              {manage && favorite ? (
+                <button
+                  type="button"
+                  className={styles.favoriteToggle}
+                  aria-label={`${p.featured ? "Remove favorite" : "Favorite"} ${p.title || p.game}`}
+                  aria-pressed={p.featured}
+                  disabled={
+                    busy ||
+                    (!p.featured && (p.state !== "published" || p.spoiler))
+                  }
+                  onClick={() => favorite(p)}
+                >
+                  <Star size={16} fill={p.featured ? "currentColor" : "none"} />
+                </button>
+              ) : null}
               {manage ? (
                 <label className={styles.select}>
                   <input
@@ -96,6 +116,8 @@ export function PhotoGrid({
   selected = new Set<string>(),
   toggle = () => {},
   open,
+  favorite,
+  busy = false,
 }: {
   photos: Photo[];
   owner?: boolean;
@@ -103,6 +125,8 @@ export function PhotoGrid({
   selected?: Set<string>;
   toggle?: (id: string) => void;
   open: (p: Photo) => void;
+  favorite?: (p: Photo) => void;
+  busy?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(900);
@@ -136,6 +160,8 @@ export function PhotoGrid({
           selected={selected}
           toggle={toggle}
           open={open}
+          favorite={favorite}
+          busy={busy}
         />
       ))}
     </div>

@@ -630,3 +630,85 @@ test("uploads and edits retain selected game identity instead of trusting a type
     409,
   );
 });
+
+test("collection covers respect public visibility and do not read image objects", async (t) => {
+  const f = await fixture(t);
+  const privateId = await f.reserve({ game: "Private game" });
+  await f.upload(privateId);
+  const publicId = await f.reserve({
+    game: "Public game",
+    hash: "d".repeat(64),
+  });
+  await f.upload(publicId);
+  await f.call(`/api/photomode/photos/${publicId}`, {
+    method: "PUT",
+    token: "owner",
+    data: { state: "published" },
+  });
+  const result = await (await f.call("/api/photomode/collections")).json();
+  assert.deepEqual(
+    result.games.map((g) => g.name),
+    ["Public game"],
+  );
+  assert.equal(result.games[0].cover.id, publicId);
+  const owned = await (
+    await f.call("/api/photomode/collections?owner=1", { token: "owner" })
+  ).json();
+  assert.equal(owned.games.length, 2);
+  assert.equal(
+    (await f.call("/api/photomode/collections?owner=1")).status,
+    401,
+  );
+  assert.equal(f.counts().gets, 0);
+  const plan = f.sql
+    .prepare(
+      "EXPLAIN QUERY PLAN SELECT id FROM photomode_photos WHERE state='published' AND game_id=? ORDER BY captured DESC,id DESC LIMIT 1",
+    )
+    .all("game");
+  assert.ok(plan.some((r) => r.detail.includes("photomode_game_date")));
+});
+test("favorites enforce a shared maximum of three and revoke immediately", async (t) => {
+  const f = await fixture(t);
+  const ids = [];
+  for (let n = 0; n < 5; n++) {
+    const id = await f.reserve({
+      hash: String(n).repeat(64),
+      spoiler: n === 4,
+    });
+    await f.upload(id);
+    await f.call(`/api/photomode/photos/${id}`, {
+      method: "PUT",
+      token: "owner",
+      data: { state: "published" },
+    });
+    ids.push(id);
+  }
+  const set = (id, data) =>
+    f.call(`/api/photomode/photos/${id}`, {
+      method: "PUT",
+      token: "owner",
+      data,
+    });
+  const responses = await Promise.all(
+    ids.slice(0, 4).map((id) => set(id, { featured: true })),
+  );
+  assert.equal(responses.filter((r) => r.status === 200).length, 3);
+  assert.equal(responses.filter((r) => r.status === 409).length, 1);
+  assert.equal((await set(ids[4], { featured: true })).status, 409);
+  assert.equal(
+    (await (await f.call("/api/photomode/favorites")).json()).photos.length,
+    3,
+  );
+  await set(ids[0], { state: "private" });
+  assert.equal(
+    (await (await f.call("/api/photomode/favorites")).json()).photos.length,
+    2,
+  );
+  assert.equal((await set(ids[3], { featured: true })).status, 200);
+  await set(ids[1], { spoiler: true });
+  assert.equal(
+    (await (await f.call("/api/photomode/favorites")).json()).photos.length,
+    2,
+  );
+  assert.equal(f.counts().gets, 0);
+});

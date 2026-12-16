@@ -406,3 +406,28 @@
   margin: 0;
   flex: 0 0 auto;
 }
+
+.page .favoriteToggle {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 80%);
+  color: white;
+  border: 0;
+}
+
+.tile:has(.favoriteToggle) .caption {
+  max-width: calc(100% - 68px);
+  right: 60px;
+}
+.profileLink[href="#photomode"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 8px;
+}

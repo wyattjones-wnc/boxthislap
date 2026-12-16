@@ -20,6 +20,7 @@ import { PhotoGrid } from "./PhotoGrid";
 import { PhotoViewer } from "./PhotoViewer";
 import { UploadDialog, type GalleryStatus } from "./UploadDialog";
 import styles from "./Photomode.module.css";
+import { GameCollections } from "./GameCollections";
 import { GamePicker } from "./GamePicker";
 import { SearchPicker } from "../../components/SearchPicker/SearchPicker";
 import type { GameChoice } from "./games";
@@ -45,6 +46,12 @@ export default function PhotomodeFeature() {
   const owner = canManage && manage && !profile;
   const photoId = params.get("photo");
   const gameFilterId = params.get("game");
+  const gameHome =
+    !profile &&
+    !owner &&
+    !["game", "photo", "tag", "orientation", "featured"].some((key) =>
+      params.has(key),
+    );
   useEffect(() => setGameSearch(null), [gameFilterId]);
   useEffect(() => {
     const update = () => setParams(galleryParams());
@@ -90,6 +97,7 @@ export default function PhotomodeFeature() {
         ? ownerApi<Collection>(`/photos?${q}`, { signal })
         : publicApi<Collection>(`/photos?${q}`, signal);
     },
+    enabled: !gameHome,
     getNextPageParam: (page) => page.next || undefined,
     retry: false,
   });
@@ -99,7 +107,7 @@ export default function PhotomodeFeature() {
       owner
         ? ownerApi<{ games: { id: string; name: string }[] }>("/games")
         : publicApi<{ games: { id: string; name: string }[] }>("/games"),
-    enabled: !profile,
+    enabled: !profile && !gameHome,
     retry: false,
   });
   const status = useQuery({
@@ -249,9 +257,9 @@ export default function PhotomodeFeature() {
             action === "Delete"
               ? undefined
               : JSON.stringify(
-                  action === "Feature"
+                  action === "Favorite"
                     ? { featured: true }
-                    : action === "Unfeature"
+                    : action === "Remove favorite"
                       ? { featured: false }
                       : {
                           state: action === "Publish" ? "published" : "private",
@@ -334,199 +342,248 @@ export default function PhotomodeFeature() {
           </div>
         ) : null}
       </header>
-      {profile ? (
+      {!profile && !gameHome && params.has("game") ? (
         <a
-          className={styles.explore}
+          className={styles.profileLink}
           href="#photomode"
-          data-page-link="photomode"
+          onClick={() => setManage(false)}
         >
-          <Camera size={18} />
-          Photomode<span aria-hidden="true">↗</span>
+          ← Games
         </a>
+      ) : null}
+      {gameHome ? (
+        <GameCollections open={open} />
       ) : (
-        <div className={styles.toolbar}>
-          <div className={styles.gameFilter}>
-            <SearchPicker
-              label="Game"
-              value={
-                gameSearch ??
-                games.data?.games.find((g) => g.id === params.get("game"))
-                  ?.name ??
-                "All games"
-              }
-              options={[
-                { id: "", label: "All games" },
-                ...(games.data?.games || []).map((g) => ({
-                  id: g.id,
-                  label: g.name,
-                })),
-              ]}
-              input={setGameSearch}
-              change={(option) => {
-                setGameSearch(null);
-                change("game", option.id);
-              }}
-            />
-          </div>
-          <IconButton
-            icon={<SlidersHorizontal />}
-            label={filterCount ? `Filters (${filterCount})` : "Filters"}
-            aria-expanded={filters}
-            onClick={() => setFilters((v) => !v)}
-          />
-          <FloatingField label="Sort">
-            <select
-              aria-label="Sort"
-              value={params.get("sort") || "newest"}
-              onChange={(e) => change("sort", e.target.value)}
+        <>
+          {profile ? (
+            <a
+              className={styles.explore}
+              href="#photomode"
+              data-page-link="photomode"
             >
-              <option value="newest">Newest</option>
-              <option value="oldest">Oldest</option>
-            </select>
-          </FloatingField>
-        </div>
-      )}
-      {filters && !profile ? (
-        <div className={styles.filters}>
-          <FloatingField label="Tag">
-            <input
-              defaultValue={params.get("tag") || ""}
-              maxLength={30}
-              onBlur={(e) => change("tag", e.target.value.trim().toLowerCase())}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") e.currentTarget.blur();
-              }}
-            />
-          </FloatingField>
-          <FloatingField label="Orientation">
-            <select
-              aria-label="Orientation"
-              value={params.get("orientation") || ""}
-              onChange={(e) => change("orientation", e.target.value)}
-            >
-              <option value="">All</option>
-              <option value="landscape">Landscape</option>
-              <option value="portrait">Portrait</option>
-            </select>
-          </FloatingField>
-          <label>
-            <input
-              type="checkbox"
-              checked={params.get("featured") === "1"}
-              onChange={(e) => change("featured", e.target.checked ? "1" : "")}
-            />{" "}
-            Featured
-          </label>
-        </div>
-      ) : null}
-      {!profile && (filterCount > 0 || params.has("game")) ? (
-        <div className={styles.chips}>
-          {["game", "tag", "orientation", "featured"]
-            .filter((k) => params.has(k))
-            .map((k) => (
-              <button key={k} onClick={() => change(k, "")}>
-                {k === "game"
-                  ? games.data?.games.find((g) => g.id === params.get(k))
-                      ?.name || "Game"
-                  : k === "featured"
-                    ? "Featured"
-                    : params.get(k)}
-                <X size={12} />
-              </button>
-            ))}
-          <button onClick={() => updateHash(new URLSearchParams())}>
-            Clear
-          </button>
-        </div>
-      ) : null}
-      {owner ? (
-        <div className={styles.management}>
-          <span>{selected.size} selected</span>
-          <button onClick={() => setSelected(new Set(photos.map((p) => p.id)))}>
-            Select loaded
-          </button>
-          {selected.size === 1 ? (
-            <button
-              onClick={() =>
-                setEdit(photos.find((p) => selected.has(p.id)) || null)
-              }
-            >
-              Edit
-            </button>
+              <Camera size={18} />
+              Photomode<span aria-hidden="true">↗</span>
+            </a>
+          ) : (
+            <div className={styles.toolbar}>
+              <div className={styles.gameFilter}>
+                <SearchPicker
+                  label="Game"
+                  value={
+                    gameSearch ??
+                    games.data?.games.find((g) => g.id === params.get("game"))
+                      ?.name ??
+                    "All games"
+                  }
+                  options={[
+                    { id: "", label: "All games" },
+                    ...(games.data?.games || []).map((g) => ({
+                      id: g.id,
+                      label: g.name,
+                    })),
+                  ]}
+                  input={setGameSearch}
+                  change={(option) => {
+                    setGameSearch(null);
+                    change("game", option.id);
+                  }}
+                />
+              </div>
+              <IconButton
+                icon={<SlidersHorizontal />}
+                label={filterCount ? `Filters (${filterCount})` : "Filters"}
+                aria-expanded={filters}
+                onClick={() => setFilters((v) => !v)}
+              />
+              <FloatingField label="Sort">
+                <select
+                  aria-label="Sort"
+                  value={params.get("sort") || "newest"}
+                  onChange={(e) => change("sort", e.target.value)}
+                >
+                  <option value="newest">Newest</option>
+                  <option value="oldest">Oldest</option>
+                </select>
+              </FloatingField>
+            </div>
+          )}
+          {filters && !profile ? (
+            <div className={styles.filters}>
+              <FloatingField label="Tag">
+                <input
+                  defaultValue={params.get("tag") || ""}
+                  maxLength={30}
+                  onBlur={(e) =>
+                    change("tag", e.target.value.trim().toLowerCase())
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") e.currentTarget.blur();
+                  }}
+                />
+              </FloatingField>
+              <FloatingField label="Orientation">
+                <select
+                  aria-label="Orientation"
+                  value={params.get("orientation") || ""}
+                  onChange={(e) => change("orientation", e.target.value)}
+                >
+                  <option value="">All</option>
+                  <option value="landscape">Landscape</option>
+                  <option value="portrait">Portrait</option>
+                </select>
+              </FloatingField>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={params.get("featured") === "1"}
+                  onChange={(e) =>
+                    change("featured", e.target.checked ? "1" : "")
+                  }
+                />{" "}
+                Favorites
+              </label>
+            </div>
           ) : null}
-          {selected.size
-            ? ["Publish", "Unpublish", "Feature", "Unfeature", "Delete"].map(
-                (a) => (
-                  <button
-                    key={a}
-                    onClick={() => setAction(a)}
-                    disabled={a === "Publish" && !status.data?.publicEnabled}
-                  >
-                    {a}
+          {!profile && (filterCount > 0 || params.has("game")) ? (
+            <div className={styles.chips}>
+              {["game", "tag", "orientation", "featured"]
+                .filter((k) => params.has(k))
+                .map((k) => (
+                  <button key={k} onClick={() => change(k, "")}>
+                    {k === "game"
+                      ? games.data?.games.find((g) => g.id === params.get(k))
+                          ?.name || "Game"
+                      : k === "featured"
+                        ? "Favorites"
+                        : params.get(k)}
+                    <X size={12} />
                   </button>
-                ),
-              )
-            : null}
-          {status.data ? (
-            <span className={styles.muted}>
-              {(status.data.budget.storage / 1_000_000).toFixed(1)} /{" "}
-              {(status.data.budget.config.storageLimit / 1_000_000).toFixed(0)}{" "}
-              MB
-            </span>
-          ) : status.isError ? (
-            <button onClick={() => void status.refetch()}>
-              Retry storage check
+                ))}
+              <button onClick={() => updateHash(new URLSearchParams())}>
+                Clear
+              </button>
+            </div>
+          ) : null}
+          {owner ? (
+            <div className={styles.management}>
+              <span>{selected.size} selected</span>
+              <button
+                onClick={() => setSelected(new Set(photos.map((p) => p.id)))}
+              >
+                Select loaded
+              </button>
+              {selected.size === 1 ? (
+                <button
+                  onClick={() =>
+                    setEdit(photos.find((p) => selected.has(p.id)) || null)
+                  }
+                >
+                  Edit
+                </button>
+              ) : null}
+              {selected.size
+                ? [
+                    "Publish",
+                    "Unpublish",
+                    "Favorite",
+                    "Remove favorite",
+                    "Delete",
+                  ].map((a) => (
+                    <button
+                      key={a}
+                      onClick={() => setAction(a)}
+                      disabled={a === "Publish" && !status.data?.publicEnabled}
+                    >
+                      {a}
+                    </button>
+                  ))
+                : null}
+              {status.data ? (
+                <span className={styles.muted}>
+                  {(status.data.budget.storage / 1_000_000).toFixed(1)} /{" "}
+                  {(status.data.budget.config.storageLimit / 1_000_000).toFixed(
+                    0,
+                  )}{" "}
+                  MB
+                </span>
+              ) : status.isError ? (
+                <button onClick={() => void status.refetch()}>
+                  Retry storage check
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+          {message ? <p role="status">{message}</p> : null}
+          {collection.isPending ? (
+            <div
+              className={styles.skeletons}
+              aria-label="Loading photos"
+              aria-busy="true"
+            >
+              {Array.from({ length: 6 }, (_, i) => (
+                <span key={i} />
+              ))}
+            </div>
+          ) : null}
+          {collection.isError ? (
+            <p role="alert">
+              Couldn’t load photos{" "}
+              <button onClick={() => void collection.refetch()}>Retry</button>
+            </p>
+          ) : null}
+          {!collection.isPending && !collection.isError && !photos.length ? (
+            <p className={styles.empty}>
+              {filterCount || params.has("game")
+                ? "No matches"
+                : "No photos yet"}
+            </p>
+          ) : null}
+          <PhotoGrid
+            photos={photos}
+            owner={owner}
+            manage={owner}
+            selected={selected}
+            toggle={(id) =>
+              setSelected((s) => {
+                const next = new Set(s);
+                if (next.has(id)) next.delete(id);
+                else next.add(id);
+                return next;
+              })
+            }
+            open={open}
+            busy={busy}
+            favorite={async (photo) => {
+              setBusy(true);
+              setMessage("");
+              try {
+                await ownerApi(`/photos/${photo.id}`, {
+                  method: "PUT",
+                  body: JSON.stringify({ featured: !photo.featured }),
+                });
+                invalidate();
+              } catch (error) {
+                setMessage(
+                  error instanceof Error
+                    ? error.message
+                    : "Couldn’t update favorites",
+                );
+              } finally {
+                setBusy(false);
+              }
+            }}
+          />
+          {!profile && collection.hasNextPage ? (
+            <button
+              className={styles.loadMore}
+              disabled={collection.isFetchingNextPage}
+              onClick={() => void collection.fetchNextPage()}
+            >
+              {collection.isFetchingNextPage ? "Loading…" : "Load more"}
             </button>
           ) : null}
-        </div>
-      ) : null}
-      {message ? <p role="status">{message}</p> : null}
-      {collection.isPending ? (
-        <div
-          className={styles.skeletons}
-          aria-label="Loading photos"
-          aria-busy="true"
-        >
-          {Array.from({ length: 6 }, (_, i) => (
-            <span key={i} />
-          ))}
-        </div>
-      ) : null}
-      {collection.isError ? (
-        <p role="alert">
-          Couldn’t load photos{" "}
-          <button onClick={() => void collection.refetch()}>Retry</button>
-        </p>
-      ) : null}
-      {!collection.isPending && !collection.isError && !photos.length ? (
-        <p className={styles.empty}>
-          {filterCount || params.has("game") ? "No matches" : "No photos yet"}
-        </p>
-      ) : null}
-      <PhotoGrid
-        photos={photos}
-        owner={owner}
-        manage={owner}
-        selected={selected}
-        toggle={(id) =>
-          setSelected((s) => {
-            const next = new Set(s);
-            if (next.has(id)) next.delete(id);
-            else next.add(id);
-            return next;
-          })
-        }
-        open={open}
-      />
-      {!profile && collection.hasNextPage ? (
-        <button
-          className={styles.loadMore}
-          disabled={collection.isFetchingNextPage}
-          onClick={() => void collection.fetchNextPage()}
-        >
-          {collection.isFetchingNextPage ? "Loading…" : "Load more"}
-        </button>
-      ) : null}
+        </>
+      )}
       {owner && pending.data?.photos.length ? (
         <details className={styles.pending}>
           <summary>Incomplete uploads</summary>

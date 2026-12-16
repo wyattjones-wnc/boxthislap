@@ -742,3 +742,60 @@ test("game tiles choose a non-spoiler cover and retain spoiler-only collections"
   assert.ok(result.games.every((g) => !g.cover || !g.cover.spoiler));
   assert.equal(f.counts().gets, 0);
 });
+
+test("owner publication filters isolate unpublished and published photos and bind cursors", async (t) => {
+  const f = await fixture(t);
+  const ids = [];
+  for (const hash of ["a", "b", "c"]) {
+    const id = await f.reserve({ hash: hash.repeat(64) });
+    await f.upload(id);
+    ids.push(id);
+  }
+  await f.call(`/api/photomode/photos/${ids[0]}`, {
+    method: "PUT",
+    token: "owner",
+    data: { state: "published" },
+  });
+  const list = async (visibility) =>
+    (
+      await (
+        await f.call(`/api/photomode/photos?owner=1&visibility=${visibility}`, {
+          token: "owner",
+        })
+      ).json()
+    ).photos;
+  assert.equal((await list("private")).length, 2);
+  assert.ok((await list("private")).every((p) => p.state === "private"));
+  assert.equal((await list("published")).length, 1);
+  assert.equal((await list("all")).length, 3);
+  const first = await (
+    await f.call("/api/photomode/photos?owner=1&visibility=private&limit=1", {
+      token: "owner",
+    })
+  ).json();
+  assert.ok(first.next);
+  assert.equal(
+    (
+      await f.call(
+        `/api/photomode/photos?owner=1&visibility=published&cursor=${encodeURIComponent(first.next)}`,
+        { token: "owner" },
+      )
+    ).status,
+    400,
+  );
+  const publicList = await (
+    await f.call("/api/photomode/photos?visibility=private")
+  ).json();
+  assert.deepEqual(
+    publicList.photos.map((p) => p.id),
+    [ids[0]],
+  );
+  assert.equal(
+    (
+      await f.call("/api/photomode/photos?owner=1&visibility=invalid", {
+        token: "owner",
+      })
+    ).status,
+    400,
+  );
+});

@@ -76,6 +76,9 @@ export default function PhotomodeFeature() {
   }, [canManage, client]);
   const queryParams = new URLSearchParams(params);
   queryParams.delete("photo");
+  if (owner)
+    queryParams.set("visibility", params.get("visibility") || "private");
+  else queryParams.delete("visibility");
   if (profile) {
     queryParams.delete("game");
     queryParams.set("featured", "1");
@@ -126,6 +129,8 @@ export default function PhotomodeFeature() {
     retry: false,
   });
   const photos = collection.data?.pages.flatMap((p) => p.photos) || [];
+  const allLoadedSelected =
+    photos.length > 0 && photos.every((p) => selected.has(p.id));
   const direct = useQuery({
     queryKey: [
       "photomode",
@@ -323,6 +328,9 @@ export default function PhotomodeFeature() {
               aria-pressed={owner}
               onClick={() => {
                 setManage((v) => !v);
+                const next = galleryParams();
+                next.delete("visibility");
+                updateHash(next, true);
                 setSelected(new Set());
               }}
             >
@@ -395,6 +403,19 @@ export default function PhotomodeFeature() {
                 aria-expanded={filters}
                 onClick={() => setFilters((v) => !v)}
               />
+              {owner ? (
+                <FloatingField label="Status">
+                  <select
+                    aria-label="Status"
+                    value={params.get("visibility") || "private"}
+                    onChange={(e) => change("visibility", e.target.value)}
+                  >
+                    <option value="private">Unpublished</option>
+                    <option value="published">Published</option>
+                    <option value="all">All photos</option>
+                  </select>
+                </FloatingField>
+              ) : null}
               <FloatingField label="Sort">
                 <select
                   aria-label="Sort"
@@ -468,9 +489,20 @@ export default function PhotomodeFeature() {
             <div className={styles.management}>
               <span>{selected.size} selected</span>
               <button
-                onClick={() => setSelected(new Set(photos.map((p) => p.id)))}
+                disabled={!photos.length}
+                aria-pressed={allLoadedSelected}
+                onClick={() =>
+                  setSelected((current) => {
+                    const next = new Set(current);
+                    for (const photo of photos) {
+                      if (allLoadedSelected) next.delete(photo.id);
+                      else next.add(photo.id);
+                    }
+                    return next;
+                  })
+                }
               >
-                Select loaded
+                {allLoadedSelected ? "Unselect loaded" : "Select loaded"}
               </button>
               {selected.size === 1 ? (
                 <button

@@ -124,9 +124,20 @@ async function boundedBytes(request, max) {
 function collectionFilter(url, ownerMode, owner) {
   const values = [],
     clauses = [];
+  const visibility = ownerMode
+    ? url.searchParams.get("visibility") || "all"
+    : "published";
   if (ownerMode) {
-    clauses.push("p.owner=? AND p.state IN ('private','published')");
+    if (!["all", "private", "published"].includes(visibility))
+      throw fail(400, "Invalid publication filter.");
+    clauses.push("p.owner=?");
     values.push(owner);
+    if (visibility === "all")
+      clauses.push("p.state IN ('private','published')");
+    else {
+      clauses.push("p.state=?");
+      values.push(visibility);
+    }
   } else clauses.push("p.state='published'");
   const game = url.searchParams.get("game"),
     tag = url.searchParams.get("tag"),
@@ -152,6 +163,7 @@ function collectionFilter(url, ownerMode, owner) {
     direction = asc ? "ASC" : "DESC";
   const filterKey = [
     ownerMode,
+    visibility,
     game,
     tag,
     orientation,

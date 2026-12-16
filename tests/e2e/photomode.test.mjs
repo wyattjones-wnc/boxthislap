@@ -122,14 +122,23 @@ async function setup(page, { owner = false, empty = false } = {}) {
           photos:
             empty || u.searchParams.get("tag") === "absent"
               ? []
-              : fixture.slice(start, start + limit).map((p) => ({
-                  ...p,
-                  state:
-                    u.searchParams.get("owner") === "1" &&
-                    p.id === makePhoto(2).id
-                      ? "private"
-                      : p.state,
-                })),
+              : fixture
+                  .slice(start, start + limit)
+                  .map((p) => ({
+                    ...p,
+                    state:
+                      u.searchParams.get("owner") === "1" &&
+                      p.id === makePhoto(2).id
+                        ? "private"
+                        : p.state,
+                  }))
+                  .filter(
+                    (p) =>
+                      u.searchParams.get("owner") !== "1" ||
+                      !u.searchParams.has("visibility") ||
+                      u.searchParams.get("visibility") === "all" ||
+                      p.state === u.searchParams.get("visibility"),
+                  ),
           next:
             !empty && start + limit < fixture.length
               ? String(start + limit)
@@ -280,8 +289,14 @@ test("responsive gallery and management controls fit 320, 375 and desktop in bot
   await gallery
     .getByRole("button", { name: "Manage photos", exact: true })
     .click();
+  await gallery
+    .getByRole("combobox", { name: "Status", exact: true })
+    .selectOption("all");
   await expect(
-    gallery.getByText("Published", { exact: true }).first(),
+    gallery
+      .locator("span")
+      .filter({ hasText: /^Published$/ })
+      .first(),
   ).toBeVisible();
   await expect(gallery.getByText("Private", { exact: true })).toBeVisible();
   await gallery.getByRole("button", { name: "Filters", exact: true }).click();
@@ -829,6 +844,9 @@ test("management stars save favorites and show the three-photo limit", async ({
     .getByRole("button", { name: "Manage photos", exact: true })
     .click();
   await page
+    .getByRole("combobox", { name: "Status", exact: true })
+    .selectOption("published");
+  await page
     .getByRole("button", { name: "Favorite Capture 1", exact: true })
     .click();
   await expect(
@@ -837,4 +855,55 @@ test("management stars save favorites and show the three-photo limit", async ({
     }),
   ).toBeVisible();
   expect(favorite).toBe(true);
+});
+
+test("management defaults to unpublished and select loaded toggles off", async ({
+  page,
+}) => {
+  await setup(page, { owner: true });
+  await page.goto("/#photomode");
+  await page.evaluate(() => {
+    /** @type {Window & {boxThisLapGetManagerAccessToken?: () => Promise<string>}} */ (
+      window
+    ).boxThisLapGetManagerAccessToken = async () => "test";
+  });
+  await page
+    .getByRole("button", { name: "Manage photos", exact: true })
+    .click();
+  const status = page.getByRole("combobox", { name: "Status", exact: true });
+  await expect(status).toHaveValue("private");
+  await expect(
+    page.getByRole("checkbox", { name: "Select Capture 2", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("checkbox", { name: "Select Capture 1", exact: true }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Select loaded", exact: true })
+    .click();
+  await expect(
+    page.getByRole("checkbox", { name: "Select Capture 2", exact: true }),
+  ).toBeChecked();
+  await page
+    .getByRole("button", { name: "Unselect loaded", exact: true })
+    .click();
+  await expect(
+    page.getByRole("checkbox", { name: "Select Capture 2", exact: true }),
+  ).not.toBeChecked();
+  await status.selectOption("published");
+  await expect(
+    page.getByRole("checkbox", { name: "Select Capture 1", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("checkbox", { name: "Select Capture 2", exact: true }),
+  ).toHaveCount(0);
+  await status.selectOption("all");
+  await expect(
+    page.getByRole("checkbox", { name: "Select Capture 2", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "View gallery", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Manage photos", exact: true })
+    .click();
+  await expect(status).toHaveValue("private");
 });

@@ -262,8 +262,9 @@ export function UploadDialog({
             {item.preview ? <img src={item.preview} alt="" /> : null}
             <div>
               <span className={styles.filename}>{item.file.name}</span>
-              <FloatingField label="Alt text">
+              <FloatingField label="Description">
                 <input
+                  placeholder="Optional · for screen readers"
                   value={item.alt}
                   maxLength={500}
                   disabled={busy || item.done}

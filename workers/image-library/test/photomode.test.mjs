@@ -386,7 +386,7 @@ test("public and upload gates stop access independently and empty public paths u
     games: [],
   });
 });
-test("publishing requires alt text and explicit public enablement", async (t) => {
+test("publishing allows an empty image description but requires public enablement", async (t) => {
   const f = await fixture(t);
   const id = await f.reserve({ alt: "" });
   await f.upload(id);
@@ -398,7 +398,7 @@ test("publishing requires alt text and explicit public enablement", async (t) =>
         data: { state: "published" },
       })
     ).status,
-    409,
+    200,
   );
   f.env.PHOTOMODE_PUBLIC_ENABLED = "false";
   assert.equal(

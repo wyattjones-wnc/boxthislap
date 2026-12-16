@@ -556,13 +556,8 @@ export async function photomodeRequest(
       spoiler: input.spoiler ?? Boolean(row.spoiler),
     });
     const state = input.state || row.state;
-    if (state === "published" && (!d.alt || !publicEnabled(env)))
-      throw fail(
-        409,
-        !d.alt
-          ? "Add alt text before publishing."
-          : "Public publishing is not enabled.",
-      );
+    if (state === "published" && !publicEnabled(env))
+      throw fail(409, "Public publishing is not enabled.");
     const gid = await gameId(
       env,
       d.game,

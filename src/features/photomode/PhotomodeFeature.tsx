@@ -705,8 +705,9 @@ function EditPhoto({
             onChange={(e) => setTags(e.target.value)}
           />
         </FloatingField>
-        <FloatingField label="Alt text">
+        <FloatingField label="Description">
           <textarea
+            placeholder="Optional · for screen readers"
             value={alt}
             maxLength={500}
             onChange={(e) => setAlt(e.target.value)}
@@ -714,6 +715,7 @@ function EditPhoto({
         </FloatingField>
         <FloatingField label="Title">
           <input
+            placeholder="Optional photo title"
             value={title}
             maxLength={120}
             onChange={(e) => setTitle(e.target.value)}
@@ -721,6 +723,7 @@ function EditPhoto({
         </FloatingField>
         <FloatingField label="Platform">
           <input
+            placeholder="PC, PS5, Xbox…"
             value={platform}
             maxLength={50}
             onChange={(e) => setPlatform(e.target.value)}

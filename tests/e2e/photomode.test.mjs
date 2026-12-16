@@ -325,7 +325,9 @@ test("batch prepares actual pixels locally and uploads private variants without 
   await expect(dialog).toBeVisible();
   await dialog.getByLabel("Game", { exact: true }).fill("Game");
   await dialog.getByRole("option", { name: "Game", exact: true }).click();
-  await dialog.getByLabel("Alt text", { exact: true }).fill("Green landscape");
+  await dialog
+    .getByLabel("Description", { exact: true })
+    .fill("Green landscape");
   await expect(dialog.getByText("Ready", { exact: true })).toBeVisible();
   await expect(
     dialog.getByRole("button", { name: "Upload", exact: true }),
@@ -384,7 +386,9 @@ test("failed uploads stay open and can be retried", async ({ page }) => {
   await expect(dialog).toBeVisible();
   await dialog.getByLabel("Game", { exact: true }).fill("Game");
   await dialog.getByRole("option", { name: "Game", exact: true }).click();
-  await dialog.getByLabel("Alt text", { exact: true }).fill("Green landscape");
+  await dialog
+    .getByLabel("Description", { exact: true })
+    .fill("Green landscape");
   await expect(dialog.getByText("Ready", { exact: true })).toBeVisible();
   await expect(
     dialog.getByRole("button", { name: "Upload", exact: true }),
@@ -559,7 +563,7 @@ test("preparation failures use the full row width on mobile and desktop", async 
   for (const width of [320, 375, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const field = await dialog
-      .getByLabel("Alt text", { exact: true })
+      .getByLabel("Description", { exact: true })
       .boundingBox();
     const row = await dialog
       .locator('[data-has-preview="false"]')

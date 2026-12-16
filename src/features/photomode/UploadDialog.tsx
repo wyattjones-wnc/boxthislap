@@ -193,9 +193,6 @@ export function UploadDialog({
       footer={
         <>
           <span role="status">{error}</span>
-          <button type="button" disabled={busy} onClick={close}>
-            Done
-          </button>
           <button
             className="action-button"
             disabled={

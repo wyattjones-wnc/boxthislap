@@ -44,6 +44,46 @@ async function stripCanvasJpegProfile(blob: Blob): Promise<Blob> {
   return new Blob(parts, { type: "image/jpeg" });
 }
 
+// Only remove metadata after pixels have been converted by the sRGB canvas.
+async function stripCanvasWebpProfile(blob: Blob): Promise<Blob> {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const view = new DataView(bytes.buffer);
+  if (
+    String.fromCharCode(...bytes.subarray(0, 4)) !== "RIFF" ||
+    String.fromCharCode(...bytes.subarray(8, 12)) !== "WEBP"
+  )
+    throw new Error("Couldn’t prepare WebP photo");
+  const chunks = [bytes.slice(0, 12)];
+  let changed = false;
+  for (let offset = 12; offset < bytes.length;) {
+    if (offset + 8 > bytes.length)
+      throw new Error("Couldn’t prepare WebP photo");
+    const kind = String.fromCharCode(...bytes.subarray(offset, offset + 4));
+    const length = view.getUint32(offset + 4, true);
+    const end = offset + 8 + length + (length % 2);
+    if (end > bytes.length) throw new Error("Couldn’t prepare WebP photo");
+    if (kind === "ICCP") changed = true;
+    else {
+      const chunk = bytes.slice(offset, end);
+      if (kind === "VP8X" && length >= 10 && chunk[8] & 0x20) {
+        chunk[8] &= ~0x20;
+        changed = true;
+      }
+      chunks.push(chunk);
+    }
+    offset = end;
+  }
+  if (!changed) return blob;
+  const output = new Uint8Array(chunks.reduce((n, part) => n + part.length, 0));
+  let offset = 0;
+  for (const part of chunks) {
+    output.set(part, offset);
+    offset += part.length;
+  }
+  new DataView(output.buffer).setUint32(4, output.length - 8, true);
+  return new Blob([output], { type: "image/webp" });
+}
+
 export async function preparePhoto(file: File): Promise<PreparedPhoto> {
   if (
     !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
@@ -54,18 +94,25 @@ export async function preparePhoto(file: File): Promise<PreparedPhoto> {
   const sourceInfo = imageInfo(bytes);
   if (sourceInfo.mime !== file.type)
     throw new Error("The file type does not match its contents");
-  // Reject animated or wide-gamut input rather than silently flattening or shifting color.
-  const header = new TextDecoder("latin1").decode(bytes);
-  if (
-    header.includes("acTL") ||
-    header.includes("ANIM") ||
-    header.includes("ICC_PROFILE") ||
-    header.includes("iCCP") ||
-    header.includes("ICCP")
-  )
-    throw new Error(
-      "Export a still sRGB image without an embedded color profile",
-    );
+  // Embedded source profiles are interpreted by the browser decoder. Drawing
+  // into the sRGB canvas below converts those pixels before we export them.
+  const data = new Uint8Array(bytes);
+  const view = new DataView(bytes);
+  let offset = file.type === "image/png" ? 8 : 12;
+  if (file.type !== "image/jpeg") {
+    while (offset + 8 <= data.length) {
+      const png = file.type === "image/png";
+      const kind = String.fromCharCode(
+        ...data.subarray(offset + (png ? 4 : 0), offset + (png ? 8 : 4)),
+      );
+      const length = view.getUint32(offset + (png ? 0 : 4), !png);
+      if (kind === "acTL" || kind === "ANIM" || kind === "ANMF")
+        throw new Error("Choose a still image, not an animation");
+      const next = offset + 8 + length + (png ? 4 : length % 2);
+      if (next > data.length) throw new Error("Couldn’t read this photo");
+      offset = next;
+    }
+  }
   const hash = Array.from(
     new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
   )
@@ -109,8 +156,10 @@ export async function preparePhoto(file: File): Promise<PreparedPhoto> {
         }
         if (!blob || !["image/webp", "image/jpeg"].includes(blob.type))
           throw new Error("This browser cannot create display images");
-        if (blob.type === "image/jpeg")
-          blob = await stripCanvasJpegProfile(blob);
+        blob =
+          blob.type === "image/jpeg"
+            ? await stripCanvasJpegProfile(blob)
+            : await stripCanvasWebpProfile(blob);
         return { blob, width: canvas.width, height: canvas.height };
       } finally {
         canvas.width = canvas.height = 1;

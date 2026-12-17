@@ -907,3 +907,103 @@ test("management defaults to unpublished and select loaded toggles off", async (
     .click();
   await expect(status).toHaveValue("private");
 });
+
+for (const format of ["jpg", "png", "webp"]) {
+  test(`embedded sRGB ${format} sources convert and upload without manual export`, async ({
+    page,
+  }) => {
+    await setup(page, { owner: true });
+    await page.addInitScript(() => {
+      const native = window.fetch;
+      window.fetch = async (input, init) => {
+        if (
+          init?.body instanceof FormData &&
+          String(input).includes("/assets")
+        ) {
+          const result = [];
+          for (const key of ["thumb", "display"]) {
+            const blob = init.body.get(key);
+            if (!(blob instanceof File))
+              throw new Error("Missing prepared image");
+            const header = new TextDecoder("latin1").decode(
+              await blob.arrayBuffer(),
+            );
+            const image = await createImageBitmap(blob);
+            const canvas = document.createElement("canvas");
+            canvas.width = image.width;
+            canvas.height = image.height;
+            const ctx = canvas.getContext("2d", { colorSpace: "srgb" });
+            if (!ctx) throw new Error("Canvas unavailable");
+            ctx.drawImage(image, 0, 0);
+            result.push({
+              mime: blob.type,
+              profile:
+                header.includes("ICC_PROFILE") || header.includes("ICCP"),
+              pixel: Array.from(ctx.getImageData(12, 12, 1, 1).data),
+            });
+            image.close();
+          }
+          sessionStorage.setItem("profile-conversion", JSON.stringify(result));
+        }
+        return native(input, init);
+      };
+    });
+    await page.goto("/#photomode");
+    await page.evaluate(() => {
+      /** @type {Window & {boxThisLapGetManagerAccessToken?: () => Promise<string>}} */ (
+        window
+      ).boxThisLapGetManagerAccessToken = async () => "test";
+    });
+    await page
+      .locator('[data-page="photomode"] input[type=file]')
+      .setInputFiles(`tests/fixtures/photomode/embedded-srgb.${format}`);
+    const dialog = page.getByRole("dialog", {
+      name: "Add photos",
+      exact: true,
+    });
+    await expect(dialog.getByText("Ready", { exact: true })).toBeVisible();
+    await dialog
+      .getByRole("combobox", { name: "Game", exact: true })
+      .fill("Game");
+    await dialog.getByRole("option", { name: "Game", exact: true }).click();
+    await dialog.getByRole("button", { name: "Upload", exact: true }).click();
+    await expect(dialog).not.toBeVisible();
+    const variants = await page.evaluate(() =>
+      JSON.parse(sessionStorage.getItem("profile-conversion") || "[]"),
+    );
+    expect(variants).toHaveLength(2);
+    for (const v of variants) {
+      expect(["image/webp", "image/jpeg"]).toContain(v.mime);
+      expect(v.profile).toBe(false);
+      for (const [index, expected] of [56, 112, 96].entries())
+        expect(Math.abs(v.pixel[index] - expected)).toBeLessThan(10);
+    }
+  });
+}
+
+for (const format of ["png", "webp"]) {
+  test(`animated ${format} sources stay rejected`, async ({ page }) => {
+    await setup(page, { owner: true });
+    await page.goto("/#photomode");
+    await page.evaluate(() => {
+      /** @type {Window & {boxThisLapGetManagerAccessToken?: () => Promise<string>}} */ (
+        window
+      ).boxThisLapGetManagerAccessToken = async () => "test";
+    });
+    await page
+      .locator('[data-page="photomode"] input[type=file]')
+      .setInputFiles(`tests/fixtures/photomode/animated.${format}`);
+    const dialog = page.getByRole("dialog", {
+      name: "Add photos",
+      exact: true,
+    });
+    await expect(
+      dialog.getByText("Choose a still image, not an animation", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      dialog.getByRole("button", { name: "Upload", exact: true }),
+    ).toBeDisabled();
+  });
+}

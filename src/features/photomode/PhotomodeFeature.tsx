@@ -233,16 +233,13 @@ export default function PhotomodeFeature() {
   };
   const chooseFiles = (incoming: File[]) => {
     if (!canManage) return;
-    const mobile = matchMedia("(max-width: 600px)").matches;
-    const maxFiles = mobile ? 10 : 50,
-      maxBytes = mobile ? 80_000_000 : 250_000_000;
+    const maxFiles = 50,
+      maxBytes = 1_000_000_000;
     if (
       incoming.length > maxFiles ||
       incoming.reduce((sum, f) => sum + f.size, 0) > maxBytes
     ) {
-      setMessage(
-        `Choose up to ${maxFiles} photos and ${maxBytes / 1_000_000} MB per batch`,
-      );
+      setMessage(`Choose up to ${maxFiles} photos and 1 GB per batch`);
       return;
     }
     if (incoming.length) {

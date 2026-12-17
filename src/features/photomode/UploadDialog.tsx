@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
+import { IconButton } from "../../components/IconButton/IconButton";
 import { useQuery } from "@tanstack/react-query";
 import { ContainedDialog } from "../../components/ContainedDialog/ContainedDialog";
 import { FloatingField } from "../../components/FloatingField/FloatingField";
@@ -17,6 +19,7 @@ export interface GalleryStatus {
   };
 }
 type Item = {
+  key: number;
   file: File;
   prepared?: PreparedPhoto;
   preview?: string;
@@ -35,7 +38,7 @@ export function UploadDialog({
   finished: (complete: boolean, uploaded: boolean) => void;
 }) {
   const [items, setItems] = useState<Item[]>(() =>
-    files.map((file) => ({ file, alt: "", status: "Preparing" })),
+    files.map((file, key) => ({ key, file, alt: "", status: "Preparing" })),
   );
   const [game, setGame] = useState<GameChoice>({ name: "", confirmed: false }),
     [captured, setCaptured] = useState(""),
@@ -44,7 +47,8 @@ export function UploadDialog({
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const cancelled = useRef(false),
-    urls = useRef<string[]>([]);
+    urls = useRef(new Map<number, string>()),
+    removed = useRef(new Set<number>());
   const status = useQuery({
     queryKey: ["photomode", "status"],
     queryFn: () => ownerApi<GalleryStatus>("/status"),
@@ -55,21 +59,23 @@ export function UploadDialog({
     void (async () => {
       for (let i = 0; i < files.length; i++) {
         if (!alive) break;
+        if (removed.current.has(i)) continue;
         try {
           const prepared = await preparePhoto(files[i]);
           if (!alive) break;
+          if (removed.current.has(i)) continue;
           const preview = URL.createObjectURL(prepared.thumb);
-          urls.current.push(preview);
+          urls.current.set(i, preview);
           setItems((rows) =>
-            rows.map((r, j) =>
-              i === j ? { ...r, prepared, preview, status: "Ready" } : r,
+            rows.map((r) =>
+              i === r.key ? { ...r, prepared, preview, status: "Ready" } : r,
             ),
           );
         } catch (e) {
           if (alive)
             setItems((rows) =>
-              rows.map((r, j) =>
-                i === j
+              rows.map((r) =>
+                i === r.key
                   ? {
                       ...r,
                       status:
@@ -87,7 +93,8 @@ export function UploadDialog({
     return () => {
       alive = false;
       cancelled.current = true;
-      current.forEach(URL.revokeObjectURL);
+      current.forEach((url) => URL.revokeObjectURL(url));
+      current.clear();
     };
   }, [files]);
   const bytes = items.reduce(
@@ -110,7 +117,7 @@ export function UploadDialog({
     setError("");
     cancelled.current = false;
     const completed = new Set(
-      items.flatMap((item, i) => (item.done ? [i] : [])),
+      items.flatMap((item) => (item.done ? [item.key] : [])),
     );
     let uploaded = false;
     for (let index = 0; index < items.length; index++) {
@@ -120,7 +127,7 @@ export function UploadDialog({
       if (!p || item.done) continue;
       const update = (patch: Partial<Item>) =>
         setItems((rows) =>
-          rows.map((r, i) => (i === index ? { ...r, ...patch } : r)),
+          rows.map((r) => (r.key === item.key ? { ...r, ...patch } : r)),
         );
       try {
         update({ status: "Uploading" });
@@ -150,7 +157,7 @@ export function UploadDialog({
         update({ id: reserved.id });
         if (["private", "published"].includes(reserved.state)) {
           update({ status: "Already imported", done: true });
-          completed.add(index);
+          completed.add(item.key);
           uploaded = true;
           continue;
         }
@@ -170,7 +177,7 @@ export function UploadDialog({
           body: form,
         });
         update({ status: "Private", done: true });
-        completed.add(index);
+        completed.add(item.key);
         uploaded = true;
       } catch (e) {
         update({ status: e instanceof Error ? e.message : "Upload failed" });
@@ -253,15 +260,36 @@ export function UploadDialog({
         </p>
       )}
       <div className={styles.importList}>
-        {items.map((item, i) => (
+        {items.map((item) => (
           <div
             className={styles.importItem}
             data-has-preview={Boolean(item.preview)}
-            key={i}
+            key={item.key}
           >
             {item.preview ? <img src={item.preview} alt="" /> : null}
             <div>
-              <span className={styles.filename}>{item.file.name}</span>
+              <div className={styles.importName}>
+                <span className={styles.filename} title={item.file.name}>
+                  {item.file.name}
+                </span>
+                {!item.done ? (
+                  <IconButton
+                    icon={<X size={16} />}
+                    label={`Remove ${item.file.name}`}
+                    disabled={busy}
+                    onClick={() => {
+                      removed.current.add(item.key);
+                      const url = urls.current.get(item.key);
+                      if (url) URL.revokeObjectURL(url);
+                      urls.current.delete(item.key);
+                      setItems((rows) =>
+                        rows.filter((row) => row.key !== item.key),
+                      );
+                      if (items.length === 1) close();
+                    }}
+                  />
+                ) : null}
+              </div>
               <FloatingField label="Description">
                 <input
                   placeholder="Optional · for screen readers"
@@ -270,8 +298,8 @@ export function UploadDialog({
                   disabled={busy || item.done}
                   onChange={(e) =>
                     setItems((rows) =>
-                      rows.map((r, j) =>
-                        i === j ? { ...r, alt: e.target.value } : r,
+                      rows.map((r) =>
+                        item.key === r.key ? { ...r, alt: e.target.value } : r,
                       ),
                     )
                   }

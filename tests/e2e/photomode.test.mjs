@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { expect, test } from "@playwright/test";
 /** @param {number} i */
 const makePhoto = (i) => ({
@@ -1007,3 +1009,117 @@ for (const format of ["png", "webp"]) {
     ).toBeDisabled();
   });
 }
+
+test("upload queue removal during preparation keeps the correct remaining photo", async ({
+  page,
+}, testInfo) => {
+  await setup(page, { owner: true });
+  await page.addInitScript(() => {
+    const native = File.prototype.arrayBuffer;
+    File.prototype.arrayBuffer = /** @this {File} */ async function () {
+      if (this.name === "embedded-srgb.jpg")
+        await new Promise((resolve) => {
+          /** @type {Window & {releasePhoto?: () => void}} */ (
+            window
+          ).releasePhoto = () => resolve(undefined);
+        });
+      return native.call(this);
+    };
+  });
+  await page.goto("/#photomode");
+  await page.evaluate(() => {
+    /** @type {Window & {boxThisLapGetManagerAccessToken?: () => Promise<string>}} */ (
+      window
+    ).boxThisLapGetManagerAccessToken = async () => "test";
+  });
+  await page
+    .locator('[data-page="photomode"] input[type=file]')
+    .setInputFiles([
+      "tests/fixtures/photomode/embedded-srgb.jpg",
+      "tests/fixtures/photomode/embedded-srgb.png",
+    ]);
+  const dialog = page.getByRole("dialog", { name: "Add photos", exact: true });
+  await dialog
+    .getByRole("textbox", { name: "Description", exact: true })
+    .nth(1)
+    .fill("Keep this photo");
+  await dialog
+    .getByRole("button", { name: "Remove embedded-srgb.jpg", exact: true })
+    .click();
+  await expect(
+    dialog.getByRole("textbox", { name: "Description", exact: true }),
+  ).toHaveValue("Keep this photo");
+  await page.evaluate(() =>
+    /** @type {Window & {releasePhoto?: () => void}} */ (
+      window
+    ).releasePhoto?.(),
+  );
+  await expect(dialog.getByText("Ready", { exact: true })).toBeVisible();
+  for (const width of [320, 375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const box = await dialog
+      .getByRole("button", { name: "Remove embedded-srgb.png", exact: true })
+      .boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    await page.screenshot({
+      path: testInfo.outputPath(`remove-photo-${width}.png`),
+    });
+  }
+  await dialog
+    .getByRole("combobox", { name: "Game", exact: true })
+    .fill("Game");
+  await dialog.getByRole("option", { name: "Game", exact: true }).click();
+  const reserved = page.waitForRequest(
+    (r) =>
+      r.method() === "POST" &&
+      new URL(r.url()).pathname === "/api/photomode/photos",
+  );
+  await dialog.getByRole("button", { name: "Upload", exact: true }).click();
+  const data = (await reserved).postDataJSON();
+  expect(data.hash).toBe(
+    createHash("sha256")
+      .update(await readFile("tests/fixtures/photomode/embedded-srgb.png"))
+      .digest("hex"),
+  );
+  expect(data.alt).toBe("Keep this photo");
+  await expect(dialog).not.toBeVisible();
+});
+
+test("removing the final queued photo closes the dialog and releases its preview", async ({
+  page,
+}) => {
+  await setup(page, { owner: true });
+  await page.addInitScript(() => {
+    const native = URL.revokeObjectURL;
+    URL.revokeObjectURL = (url) => {
+      const urls = JSON.parse(
+        sessionStorage.getItem("removed-photo-previews") || "[]",
+      );
+      urls.push(url);
+      sessionStorage.setItem("removed-photo-previews", JSON.stringify(urls));
+      native(url);
+    };
+  });
+  await page.goto("/#photomode");
+  await page.evaluate(() => {
+    /** @type {Window & {boxThisLapGetManagerAccessToken?: () => Promise<string>}} */ (
+      window
+    ).boxThisLapGetManagerAccessToken = async () => "test";
+  });
+  await page
+    .locator('[data-page="photomode"] input[type=file]')
+    .setInputFiles("tests/fixtures/photomode/embedded-srgb.png");
+  const dialog = page.getByRole("dialog", { name: "Add photos", exact: true });
+  await expect(dialog.getByText("Ready", { exact: true })).toBeVisible();
+  const preview = await dialog.locator("img").getAttribute("src");
+  await dialog
+    .getByRole("button", { name: "Remove embedded-srgb.png", exact: true })
+    .click();
+  await expect(dialog).not.toBeVisible();
+  expect(
+    await page.evaluate(() =>
+      JSON.parse(sessionStorage.getItem("removed-photo-previews") || "[]"),
+    ),
+  ).toContain(preview);
+});

@@ -165,6 +165,8 @@
 }
 
 .evidence {
+  display: grid;
+  gap: 8px;
   min-width: 0;
   padding: 12px;
   background: var(--soft);
@@ -263,4 +265,22 @@
 .datasetResultsControls :global(.select-control) {
   width: 100%;
   max-width: 320px;
+}
+
+.evidenceDisclosure {
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+}
+.evidenceDisclosure > summary {
+  cursor: pointer;
+  padding: 14px 16px;
+  min-height: 44px;
+  font-weight: 600;
+}
+.evidenceDisclosure > summary:focus-visible {
+  outline: 2px solid var(--time-strong);
+  outline-offset: -3px;
+}
+.evidenceDisclosure > .evidence {
+  margin: 0 12px 12px;
 }

@@ -1,3 +1,4 @@
+import { FormulaOneQuestionDataDisclosure } from "./FormulaOneQuestionEvidence";
 import { loadQuestionDataset } from "./formulaOneQuestionData";
 import { FormulaOneDatasetSelect } from "./FormulaOneDatasetSelect";
 import {
@@ -396,6 +397,15 @@ function FormulaOneQuestionsForDataset({
                   ) : null}
                   {progress ? <ProvisionalResult progress={progress} /> : null}
                 </header>
+                <FormulaOneQuestionDataDisclosure
+                  question={question}
+                  season={season.data}
+                  loading={season.isPending}
+                  error={season.isError}
+                  onRetry={() => {
+                    void season.refetch();
+                  }}
+                />
                 <div>
                   {question.bets.map((bet, index) => (
                     <div className={styles.bet} key={`${bet.manager}:${index}`}>

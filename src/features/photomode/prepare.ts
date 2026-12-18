@@ -1,5 +1,7 @@
 import { imageInfo } from "../../../workers/image-library/src/image-info.js";
+import { readCaptureDate } from "./captureDate";
 export interface PreparedPhoto {
+  captured?: string;
   file: File;
   hash: string;
   thumb: Blob;
@@ -113,6 +115,7 @@ export async function preparePhoto(file: File): Promise<PreparedPhoto> {
       offset = next;
     }
   }
+  const captured = readCaptureDate(bytes, file.type);
   const hash = Array.from(
     new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
   )
@@ -173,6 +176,7 @@ export async function preparePhoto(file: File): Promise<PreparedPhoto> {
       );
     return {
       file,
+      captured,
       hash,
       thumb: thumb.blob,
       display: display.blob,

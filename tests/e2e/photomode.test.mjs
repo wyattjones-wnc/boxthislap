@@ -1123,3 +1123,82 @@ test("removing the final queued photo closes the dialog and releases its preview
     ),
   ).toContain(preview);
 });
+
+test("upload uses each original photo's metadata date", async ({ page }) => {
+  await setup(page, { owner: true });
+  /** @type {string[]} */
+  const dates = [];
+  page.on("request", (request) => {
+    if (
+      request.method() === "POST" &&
+      new URL(request.url()).pathname === "/api/photomode/photos"
+    )
+      dates.push(request.postDataJSON().captured);
+  });
+  await page.goto("/#photomode");
+  await page.evaluate(() => {
+    /** @type {Window & {boxThisLapGetManagerAccessToken?: () => Promise<string>}} */ (
+      window
+    ).boxThisLapGetManagerAccessToken = async () => "test";
+  });
+  await page
+    .locator('[data-page="photomode"] input[type=file]')
+    .setInputFiles([
+      "tests/fixtures/photomode/capture-date.jpg",
+      "tests/fixtures/photomode/capture-text.png",
+    ]);
+  const dialog = page.getByRole("dialog", { name: "Add photos", exact: true });
+  await expect(dialog.getByText("Ready", { exact: true })).toHaveCount(2);
+  await expect(dialog.getByText("Per photo", { exact: true })).toBeVisible();
+  await expect(dialog.locator('time[datetime="2018-11-20"]')).toBeVisible();
+  await expect(dialog.locator('time[datetime="2020-06-05"]')).toBeVisible();
+  await dialog
+    .getByRole("combobox", { name: "Game", exact: true })
+    .fill("Game");
+  await dialog.getByRole("option", { name: "Game", exact: true }).click();
+  await dialog.getByRole("button", { name: "Upload", exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+  expect(dates).toEqual(["2018-11-20", "2020-06-05"]);
+});
+
+test("detected capture date can be overridden and restored", async ({
+  page,
+}, testInfo) => {
+  await setup(page, { owner: true });
+  await page.goto("/#photomode");
+  await page.evaluate(() => {
+    /** @type {Window & {boxThisLapGetManagerAccessToken?: () => Promise<string>}} */ (
+      window
+    ).boxThisLapGetManagerAccessToken = async () => "test";
+  });
+  await page
+    .locator('[data-page="photomode"] input[type=file]')
+    .setInputFiles("tests/fixtures/photomode/capture-date.jpg");
+  const dialog = page.getByRole("dialog", { name: "Add photos", exact: true });
+  const captured = dialog.getByLabel("Captured", { exact: true });
+  await expect(captured).toHaveValue("2018-11-20");
+  await captured.fill("2019-02-03");
+  await dialog
+    .getByRole("button", { name: "Use photo dates", exact: true })
+    .click();
+  await expect(captured).toHaveValue("2018-11-20");
+  await captured.fill("2019-02-03");
+  for (const width of [320, 375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.screenshot({
+      path: testInfo.outputPath(`capture-date-${width}.png`),
+    });
+  }
+  await dialog
+    .getByRole("combobox", { name: "Game", exact: true })
+    .fill("Game");
+  await dialog.getByRole("option", { name: "Game", exact: true }).click();
+  const reserved = page.waitForRequest(
+    (r) =>
+      r.method() === "POST" &&
+      new URL(r.url()).pathname === "/api/photomode/photos",
+  );
+  await dialog.getByRole("button", { name: "Upload", exact: true }).click();
+  expect((await reserved).postDataJSON().captured).toBe("2019-02-03");
+  await expect(dialog).not.toBeVisible();
+});

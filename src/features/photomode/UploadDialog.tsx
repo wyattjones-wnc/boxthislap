@@ -105,6 +105,12 @@ export function UploadDialog({
         : (i.prepared?.thumb.size || 0) + (i.prepared?.display.size || 0)),
     0,
   );
+  const automaticDate = items[0]?.prepared?.captured;
+  const sharedDate =
+    automaticDate &&
+    items.every((item) => item.prepared?.captured === automaticDate)
+      ? automaticDate
+      : "";
   const budget = status.data?.budget;
   const fits = Boolean(
     budget?.config.enabled &&
@@ -141,7 +147,7 @@ export function UploadDialog({
             game: game.name,
             gameId: game.id,
             alt: item.alt,
-            captured: captured || undefined,
+            captured: captured || p.captured || undefined,
             tags: tags
               .split(",")
               .map((t) => t.trim())
@@ -221,10 +227,20 @@ export function UploadDialog({
         <FloatingField label="Captured">
           <input
             type="date"
-            value={captured}
+            value={captured || sharedDate}
             onChange={(e) => setCaptured(e.target.value)}
           />
         </FloatingField>
+        {!captured &&
+        !sharedDate &&
+        items.some((item) => item.prepared?.captured) ? (
+          <small className={styles.muted}>Per photo</small>
+        ) : null}
+        {captured ? (
+          <button type="button" disabled={busy} onClick={() => setCaptured("")}>
+            Use photo dates
+          </button>
+        ) : null}
         <FloatingField label="Tags">
           <input
             value={tags}
@@ -306,6 +322,13 @@ export function UploadDialog({
                 />
               </FloatingField>
               <small role="status">{item.status}</small>
+              {captured || item.prepared?.captured ? (
+                <small>
+                  <time dateTime={captured || item.prepared?.captured}>
+                    {captured || item.prepared?.captured}
+                  </time>
+                </small>
+              ) : null}
             </div>
           </div>
         ))}

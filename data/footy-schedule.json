@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-17T16:41:30.613Z",
+  "generatedAt": "2026-12-18T16:21:55.885Z",
   "schemaVersion": 4,
   "source": "football-data.org + TheSportsDB + Arsenal.com + U.S. Soccer + UEFA.com + iCalendar",
   "updateTracker": {
-    "generatedAt": "2026-12-17T16:41:30.613Z",
-    "attemptedAt": "2026-12-17T16:41:30.613Z",
-    "updatedAt": "2026-12-17T16:41:30.613Z",
-    "oldestTeamUpdatedAt": "2026-12-17T16:41:30.613Z",
+    "generatedAt": "2026-12-18T16:21:55.885Z",
+    "attemptedAt": "2026-12-18T16:21:55.885Z",
+    "updatedAt": "2026-12-18T16:21:55.885Z",
+    "oldestTeamUpdatedAt": "2026-12-18T16:21:55.885Z",
     "competitionCount": 12,
     "competitionFixtureCount": 2317,
     "teamCount": 7,
@@ -44,14 +44,14 @@
     "sync": {
       "status": "synced",
       "rows": 296,
-      "syncedAt": "2026-12-17T16:41:30.613Z",
+      "syncedAt": "2026-12-18T16:21:55.885Z",
       "appended": 0,
       "updated": 296
     }
   },
   "competitionSchedules": [
     {
-      "attemptedAt": "2026-12-17T16:47:16.873Z",
+      "attemptedAt": "2026-12-18T16:27:28.388Z",
       "competition": {
         "code": "PL",
         "followedTeamNames": [
@@ -16462,15 +16462,15 @@
       "notes": [
         "Loaded the full Premier League 2026 schedule (380 matches)."
       ],
-      "previousUpdatedAt": "2026-12-16T19:57:33.660Z",
+      "previousUpdatedAt": "2026-12-17T16:41:30.613Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-17T16:41:30.613Z"
+      "updatedAt": "2026-12-18T16:21:55.885Z"
     },
     {
-      "attemptedAt": "2026-12-17T16:47:48.545Z",
+      "attemptedAt": "2026-12-18T16:28:00.147Z",
       "competition": {
         "category": "",
         "code": "ELC",
@@ -17257,15 +17257,15 @@
       "notes": [
         "Loaded all 15 currently published EFL Cup matches from TheSportsDB."
       ],
-      "previousUpdatedAt": "2026-12-16T19:57:33.660Z",
+      "previousUpdatedAt": "2026-12-17T16:41:30.613Z",
       "sources": [
         "TheSportsDB"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-17T16:41:30.613Z"
+      "updatedAt": "2026-12-18T16:21:55.885Z"
     },
     {
-      "attemptedAt": "2026-12-17T16:47:29.358Z",
+      "attemptedAt": "2026-12-18T16:27:40.966Z",
       "competition": {
         "code": "CL",
         "followedTeamNames": [
@@ -17631,7 +17631,7 @@
           "isHome": true,
           "opponent": "Feyenoord Rotterdam",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -18391,7 +18391,7 @@
           "isHome": false,
           "opponent": "Galatasaray SK",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:galatasaray-sk",
@@ -19567,7 +19567,7 @@
           "isHome": false,
           "opponent": "Paris Saint-Germain FC",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:paris-saint-germain-fc",
@@ -20223,7 +20223,7 @@
           "isHome": true,
           "opponent": "Aston Villa FC",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -21446,7 +21446,7 @@
           "isHome": false,
           "opponent": "Sabah FK",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:sabah-fk",
@@ -22010,7 +22010,7 @@
           "isHome": true,
           "opponent": "Manchester City FC",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -23267,7 +23267,7 @@
           "isHome": false,
           "opponent": "Sporting Clube de Portugal",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:sporting-clube-de-portugal",
@@ -23607,7 +23607,7 @@
           "isHome": true,
           "opponent": "Como 1907",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -24139,15 +24139,15 @@
       "notes": [
         "Loaded the full UEFA Champions League 2026 schedule (144 matches)."
       ],
-      "previousUpdatedAt": "2026-12-16T19:57:33.660Z",
+      "previousUpdatedAt": "2026-12-17T16:41:30.613Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-17T16:41:30.613Z"
+      "updatedAt": "2026-12-18T16:21:55.885Z"
     },
     {
-      "attemptedAt": "2026-12-17T16:47:35.797Z",
+      "attemptedAt": "2026-12-18T16:27:47.889Z",
       "competition": {
         "code": "PD",
         "followedTeamNames": [
@@ -24356,7 +24356,7 @@
           "isHome": true,
           "opponent": "Levante UD",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rcd-espanyol-de-barcelona",
@@ -24710,7 +24710,7 @@
           "isHome": true,
           "opponent": "Real Madrid CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rcd-espanyol-de-barcelona",
@@ -24856,7 +24856,7 @@
           "isHome": false,
           "opponent": "Elche CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:elche-cf",
@@ -25158,7 +25158,7 @@
           "isHome": true,
           "opponent": "Athletic Club",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -25356,7 +25356,7 @@
           "isHome": false,
           "opponent": "Real Sociedad de Fútbol",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:real-sociedad-de-futbol",
@@ -25658,7 +25658,7 @@
           "isHome": true,
           "opponent": "Rayo Vallecano de Madrid",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -25960,7 +25960,7 @@
           "isHome": false,
           "opponent": "Valencia CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:valencia-cf",
@@ -26106,7 +26106,7 @@
           "isHome": true,
           "opponent": "Sevilla FC",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rcd-espanyol-de-barcelona",
@@ -26356,7 +26356,7 @@
           "isHome": false,
           "opponent": "CA Osasuna",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:ca-osasuna",
@@ -26554,7 +26554,7 @@
           "isHome": false,
           "opponent": "Levante UD",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:levante-ud",
@@ -26752,7 +26752,7 @@
           "isHome": false,
           "opponent": "Rayo Vallecano de Madrid",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rayo-vallecano-de-madrid",
@@ -27002,7 +27002,7 @@
           "isHome": true,
           "opponent": "Real Racing Club de Santander",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -27148,7 +27148,7 @@
           "isHome": true,
           "opponent": "Elche CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rcd-espanyol-de-barcelona",
@@ -27346,7 +27346,7 @@
           "isHome": false,
           "opponent": "Sevilla FC",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:sevilla-fc",
@@ -27648,7 +27648,7 @@
           "isHome": false,
           "opponent": "Málaga CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:malaga-cf",
@@ -27742,7 +27742,7 @@
           "isHome": true,
           "opponent": "Getafe CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -28148,7 +28148,7 @@
           "isHome": true,
           "opponent": "Club Atlético de Madrid",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rcd-espanyol-de-barcelona",
@@ -28242,7 +28242,7 @@
           "isHome": false,
           "opponent": "Real Betis Balompié",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:real-betis-balompie",
@@ -28752,7 +28752,7 @@
           "isHome": false,
           "opponent": "Real Racing Club de Santander",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:real-racing-club-de-santander",
@@ -29054,7 +29054,7 @@
           "isHome": true,
           "opponent": "Real Madrid CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -29148,7 +29148,7 @@
           "isHome": false,
           "opponent": "Villarreal CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:villarreal-cf",
@@ -29346,7 +29346,7 @@
           "isHome": true,
           "opponent": "Deportivo Alavés",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -29752,7 +29752,7 @@
           "isHome": true,
           "opponent": "RC Deportivo La Coruña",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rcd-espanyol-de-barcelona",
@@ -30106,7 +30106,7 @@
           "isHome": false,
           "opponent": "Club Atlético de Madrid",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:club-atletico-de-madrid",
@@ -30148,7 +30148,7 @@
           "isHome": false,
           "opponent": "Athletic Club",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:athletic-club",
@@ -30400,7 +30400,7 @@
           "isHome": true,
           "opponent": "Villarreal CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -30962,7 +30962,7 @@
           "isHome": false,
           "opponent": "RC Deportivo La Coruña",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rc-deportivo-la-coruna",
@@ -31108,7 +31108,7 @@
           "isHome": true,
           "opponent": "Getafe CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rcd-espanyol-de-barcelona",
@@ -31203,7 +31203,7 @@
           "isHome": true,
           "opponent": "Club Atlético de Madrid",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -31245,7 +31245,7 @@
           "isHome": false,
           "opponent": "Deportivo Alavés",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:deportivo-alaves",
@@ -31445,7 +31445,7 @@
           "isHome": true,
           "opponent": "RC Celta de Vigo",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -31957,7 +31957,7 @@
           "isHome": false,
           "opponent": "Málaga CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:malaga-cf",
@@ -32259,7 +32259,7 @@
           "isHome": true,
           "opponent": "RC Celta de Vigo",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rcd-espanyol-de-barcelona",
@@ -32335,7 +32335,7 @@
           "isHome": false,
           "opponent": "Valencia CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:valencia-cf",
@@ -32413,7 +32413,7 @@
           "isHome": true,
           "opponent": "Real Sociedad de Fútbol",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -32786,7 +32786,7 @@
           "isHome": true,
           "opponent": "FC Barcelona",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rcd-espanyol-de-barcelona",
@@ -33269,7 +33269,7 @@
           "isHome": true,
           "opponent": "Real Betis Balompié",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rcd-espanyol-de-barcelona",
@@ -33346,7 +33346,7 @@
           "isHome": false,
           "opponent": "CA Osasuna",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:ca-osasuna",
@@ -33460,7 +33460,7 @@
           "isHome": true,
           "opponent": "Elche CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -33573,7 +33573,7 @@
           "isHome": false,
           "opponent": "Levante UD",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:levante-ud",
@@ -33946,7 +33946,7 @@
           "isHome": false,
           "opponent": "Deportivo Alavés",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:deportivo-alaves",
@@ -34096,7 +34096,7 @@
           "isHome": true,
           "opponent": "Villarreal CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rcd-espanyol-de-barcelona",
@@ -34246,7 +34246,7 @@
           "isHome": false,
           "opponent": "Club Atlético de Madrid",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:club-atletico-de-madrid",
@@ -34397,7 +34397,7 @@
           "isHome": true,
           "opponent": "Valencia CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -34695,7 +34695,7 @@
           "isHome": true,
           "opponent": "Rayo Vallecano de Madrid",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rcd-espanyol-de-barcelona",
@@ -34845,7 +34845,7 @@
           "isHome": false,
           "opponent": "Sevilla FC",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:sevilla-fc",
@@ -34959,7 +34959,7 @@
           "isHome": false,
           "opponent": "Villarreal CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:villarreal-cf",
@@ -35332,7 +35332,7 @@
           "isHome": true,
           "opponent": "Levante UD",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -35408,7 +35408,7 @@
           "isHome": true,
           "opponent": "CA Osasuna",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rcd-espanyol-de-barcelona",
@@ -35595,7 +35595,7 @@
           "isHome": false,
           "opponent": "RC Celta de Vigo",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rc-celta-de-vigo",
@@ -35820,7 +35820,7 @@
           "isHome": false,
           "opponent": "Athletic Club",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:athletic-club",
@@ -35971,7 +35971,7 @@
           "isHome": true,
           "opponent": "Real Betis Balompié",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -36306,7 +36306,7 @@
           "isHome": true,
           "opponent": "Real Racing Club de Santander",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rcd-espanyol-de-barcelona",
@@ -36641,7 +36641,7 @@
           "isHome": true,
           "opponent": "RC Deportivo La Coruña",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -36680,7 +36680,7 @@
           "isHome": false,
           "opponent": "Real Madrid CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:real-madrid-cf",
@@ -36868,7 +36868,7 @@
           "isHome": false,
           "opponent": "Rayo Vallecano de Madrid",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rayo-vallecano-de-madrid",
@@ -36944,7 +36944,7 @@
           "isHome": true,
           "opponent": "Athletic Club",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rcd-espanyol-de-barcelona",
@@ -37132,7 +37132,7 @@
           "isHome": true,
           "opponent": "Sevilla FC",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -37393,7 +37393,7 @@
           "isHome": false,
           "opponent": "Getafe CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:getafe-cf",
@@ -37506,7 +37506,7 @@
           "isHome": true,
           "opponent": "Málaga CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rcd-espanyol-de-barcelona",
@@ -37731,7 +37731,7 @@
           "isHome": false,
           "opponent": "Real Racing Club de Santander",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:real-racing-club-de-santander",
@@ -37882,7 +37882,7 @@
           "isHome": true,
           "opponent": "RCD Espanyol de Barcelona",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -38292,7 +38292,7 @@
           "isHome": false,
           "opponent": "RC Celta de Vigo",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rc-celta-de-vigo",
@@ -38553,7 +38553,7 @@
           "isHome": true,
           "opponent": "Real Sociedad de Fútbol",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rcd-espanyol-de-barcelona",
@@ -38704,7 +38704,7 @@
           "isHome": true,
           "opponent": "CA Osasuna",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -38854,7 +38854,7 @@
           "isHome": false,
           "opponent": "Elche CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:elche-cf",
@@ -39189,7 +39189,7 @@
           "isHome": false,
           "opponent": "Real Betis Balompié",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:real-betis-balompie",
@@ -39229,7 +39229,7 @@
           "isHome": false,
           "opponent": "Real Madrid CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:real-madrid-cf",
@@ -39417,7 +39417,7 @@
           "isHome": false,
           "opponent": "Real Sociedad de Fútbol",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:real-sociedad-de-futbol",
@@ -39604,7 +39604,7 @@
           "isHome": true,
           "opponent": "Valencia CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rcd-espanyol-de-barcelona",
@@ -39902,7 +39902,7 @@
           "isHome": false,
           "opponent": "RC Deportivo La Coruña",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rc-deportivo-la-coruna",
@@ -39979,7 +39979,7 @@
           "isHome": true,
           "opponent": "Málaga CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -40351,7 +40351,7 @@
           "isHome": true,
           "opponent": "Deportivo Alavés",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:rcd-espanyol-de-barcelona",
@@ -40391,7 +40391,7 @@
           "isHome": false,
           "opponent": "Getafe CF",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "team:getafe-cf",
@@ -40438,15 +40438,15 @@
       "notes": [
         "Loaded the full Primera Division 2026 schedule (380 matches)."
       ],
-      "previousUpdatedAt": "2026-12-16T19:57:33.660Z",
+      "previousUpdatedAt": "2026-12-17T16:41:30.613Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-17T16:41:30.613Z"
+      "updatedAt": "2026-12-18T16:21:55.885Z"
     },
     {
-      "attemptedAt": "2026-12-17T16:47:42.678Z",
+      "attemptedAt": "2026-12-18T16:27:54.551Z",
       "competition": {
         "code": "ELC",
         "followedTeamNames": [
@@ -64548,15 +64548,15 @@
       "notes": [
         "Loaded the full Championship 2026 schedule (552 matches)."
       ],
-      "previousUpdatedAt": "2026-12-16T19:57:33.660Z",
+      "previousUpdatedAt": "2026-12-17T16:41:30.613Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-17T16:41:30.613Z"
+      "updatedAt": "2026-12-18T16:21:55.885Z"
     },
     {
-      "attemptedAt": "2026-12-17T16:47:55.008Z",
+      "attemptedAt": "2026-12-18T16:28:06.568Z",
       "competition": {
         "category": "",
         "code": "SDE",
@@ -64611,7 +64611,7 @@
           "isHome": true,
           "opponent": "Atlético Madrid",
           "priority": "2",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "homeTeamId": "2",
@@ -64661,15 +64661,15 @@
       "notes": [
         "Loaded all 2 currently published Supercopa de España matches from TheSportsDB."
       ],
-      "previousUpdatedAt": "2026-12-16T19:57:33.660Z",
+      "previousUpdatedAt": "2026-12-17T16:41:30.613Z",
       "sources": [
         "TheSportsDB"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-17T16:41:30.613Z"
+      "updatedAt": "2026-12-18T16:21:55.885Z"
     },
     {
-      "attemptedAt": "2026-12-17T16:47:55.010Z",
+      "attemptedAt": "2026-12-18T16:28:06.570Z",
       "competition": {
         "category": "international",
         "code": "INT-FRIENDLY",
@@ -65134,16 +65134,16 @@
       "notes": [
         "Preserved 10 USMNT and USWNT international friendlies."
       ],
-      "previousUpdatedAt": "2026-12-16T19:57:33.660Z",
+      "previousUpdatedAt": "2026-12-17T16:41:30.613Z",
       "sources": [
         "TheSportsDB",
         "U.S. Soccer"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-17T16:41:30.613Z"
+      "updatedAt": "2026-12-18T16:21:55.885Z"
     },
     {
-      "attemptedAt": "2026-12-17T16:47:55.010Z",
+      "attemptedAt": "2026-12-18T16:28:06.570Z",
       "competition": {
         "category": "international",
         "code": "UNL",
@@ -70467,15 +70467,15 @@
       "notes": [
         "Loaded all 156 published UEFA Nations League matches from UEFA.com."
       ],
-      "previousUpdatedAt": "2026-12-16T19:57:33.660Z",
+      "previousUpdatedAt": "2026-12-17T16:41:30.613Z",
       "sources": [
         "UEFA.com"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-17T16:41:30.613Z"
+      "updatedAt": "2026-12-18T16:21:55.885Z"
     },
     {
-      "attemptedAt": "2026-12-17T16:48:08.202Z",
+      "attemptedAt": "2026-12-18T16:28:19.812Z",
       "competition": {
         "code": "MLS",
         "followedTeamNames": [
@@ -88481,15 +88481,15 @@
       "notes": [
         "Loaded the full available MLS schedule (510 matches)."
       ],
-      "previousUpdatedAt": "2026-12-16T19:57:33.660Z",
+      "previousUpdatedAt": "2026-12-17T16:41:30.613Z",
       "sources": [
         "iCalendar"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-17T16:41:30.613Z"
+      "updatedAt": "2026-12-18T16:21:55.885Z"
     },
     {
-      "attemptedAt": "2026-12-17T16:48:08.209Z",
+      "attemptedAt": "2026-12-18T16:28:19.818Z",
       "competition": {
         "code": "",
         "followedTeamNames": [
@@ -91248,15 +91248,15 @@
       "notes": [
         "Loaded the full available U.S. Open Cup schedule (78 matches)."
       ],
-      "previousUpdatedAt": "2026-12-16T19:57:33.660Z",
+      "previousUpdatedAt": "2026-12-17T16:41:30.613Z",
       "sources": [
         "iCalendar"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-17T16:41:30.613Z"
+      "updatedAt": "2026-12-18T16:21:55.885Z"
     },
     {
-      "attemptedAt": "2026-12-17T16:48:08.213Z",
+      "attemptedAt": "2026-12-18T16:28:19.821Z",
       "competition": {
         "code": "",
         "followedTeamNames": [
@@ -93460,15 +93460,15 @@
       "notes": [
         "Loaded the full available Leagues Cup schedule (62 matches)."
       ],
-      "previousUpdatedAt": "2026-12-16T19:57:33.660Z",
+      "previousUpdatedAt": "2026-12-17T16:41:30.613Z",
       "sources": [
         "iCalendar"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-17T16:41:30.613Z"
+      "updatedAt": "2026-12-18T16:21:55.885Z"
     },
     {
-      "attemptedAt": "2026-12-17T16:48:08.214Z",
+      "attemptedAt": "2026-12-18T16:28:19.822Z",
       "competition": {
         "code": "",
         "followedTeamNames": [
@@ -93529,7 +93529,7 @@
             "eventId": "401933535",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261119&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000acq",
@@ -93587,7 +93587,7 @@
             "eventId": "401933555",
             "reportedStatus": "STATUS_FINAL_PEN",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261119&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000acp",
@@ -93645,7 +93645,7 @@
             "eventId": "401933733",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261121&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000ade",
@@ -93703,7 +93703,7 @@
             "eventId": "401933732",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261121&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000acu",
@@ -93763,7 +93763,7 @@
             "eventId": "401933739",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261121&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           }
         },
         {
@@ -93809,7 +93809,7 @@
             "eventId": "401933731",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261122&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000ad8",
@@ -93904,7 +93904,7 @@
             "eventId": "401933729",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261122&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000acr",
@@ -93997,7 +93997,7 @@
             "eventId": "401933738",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261124&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000ad4",
@@ -94057,7 +94057,7 @@
             "eventId": "401933727",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261127&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           }
         },
         {
@@ -94103,7 +94103,7 @@
             "eventId": "401933725",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261127&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000acs",
@@ -94198,7 +94198,7 @@
             "eventId": "401933724",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261128&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000ad6",
@@ -94256,7 +94256,7 @@
             "eventId": "401933723",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261128&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000adf",
@@ -94314,7 +94314,7 @@
             "eventId": "401933722",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261128&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000ad9",
@@ -94407,7 +94407,7 @@
             "eventId": "401933721",
             "reportedStatus": "STATUS_FINAL_PEN",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261128&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000acv",
@@ -94465,7 +94465,7 @@
             "eventId": "401933719",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261202&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000adg",
@@ -94558,7 +94558,7 @@
             "eventId": "401933715",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261202&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000ad7",
@@ -94616,7 +94616,7 @@
             "eventId": "401937601",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261205&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000adn",
@@ -94711,7 +94711,7 @@
             "eventId": "401937600",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261206&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000adl",
@@ -94769,7 +94769,7 @@
             "eventId": "401937447",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261206&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000adk",
@@ -94829,7 +94829,7 @@
             "eventId": "401938766",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261212&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           }
         },
         {
@@ -94875,7 +94875,7 @@
             "eventId": "401938810",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261212&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           },
           "matchNote": {
             "matchId": "footy_comp_icalendar_mls_mat_000ado",
@@ -94929,12 +94929,12 @@
       "notes": [
         "Loaded the full available MLS - Cup Playoffs schedule (28 matches)."
       ],
-      "previousUpdatedAt": "2026-12-16T19:57:33.660Z",
+      "previousUpdatedAt": "2026-12-17T16:41:30.613Z",
       "sources": [
         "iCalendar"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-17T16:41:30.613Z"
+      "updatedAt": "2026-12-18T16:21:55.885Z"
     }
   ],
   "teamCatalog": [
@@ -95347,7 +95347,7 @@
     },
     {
       "active": true,
-      "badge": "https://crests.football-data.org/81.png",
+      "badge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
       "id": "2",
       "leagues": [
         {
@@ -100799,9 +100799,9 @@
   ],
   "teamSchedules": [
     {
-      "attemptedAt": "2026-12-17T16:41:30.613Z",
-      "updatedAt": "2026-12-17T16:41:30.613Z",
-      "previousUpdatedAt": "2026-12-16T19:57:33.660Z",
+      "attemptedAt": "2026-12-18T16:21:55.885Z",
+      "updatedAt": "2026-12-18T16:21:55.885Z",
+      "previousUpdatedAt": "2026-12-17T16:41:30.613Z",
       "status": "updated",
       "team": {
         "badge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
@@ -103192,22 +103192,22 @@
         }
       ],
       "notes": [
-        "Loaded 32 all-status matches from 2026-11-17 through 2027-12-17.",
+        "Loaded 32 all-status matches from 2026-11-18 through 2027-12-18.",
         "Running competitions: Premier League (PL), Football League Cup (FLC), UEFA Champions League (CL).",
         "Loaded 1 TheSportsDB team-upcoming matches and 0 league-season matches.",
         "Loaded 33 Arsenal.com fixtures from monthly GraphQL windows.",
-        "Loaded 29 iCalendar fixtures from 2026-07-01 through 2027-12-17.",
+        "Loaded 29 iCalendar fixtures from 2026-07-01 through 2027-12-18.",
         "Preserved 21 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-17T16:41:30.613Z",
-      "updatedAt": "2026-12-17T16:41:30.613Z",
-      "previousUpdatedAt": "2026-12-16T19:57:33.660Z",
+      "attemptedAt": "2026-12-18T16:21:55.885Z",
+      "updatedAt": "2026-12-18T16:21:55.885Z",
+      "previousUpdatedAt": "2026-12-17T16:41:30.613Z",
       "status": "updated",
       "team": {
-        "badge": "https://crests.football-data.org/81.png",
+        "badge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
         "id": "2",
         "league": "La Liga",
         "leagueGames": 38,
@@ -104136,7 +104136,7 @@
           ],
           "sourceDetail": "team-recent",
           "status": "FINISHED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "13:00:00",
@@ -104191,7 +104191,7 @@
             "homeScore": "1",
             "awayScore": "4"
           },
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "17:45:00",
@@ -104231,7 +104231,7 @@
             "homeScore": "1",
             "awayScore": "5"
           },
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "15:15:00",
@@ -104320,7 +104320,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "FINISHED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "20:30:00",
@@ -104365,7 +104365,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "FINISHED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "20:00:00",
@@ -104412,7 +104412,7 @@
           ],
           "sourceDetail": "team-recent",
           "status": "FINISHED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "20:00:00",
@@ -104459,7 +104459,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "FINISHED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "17:30:00",
@@ -104558,7 +104558,7 @@
           ],
           "sourceDetail": "team-upcoming",
           "status": "TIMED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "20:00:00",
@@ -104600,7 +104600,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "TIMED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "20:00:00",
@@ -104640,7 +104640,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "TIMED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "20:00:00",
@@ -104680,7 +104680,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "SCHEDULED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "00:00:00",
@@ -104720,7 +104720,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "TIMED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "20:00:00",
@@ -104760,7 +104760,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "SCHEDULED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "00:00:00",
@@ -104800,7 +104800,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "TIMED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "20:00:00",
@@ -104840,7 +104840,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "SCHEDULED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "00:00:00",
@@ -104880,7 +104880,7 @@
           ],
           "sourceDetail": "league-season",
           "status": "NS",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "19:00:00",
@@ -104922,7 +104922,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "SCHEDULED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "00:00:00",
@@ -104962,7 +104962,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "SCHEDULED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "00:00:00",
@@ -105002,7 +105002,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "SCHEDULED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "00:00:00",
@@ -105042,7 +105042,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "SCHEDULED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "00:00:00",
@@ -105082,7 +105082,7 @@
           ],
           "status": "SCHEDULED",
           "finalResult": null,
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "00:00:00",
@@ -105116,7 +105116,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "Time TBC",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "",
@@ -105152,7 +105152,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "SCHEDULED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "00:00:00",
@@ -105192,7 +105192,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "SCHEDULED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "00:00:00",
@@ -105232,7 +105232,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "SCHEDULED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "00:00:00",
@@ -105272,7 +105272,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "SCHEDULED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "00:00:00",
@@ -105312,7 +105312,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "SCHEDULED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "00:00:00",
@@ -105352,7 +105352,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "SCHEDULED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "00:00:00",
@@ -105392,7 +105392,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "SCHEDULED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "00:00:00",
@@ -105432,7 +105432,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "SCHEDULED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "00:00:00",
@@ -105472,7 +105472,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "SCHEDULED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "00:00:00",
@@ -105512,7 +105512,7 @@
           ],
           "sourceDetail": "calendar-feed",
           "status": "SCHEDULED",
-          "teamBadge": "https://crests.football-data.org/81.png",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
           "time": "00:00:00",
@@ -105529,18 +105529,18 @@
         }
       ],
       "notes": [
-        "Loaded 30 all-status matches from 2026-11-17 through 2027-12-17.",
+        "Loaded 30 all-status matches from 2026-11-18 through 2027-12-18.",
         "Running competitions: Primera Division (PD), UEFA Champions League (CL).",
         "Loaded 1 TheSportsDB team-upcoming matches and 1 league-season matches.",
-        "Loaded 29 iCalendar fixtures from 2026-07-01 through 2027-12-17.",
+        "Loaded 29 iCalendar fixtures from 2026-07-01 through 2027-12-18.",
         "Preserved 22 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-17T16:41:30.613Z",
-      "updatedAt": "2026-12-17T16:41:30.613Z",
-      "previousUpdatedAt": "2026-12-16T19:57:33.660Z",
+      "attemptedAt": "2026-12-18T16:21:55.885Z",
+      "updatedAt": "2026-12-18T16:21:55.885Z",
+      "previousUpdatedAt": "2026-12-17T16:41:30.613Z",
       "status": "updated",
       "team": {
         "badge": "https://r2.thesportsdb.com/images/media/team/badge/ezpymt1675092551.png",
@@ -107686,18 +107686,18 @@
         }
       ],
       "notes": [
-        "Loaded 31 all-status matches from 2026-11-17 through 2027-12-17.",
+        "Loaded 31 all-status matches from 2026-11-18 through 2027-12-18.",
         "Running competitions: Championship (ELC), Football League Cup (FLC).",
         "Loaded 1 TheSportsDB team-upcoming matches and 0 league-season matches.",
-        "Loaded 29 iCalendar fixtures from 2026-07-01 through 2027-12-17.",
+        "Loaded 29 iCalendar fixtures from 2026-07-01 through 2027-12-18.",
         "Preserved 19 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-17T16:41:30.613Z",
-      "updatedAt": "2026-12-17T16:41:30.613Z",
-      "previousUpdatedAt": "2026-12-16T19:57:33.660Z",
+      "attemptedAt": "2026-12-18T16:21:55.885Z",
+      "updatedAt": "2026-12-18T16:21:55.885Z",
+      "previousUpdatedAt": "2026-12-17T16:41:30.613Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/usmnt.svg",
@@ -107982,9 +107982,9 @@
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-17T16:41:30.613Z",
-      "updatedAt": "2026-12-17T16:41:30.613Z",
-      "previousUpdatedAt": "2026-12-16T19:57:33.660Z",
+      "attemptedAt": "2026-12-18T16:21:55.885Z",
+      "updatedAt": "2026-12-18T16:21:55.885Z",
+      "previousUpdatedAt": "2026-12-17T16:41:30.613Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/uswnt.svg",
@@ -108560,9 +108560,9 @@
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-17T16:41:30.613Z",
-      "updatedAt": "2026-12-17T16:41:30.613Z",
-      "previousUpdatedAt": "2026-12-16T19:57:33.660Z",
+      "attemptedAt": "2026-12-18T16:21:55.885Z",
+      "updatedAt": "2026-12-18T16:21:55.885Z",
+      "previousUpdatedAt": "2026-12-17T16:41:30.613Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/charlotte-fc.svg",
@@ -109877,22 +109877,22 @@
             "eventId": "401938766",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261212&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           }
         }
       ],
       "notes": [
         "Skipped football-data.org; no provider team ID configured.",
         "Skipped TheSportsDB; no SportDB Team ID configured.",
-        "Loaded 14 iCalendar fixtures from 2026-01-01 through 2027-12-17.",
+        "Loaded 14 iCalendar fixtures from 2026-01-01 through 2027-12-18.",
         "Preserved 20 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-17T16:41:30.613Z",
-      "updatedAt": "2026-12-17T16:41:30.613Z",
-      "previousUpdatedAt": "2026-12-16T19:57:33.660Z",
+      "attemptedAt": "2026-12-18T16:21:55.885Z",
+      "updatedAt": "2026-12-18T16:21:55.885Z",
+      "previousUpdatedAt": "2026-12-17T16:41:30.613Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/inter-miami-cf.webp",
@@ -110942,7 +110942,7 @@
             "eventId": "401933739",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261121&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           }
         },
         {
@@ -110987,7 +110987,7 @@
             "eventId": "401933727",
             "reportedStatus": "STATUS_FULL_TIME",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261127&limit=100",
-            "checkedAt": "2026-12-17T16:41:30.613Z"
+            "checkedAt": "2026-12-18T16:21:55.885Z"
           },
           "lastSeen": ""
         }
@@ -110995,7 +110995,7 @@
       "notes": [
         "Skipped football-data.org; no provider team ID configured.",
         "Skipped TheSportsDB; no SportDB Team ID configured.",
-        "Loaded 11 iCalendar fixtures from 2026-01-01 through 2027-12-17.",
+        "Loaded 11 iCalendar fixtures from 2026-01-01 through 2027-12-18.",
         "Preserved 17 registered fixtures that were not returned by providers this run."
       ],
       "errors": []

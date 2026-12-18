@@ -3,6 +3,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Info,
+  ExternalLink,
   Share2,
   ZoomIn,
   ZoomOut,
@@ -86,6 +87,19 @@ export function PhotoViewer({
               onClick={() => next && navigate(next)}
             />
           </div>
+          {photo.originalUrl &&
+          revealed &&
+          /^https:\/\//i.test(photo.originalUrl) ? (
+            <a
+              className={styles.originalLink}
+              href={photo.originalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              referrerPolicy="no-referrer"
+            >
+              View original <ExternalLink size={16} aria-hidden="true" />
+            </a>
+          ) : null}
           <span role="status">{message}</span>
           <div>
             <IconButton

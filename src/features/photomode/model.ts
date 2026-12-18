@@ -5,6 +5,7 @@ export interface Photo {
   title: string;
   alt: string;
   platform: string;
+  originalUrl?: string;
   captured: string;
   tags: string[];
   spoiler: boolean;

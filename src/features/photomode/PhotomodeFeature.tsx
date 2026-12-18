@@ -696,6 +696,7 @@ export default function PhotomodeFeature() {
       {edit ? (
         <EditPhoto
           photo={edit}
+          originalLinksEnabled={Boolean(status.data?.originalLinksEnabled)}
           close={() => setEdit(null)}
           saved={() => {
             setEdit(null);
@@ -708,15 +709,18 @@ export default function PhotomodeFeature() {
 }
 function EditPhoto({
   photo,
+  originalLinksEnabled,
   close,
   saved,
 }: {
   photo: Photo;
+  originalLinksEnabled: boolean;
   close: () => void;
   saved: () => void;
 }) {
   const [alt, setAlt] = useState(photo.alt),
     [title, setTitle] = useState(photo.title),
+    [originalUrl, setOriginalUrl] = useState(photo.originalUrl || ""),
     [platform, setPlatform] = useState(photo.platform),
     [game, setGame] = useState<GameChoice>({
       name: photo.game,
@@ -735,6 +739,7 @@ function EditPhoto({
         method: "PUT",
         body: JSON.stringify({
           alt,
+          originalUrl,
           title,
           platform,
           spoiler,
@@ -799,6 +804,17 @@ function EditPhoto({
             onChange={(e) => setAlt(e.target.value)}
           />
         </FloatingField>
+        {originalLinksEnabled ? (
+          <FloatingField label="Original link">
+            <input
+              type="url"
+              placeholder="Optional · iCloud Drive link"
+              value={originalUrl}
+              maxLength={2048}
+              onChange={(e) => setOriginalUrl(e.target.value)}
+            />
+          </FloatingField>
+        ) : null}
         <FloatingField label="Title">
           <input
             placeholder="Optional photo title"

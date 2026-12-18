@@ -17,6 +17,15 @@ async function fixture(t) {
       "utf8",
     ),
   );
+  sql.exec(
+    await readFile(
+      new URL(
+        "../../footy-notes/migrations/0014_photomode_original_link.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
   const DB = {
     prepare(query) {
       let values = [];
@@ -797,5 +806,51 @@ test("owner publication filters isolate unpublished and published photos and bin
       })
     ).status,
     400,
+  );
+});
+
+test("original links persist through upload, edits, and publication", async (t) => {
+  const f = await fixture(t);
+  const link = "https://www.icloud.com/iclouddrive/example";
+  const id = await f.reserve({ originalUrl: link });
+  assert.equal((await f.upload(id)).status, 200);
+  const update = (data) =>
+    f.call(`/api/photomode/photos/${id}`, {
+      method: "PUT",
+      token: "owner",
+      data,
+    });
+  assert.equal((await update({ state: "published" })).status, 200);
+  const listed = await (await f.call("/api/photomode/photos")).json();
+  assert.equal(listed.photos[0].originalUrl, link);
+  for (const originalUrl of [
+    "javascript:alert(1)",
+    "http://site.test/a",
+    "https://user:pass@site.test/a",
+    "bad",
+    "https://site.test/" + "a".repeat(2048),
+  ]) {
+    assert.equal((await update({ originalUrl })).status, 400);
+  }
+  assert.equal(
+    (
+      await update({
+        originalUrl: "https://www.icloud.com/iclouddrive/updated",
+      })
+    ).status,
+    200,
+  );
+  assert.equal(
+    f.sql
+      .prepare("SELECT original_url FROM photomode_photos WHERE id=?")
+      .get(id).original_url,
+    "https://www.icloud.com/iclouddrive/updated",
+  );
+  assert.equal((await update({ originalUrl: "" })).status, 200);
+  assert.equal(
+    f.sql
+      .prepare("SELECT original_url FROM photomode_photos WHERE id=?")
+      .get(id).original_url,
+    "",
   );
 });

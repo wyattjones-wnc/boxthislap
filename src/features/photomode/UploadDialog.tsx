@@ -12,6 +12,7 @@ import { GamePicker } from "./GamePicker";
 import type { GameChoice } from "./games";
 export interface GalleryStatus {
   uploadsEnabled: boolean;
+  originalLinksEnabled?: boolean;
   publicEnabled: boolean;
   budget: {
     storage: number;
@@ -24,6 +25,7 @@ type Item = {
   prepared?: PreparedPhoto;
   preview?: string;
   alt: string;
+  originalUrl: string;
   status: string;
   id?: string;
   done?: boolean;
@@ -38,7 +40,13 @@ export function UploadDialog({
   finished: (complete: boolean, uploaded: boolean) => void;
 }) {
   const [items, setItems] = useState<Item[]>(() =>
-    files.map((file, key) => ({ key, file, alt: "", status: "Preparing" })),
+    files.map((file, key) => ({
+      key,
+      file,
+      alt: "",
+      originalUrl: "",
+      status: "Preparing",
+    })),
   );
   const [game, setGame] = useState<GameChoice>({ name: "", confirmed: false }),
     [captured, setCaptured] = useState(""),
@@ -147,6 +155,7 @@ export function UploadDialog({
             game: game.name,
             gameId: game.id,
             alt: item.alt,
+            originalUrl: item.originalUrl,
             captured: captured || p.captured || undefined,
             tags: tags
               .split(",")
@@ -321,6 +330,26 @@ export function UploadDialog({
                   }
                 />
               </FloatingField>
+              {status.data?.originalLinksEnabled ? (
+                <FloatingField label="Original link">
+                  <input
+                    type="url"
+                    placeholder="Optional · iCloud Drive link"
+                    value={item.originalUrl}
+                    maxLength={2048}
+                    disabled={busy || item.done}
+                    onChange={(e) =>
+                      setItems((rows) =>
+                        rows.map((r) =>
+                          item.key === r.key
+                            ? { ...r, originalUrl: e.target.value }
+                            : r,
+                        ),
+                      )
+                    }
+                  />
+                </FloatingField>
+              ) : null}
               <small role="status">{item.status}</small>
               {captured || item.prepared?.captured ? (
                 <small>

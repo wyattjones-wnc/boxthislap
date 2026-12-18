@@ -19,6 +19,7 @@ function photo(row) {
     title: row.title,
     alt: row.alt,
     platform: row.platform,
+    originalUrl: row.original_url || "",
     captured: row.captured,
     tags: JSON.parse(row.tags),
     spoiler: Boolean(row.spoiler),
@@ -43,6 +44,18 @@ async function requireOwner(request, env, authenticate) {
     throw fail(403, "Only the owner can manage photos.");
   return owner;
 }
+function originalLink(value) {
+  const link = clean(value ?? "", 2048);
+  if (!link) return "";
+  try {
+    const url = new URL(link);
+    if (url.protocol !== "https:" || url.username || url.password)
+      throw new Error("Invalid link");
+    return url.href;
+  } catch {
+    throw fail(400, "Use a valid HTTPS original link.");
+  }
+}
 function details(input) {
   const game = clean(input.game, 180),
     alt = clean(input.alt || "", 500);
@@ -64,6 +77,7 @@ function details(input) {
   if (tags.length > 10) throw fail(400, "Use up to ten tags.");
   return {
     game,
+    originalUrl: originalLink(input.originalUrl),
     alt,
     captured,
     tags,
@@ -193,6 +207,7 @@ export async function photomodeRequest(
     return json({
       budget,
       uploadsEnabled: env.PHOTOMODE_UPLOADS_ENABLED === "true",
+      originalLinksEnabled: true,
       publicEnabled: publicEnabled(env),
     });
   }
@@ -428,7 +443,7 @@ export async function photomodeRequest(
       gid = await gameId(env, d.game, input.gameId);
     try {
       await env.DB.prepare(
-        `INSERT INTO photomode_photos(id,owner,source_hash,game_id,title,alt,platform,captured,imported,tags,spoiler,orientation,thumb_bytes,display_bytes,width,height) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+        `INSERT INTO photomode_photos(id,owner,source_hash,game_id,title,alt,platform,captured,imported,tags,spoiler,orientation,thumb_bytes,display_bytes,width,height,original_url) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       )
         .bind(
           id,
@@ -447,6 +462,7 @@ export async function photomodeRequest(
           db,
           width,
           height,
+          d.originalUrl,
         )
         .run();
     } catch (error) {
@@ -613,6 +629,7 @@ export async function photomodeRequest(
       alt: input.alt ?? row.alt,
       title: input.title ?? row.title,
       platform: input.platform ?? row.platform,
+      originalUrl: input.originalUrl ?? row.original_url,
       captured: input.captured ?? row.captured,
       tags: input.tags ?? JSON.parse(row.tags),
       spoiler: input.spoiler ?? Boolean(row.spoiler),
@@ -627,13 +644,14 @@ export async function photomodeRequest(
     );
     await env.DB.batch([
       env.DB.prepare(
-        "UPDATE photomode_photos SET state=?,game_id=?,alt=?,title=?,platform=?,captured=?,tags=?,spoiler=?,featured=CASE WHEN ?='published' AND ?=0 AND state='published' THEN featured ELSE 0 END WHERE id=? AND owner=? AND state IN ('private','published')",
+        "UPDATE photomode_photos SET state=?,game_id=?,alt=?,title=?,platform=?,original_url=?,captured=?,tags=?,spoiler=?,featured=CASE WHEN ?='published' AND ?=0 AND state='published' THEN featured ELSE 0 END WHERE id=? AND owner=? AND state IN ('private','published')",
       ).bind(
         state,
         gid,
         d.alt,
         d.title,
         d.platform,
+        d.originalUrl,
         d.captured,
         JSON.stringify(d.tags),
         d.spoiler,

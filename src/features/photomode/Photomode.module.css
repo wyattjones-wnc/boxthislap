@@ -445,3 +445,18 @@
 .importName > button {
   flex: 0 0 44px;
 }
+
+.originalLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  color: #f5f7fb;
+  font-size: 13px;
+  text-decoration: none;
+}
+.originalLink:hover {
+  text-decoration: underline;
+}

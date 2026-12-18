@@ -51,6 +51,7 @@ async function setup(page, { owner = false, empty = false } = {}) {
       return route.fulfill({
         json: {
           uploadsEnabled: true,
+          originalLinksEnabled: true,
           publicEnabled: true,
           budget: {
             storage: 1000,
@@ -1201,4 +1202,117 @@ test("detected capture date can be overridden and restored", async ({
   await dialog.getByRole("button", { name: "Upload", exact: true }).click();
   expect((await reserved).postDataJSON().captured).toBe("2019-02-03");
   await expect(dialog).not.toBeVisible();
+});
+
+test("original links appear only on linked revealed photos", async ({
+  page,
+}, testInfo) => {
+  await setup(page, { empty: true });
+  await page.route("**/api/photomode/photos/*", async (route) => {
+    const id = new URL(route.request().url()).pathname.split("/").pop();
+    const photo = fixture.find((p) => p.id === id);
+    if (!photo) return route.fallback();
+    await route.fulfill({
+      json: {
+        photo: {
+          ...photo,
+          originalUrl:
+            photo.id === fixture[1].id
+              ? ""
+              : "https://www.icloud.com/iclouddrive/example",
+        },
+        next: fixture[1],
+      },
+    });
+  });
+  await page.goto(`/#photomode?photo=${fixture[0].id}`);
+  const viewer = page.getByRole("dialog", { name: "Photomode", exact: true });
+  const link = viewer.getByRole("link", { name: "View original" });
+  await expect(link).toHaveAttribute(
+    "href",
+    "https://www.icloud.com/iclouddrive/example",
+  );
+  await expect(link).toHaveAttribute("target", "_blank");
+  for (const width of [320, 375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.screenshot({
+      path: testInfo.outputPath(`original-viewer-${width}.png`),
+    });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+  await viewer.getByRole("button", { name: "Next photo", exact: true }).click();
+  await expect(link).toHaveCount(0);
+  await page.goto(`/#photomode?photo=${fixture[2].id}`);
+  await expect(
+    viewer.getByRole("button", { name: "Spoiler · Reveal" }),
+  ).toBeVisible();
+  await expect(link).toHaveCount(0);
+  await viewer.getByRole("button", { name: "Spoiler · Reveal" }).click();
+  await expect(link).toBeVisible();
+});
+
+test("original links can be added during upload and removed in management", async ({
+  page,
+}, testInfo) => {
+  await setup(page, { owner: true });
+  await page.goto("/#photomode");
+  await page.evaluate(() => {
+    /** @type {Window & {boxThisLapGetManagerAccessToken?: () => Promise<string>}} */ (
+      window
+    ).boxThisLapGetManagerAccessToken = async () => "test";
+  });
+  await page
+    .locator('[data-page="photomode"] input[type=file]')
+    .setInputFiles("tests/fixtures/photomode/capture-date.jpg");
+  const upload = page.getByRole("dialog", { name: "Add photos", exact: true });
+  await expect(upload.getByText("Ready", { exact: true })).toBeVisible();
+  await upload
+    .getByLabel("Original link", { exact: true })
+    .fill("https://www.icloud.com/iclouddrive/example");
+  await upload
+    .getByRole("combobox", { name: "Game", exact: true })
+    .fill("Game");
+  await upload.getByRole("option", { name: "Game", exact: true }).click();
+  for (const width of [320, 375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.screenshot({
+      path: testInfo.outputPath(`original-upload-${width}.png`),
+    });
+  }
+  const reserve = page.waitForRequest(
+    (r) =>
+      r.method() === "POST" &&
+      new URL(r.url()).pathname === "/api/photomode/photos",
+  );
+  await upload.getByRole("button", { name: "Upload", exact: true }).click();
+  expect((await reserve).postDataJSON().originalUrl).toBe(
+    "https://www.icloud.com/iclouddrive/example",
+  );
+  await expect(upload).not.toBeVisible();
+  await page
+    .getByRole("checkbox", { name: "Select Capture 2", exact: true })
+    .check();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  const edit = page.getByRole("dialog", { name: "Edit photo", exact: true });
+  const input = edit.getByLabel("Original link", { exact: true });
+  await input.fill("https://www.icloud.com/iclouddrive/updated");
+  for (const width of [320, 375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await input.scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: testInfo.outputPath(`original-edit-${width}.png`),
+    });
+  }
+  const save = page.waitForRequest(
+    (r) =>
+      r.method() === "PUT" && new URL(r.url()).pathname.endsWith(fixture[1].id),
+  );
+  await input.fill("");
+  await edit.getByRole("button", { name: "Save", exact: true }).click();
+  expect((await save).postDataJSON().originalUrl).toBe("");
+  await expect(edit).not.toBeVisible();
 });

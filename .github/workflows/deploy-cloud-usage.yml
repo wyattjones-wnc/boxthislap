@@ -1,0 +1,32 @@
+name: Deploy Cloud Usage Admin
+on:
+  workflow_dispatch:
+    inputs:
+      usage_review:
+        description: Reviewed bounded usage and deployment authorization
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: cloud-usage-admin-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: test -n "$USAGE_REVIEW"
+        env:
+          USAGE_REVIEW: ${{ inputs.usage_review }}
+      - run: npm run test:cloud-usage
+      - name: Deploy Footy with the authenticated usage endpoint
+        run: npx wrangler deploy --config workers/footy-notes/wrangler.toml
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

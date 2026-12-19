@@ -15,6 +15,8 @@ Box This Lap is a mobile-first React/Vite dashboard hosted on GitHub Pages. Reac
 
 ## Topic Routing
 
+- Account-wide Cloudflare usage, coverage and manual snapshots: [docs/cloud-usage.md](../docs/cloud-usage.md).
+
 - Guides and checklist progress: [guides.md](guides.md)
 - Footy fixtures, notes, rosters, following, and notifications: [footy.md](footy.md)
 - Layered image editing, shared media, crop presets, caching, and R2 budgets: [images.md](images.md)

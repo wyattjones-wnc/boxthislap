@@ -1,3 +1,4 @@
+import { readCloudUsage, refreshCloudUsage } from './cloud-usage.js';
 import { imageInfo } from '../../image-library/src/image-info.js';
 import { recordFootyFile, forgetFootyFile } from '../../shared/file-metadata.js';
 import { reserveMedia, releaseMediaStorage, mediaBudget } from '../../shared/media-budget.js';
@@ -19,6 +20,16 @@ export default {
 
       if (request.method === "GET" && url.pathname === "/health") {
         return json({ ok: true, service: "box-this-lap-footy-notes" }, 200, cors);
+      }
+
+      if (url.pathname === "/api/cloud-usage" && ["GET", "POST"].includes(request.method)) {
+        await requireAdmin(request, env);
+        if (request.method === "POST") return json({ ok: true, ...await refreshCloudUsage(env) }, 202, { ...cors, "Cache-Control": "no-store" });
+        const [snapshot, budget] = await Promise.all([
+          readCloudUsage(env),
+          mediaBudget(env, '/status').then((value) => ({ status: 'ok', value })).catch(() => ({ status: 'unavailable', value: null })),
+        ]);
+        return json({ ok: true, snapshot, imageBudget: budget }, 200, { ...cors, "Cache-Control": "no-store" });
       }
 
       const rosterMediaRoute = url.pathname.match(/^\/media\/rosters\/(.+)$/);

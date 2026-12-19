@@ -32,3 +32,8 @@ bucket_name = "box-this-lap-footy-match-media"
 name = "MEDIA_BUDGET"
 class_name = "MediaBudget"
 script_name = "box-this-lap-image-library"
+
+# Usage snapshots only; no subscription keys are enumerated or changed.
+[[kv_namespaces]]
+binding = "CLOUD_USAGE"
+id = "18bc15da284647deb5eda7baf59a0cd9"

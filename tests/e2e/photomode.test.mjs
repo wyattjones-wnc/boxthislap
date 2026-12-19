@@ -687,6 +687,8 @@ test("upload game picker searches rankings, reuses saved IDs and supports new ga
   ).toBeVisible();
   for (const width of [320, 375, 1440]) {
     await page.setViewportSize({ width, height: 900 });
+    // Safari can blur the field on resize; reopen before measuring the menu.
+    await game.press("ArrowDown");
     await page.screenshot({
       path: testInfo.outputPath(`game-picker-${width}.png`),
     });
@@ -1469,4 +1471,91 @@ test("saving edits updates the loaded list without metadata or thumbnail refetch
   await expect(page.getByText("0 selected", { exact: true })).toBeVisible();
   await page.waitForLoadState("networkidle");
   expect(requests).toEqual([]);
+});
+
+test("image safety limit is shown on thumbnails and viewer without automatic retries", async ({
+  page,
+}, testInfo) => {
+  await setup(page, { owner: true });
+  await page.route("**/api/photomode/status?**", (route) =>
+    route.fulfill({
+      json: {
+        uploadsEnabled: true,
+        originalLinksEnabled: true,
+        publicEnabled: true,
+        budget: {
+          storage: 1000,
+          daily: 2000,
+          reads: 2500,
+          config: {
+            enabled: true,
+            initialized: true,
+            storageLimit: 5000000,
+            dailyLimit: 2000,
+            readLimit: 100000,
+          },
+        },
+      },
+    }),
+  );
+  let imageRequests = 0;
+  await page.route("**/media/photomode/**", (route) => {
+    imageRequests++;
+    return route.fulfill({
+      status: 429,
+      json: {
+        error:
+          "Cloud image safety limit reached. Cached images remain available.",
+      },
+    });
+  });
+  await page.goto(`/#photomode?game=game`);
+  const gallery = page.locator('[data-page="photomode"]');
+  await expect(
+    gallery.getByText("Image usage limit reached", { exact: true }).first(),
+  ).toBeVisible();
+  await gallery
+    .getByRole("button", { name: "Open Capture 1", exact: true })
+    .click();
+  let viewer = page.getByRole("dialog", { name: "Photomode", exact: true });
+  await expect(
+    viewer.getByText("Image usage limit reached", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    viewer.getByRole("button", { name: "Retry", exact: true }),
+  ).toHaveCount(0);
+  await viewer
+    .getByRole("button", { name: "Close Photomode", exact: true })
+    .click();
+  await gallery
+    .getByRole("button", { name: "Manage photos", exact: true })
+    .click();
+  await expect(
+    gallery.getByText(
+      "Image loads paused · 2,000 / 2,000 daily operations · resets at 00:00 UTC",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  for (const width of [320, 375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await gallery.getByText(/Image loads paused ·/).scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: testInfo.outputPath(`usage-paused-${width}.png`),
+    });
+  }
+  await gallery
+    .getByRole("button", { name: "Open Capture 2", exact: true })
+    .click();
+  viewer = page.getByRole("dialog", { name: "Photomode", exact: true });
+  await expect(
+    viewer.getByText("Image usage limit reached", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    viewer.getByText("Photo unavailable", { exact: true }),
+  ).toHaveCount(0);
+  await page.waitForLoadState("networkidle");
+  const count = imageRequests;
+  await page.setViewportSize({ width: 375, height: 850 });
+  await page.waitForLoadState("networkidle");
+  expect(imageRequests).toBe(count);
 });

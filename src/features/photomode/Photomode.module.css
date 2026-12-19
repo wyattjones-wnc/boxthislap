@@ -460,3 +460,14 @@
 .originalLink:hover {
   text-decoration: underline;
 }
+
+.usageNotice {
+  margin: 8px 0 16px;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}

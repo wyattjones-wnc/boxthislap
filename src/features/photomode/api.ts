@@ -18,21 +18,45 @@ export function ownerApi<T>(path: string, options: RequestInit = {}) {
     options,
   );
 }
-export async function privateImage(
+export class PhotoImageError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = "PhotoImageError";
+  }
+}
+export async function photoImageBlob(
   id: string,
   variant: string,
   signal: AbortSignal,
+  owner: boolean,
 ) {
-  const token = await window.boxThisLapGetManagerAccessToken?.();
-  if (!token) throw new Error("Sign in again");
+  const token = owner
+    ? await window.boxThisLapGetManagerAccessToken?.()
+    : undefined;
+  if (owner && !token) throw new Error("Sign in again");
   const response = await fetch(
-    `${endpoint}/media/photomode/${id}/${variant}?owner=1`,
+    `${endpoint}/media/photomode/${id}/${variant}${owner ? "?owner=1" : ""}`,
     {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
       signal,
       cache: "no-store",
     },
   );
-  if (!response.ok) throw new Error("Photo unavailable");
+  if (!response.ok) {
+    const detail = await response.json().catch(() => ({}));
+    throw new PhotoImageError(
+      response.status === 429
+        ? "Image usage limit reached. New image loads are paused."
+        : response.status === 401
+          ? "Sign in again to load photos."
+          : typeof detail.error === "string"
+            ? detail.error
+            : "Photo unavailable",
+      response.status,
+    );
+  }
   return response.blob();
 }

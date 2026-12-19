@@ -124,6 +124,15 @@ export default function PhotomodeFeature() {
     enabled: owner,
     retry: false,
   });
+  const budget = status.data?.budget;
+  const dailyLimitReached =
+    budget?.daily !== undefined &&
+    budget.config.dailyLimit !== undefined &&
+    budget.daily >= budget.config.dailyLimit;
+  const readLimitReached =
+    budget?.reads !== undefined &&
+    budget.config.readLimit !== undefined &&
+    budget.reads >= budget.config.readLimit;
   const pending = useQuery({
     queryKey: ["photomode", "owner", "pending"],
     queryFn: () =>
@@ -591,6 +600,13 @@ export default function PhotomodeFeature() {
                 <span key={i} />
               ))}
             </div>
+          ) : null}
+          {owner && (dailyLimitReached || readLimitReached) ? (
+            <p role="status" className={styles.usageNotice}>
+              {dailyLimitReached
+                ? `Image loads paused · ${budget!.daily!.toLocaleString()} / ${budget!.config.dailyLimit!.toLocaleString()} daily operations · resets at 00:00 UTC`
+                : `Image loads paused · ${budget!.reads!.toLocaleString()} / ${budget!.config.readLimit!.toLocaleString()} reads this billing period`}
+            </p>
           ) : null}
           {collection.isError ? (
             <p role="alert">

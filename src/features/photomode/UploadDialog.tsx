@@ -16,7 +16,15 @@ export interface GalleryStatus {
   publicEnabled: boolean;
   budget: {
     storage: number;
-    config: { enabled: boolean; initialized: boolean; storageLimit: number };
+    reads?: number;
+    daily?: number;
+    config: {
+      enabled: boolean;
+      initialized: boolean;
+      storageLimit: number;
+      readLimit?: number;
+      dailyLimit?: number;
+    };
   };
 }
 type Item = {

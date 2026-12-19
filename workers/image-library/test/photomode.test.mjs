@@ -854,3 +854,61 @@ test("original links persist through upload, edits, and publication", async (t) 
     "",
   );
 });
+
+test("missing original filter includes null/empty links, binds pagination, and is owner-only", async (t) => {
+  const f = await fixture(t);
+  const ids = [];
+  for (const [i, hash] of ["a", "b", "c", "d"].entries()) {
+    const id = await f.reserve({
+      hash: hash.repeat(64),
+      originalUrl: i === 0 ? "https://www.icloud.com/iclouddrive/example" : "",
+    });
+    await f.upload(id);
+    if (i !== 1)
+      await f.call(`/api/photomode/photos/${id}`, {
+        method: "PUT",
+        token: "owner",
+        data: { state: "published" },
+      });
+    ids.push(id);
+  }
+  f.sql
+    .prepare("UPDATE photomode_photos SET original_url=NULL WHERE id=?")
+    .run(ids[2]);
+  const list = async (path) =>
+    await (await f.call(path, { token: "owner" })).json();
+  const base =
+    "/api/photomode/photos?owner=1&original=missing&visibility=all&limit=1";
+  const first = await list(base);
+  assert.equal(first.photos.length, 1);
+  const found = [first.photos[0].id];
+  let cursor = first.next;
+  while (cursor) {
+    const page = await list(base + "&cursor=" + encodeURIComponent(cursor));
+    found.push(...page.photos.map((p) => p.id));
+    cursor = page.next;
+  }
+  assert.deepEqual(found.sort(), ids.slice(1).sort());
+  assert.equal(
+    (
+      await f.call(
+        "/api/photomode/photos?owner=1&visibility=all&limit=1&cursor=" +
+          encodeURIComponent(first.next),
+        { token: "owner" },
+      )
+    ).status,
+    400,
+  );
+  const published = await list(
+    "/api/photomode/photos?owner=1&original=missing&visibility=published",
+  );
+  assert.deepEqual(
+    published.photos.map((p) => p.id).sort(),
+    ids.slice(2).sort(),
+  );
+  const publicList = await (
+    await f.call("/api/photomode/photos?original=missing")
+  ).json();
+  assert.ok(publicList.photos.some((p) => p.id === ids[0]));
+  assert.deepEqual(f.counts(), { gets: 0, puts: 8 });
+});

@@ -153,6 +153,10 @@ function collectionFilter(url, ownerMode, owner) {
       values.push(visibility);
     }
   } else clauses.push("p.state='published'");
+  const missingOriginal =
+    ownerMode && url.searchParams.get("original") === "missing";
+  if (missingOriginal)
+    clauses.push("(p.original_url IS NULL OR p.original_url='')");
   const game = url.searchParams.get("game"),
     tag = url.searchParams.get("tag"),
     orientation = url.searchParams.get("orientation");
@@ -178,6 +182,7 @@ function collectionFilter(url, ownerMode, owner) {
   const filterKey = [
     ownerMode,
     visibility,
+    missingOriginal,
     game,
     tag,
     orientation,

@@ -78,7 +78,10 @@ export default function PhotomodeFeature() {
   queryParams.delete("photo");
   if (owner)
     queryParams.set("visibility", params.get("visibility") || "private");
-  else queryParams.delete("visibility");
+  else {
+    queryParams.delete("visibility");
+    queryParams.delete("original");
+  }
   if (profile) {
     queryParams.delete("game");
     queryParams.set("featured", "1");
@@ -327,6 +330,7 @@ export default function PhotomodeFeature() {
                 setManage((v) => !v);
                 const next = galleryParams();
                 next.delete("visibility");
+                next.delete("original");
                 updateHash(next, true);
                 setSelected(new Set());
               }}
@@ -484,6 +488,28 @@ export default function PhotomodeFeature() {
           ) : null}
           {owner ? (
             <div className={styles.management}>
+              <button
+                className={
+                  params.get("original") === "missing"
+                    ? styles.primary
+                    : undefined
+                }
+                aria-pressed={params.get("original") === "missing"}
+                onClick={() => {
+                  const next = galleryParams();
+                  next.delete("photo");
+                  if (next.get("original") === "missing")
+                    next.delete("original");
+                  else {
+                    next.set("original", "missing");
+                    next.set("visibility", "all");
+                  }
+                  setSelected(new Set());
+                  updateHash(next);
+                }}
+              >
+                Missing originals
+              </button>
               <span>{selected.size} selected</span>
               <button
                 disabled={!photos.length}
@@ -562,7 +588,9 @@ export default function PhotomodeFeature() {
           ) : null}
           {!collection.isPending && !collection.isError && !photos.length ? (
             <p className={styles.empty}>
-              {filterCount || params.has("game")
+              {filterCount ||
+              params.has("game") ||
+              (owner && params.has("original"))
                 ? "No matches"
                 : "No photos yet"}
             </p>

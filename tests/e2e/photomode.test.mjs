@@ -10,6 +10,7 @@ const makePhoto = (i) => ({
   alt: `Test landscape ${i}`,
   platform: "PS5",
   captured: "2026-01-01",
+  originalUrl: i % 2 === 0 ? "" : "https://www.icloud.com/iclouddrive/example",
   tags: ["landscape"],
   spoiler: i === 3,
   featured: true,
@@ -135,6 +136,12 @@ async function setup(page, { owner = false, empty = false } = {}) {
                         ? "private"
                         : p.state,
                   }))
+                  .filter(
+                    (p) =>
+                      u.searchParams.get("owner") !== "1" ||
+                      u.searchParams.get("original") !== "missing" ||
+                      !p.originalUrl,
+                  )
                   .filter(
                     (p) =>
                       u.searchParams.get("owner") !== "1" ||
@@ -1315,4 +1322,57 @@ test("original links can be added during upload and removed in management", asyn
   await edit.getByRole("button", { name: "Save", exact: true }).click();
   expect((await save).postDataJSON().originalUrl).toBe("");
   await expect(edit).not.toBeVisible();
+});
+
+test("management can isolate missing original links across publication states", async ({
+  page,
+}, testInfo) => {
+  await setup(page, { owner: true });
+  await page.goto("/#photomode");
+  await page
+    .getByRole("button", { name: "Manage photos", exact: true })
+    .click();
+  const toggle = page.getByRole("button", {
+    name: "Missing originals",
+    exact: true,
+  });
+  await page
+    .getByRole("checkbox", { name: "Select Capture 2", exact: true })
+    .check();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("Status", { exact: true })).toHaveValue("all");
+  await expect(page.getByText("0 selected", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("checkbox", { name: "Select Capture 2", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("checkbox", { name: "Select Capture 4", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("checkbox", { name: "Select Capture 1", exact: true }),
+  ).toHaveCount(0);
+  for (const width of [320, 375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.screenshot({
+      path: testInfo.outputPath(`missing-originals-${width}.png`),
+    });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+  await page.getByLabel("Status", { exact: true }).selectOption("published");
+  await expect(
+    page.getByRole("checkbox", { name: "Select Capture 2", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("checkbox", { name: "Select Capture 4", exact: true }),
+  ).toBeVisible();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(
+    page.getByRole("checkbox", { name: "Select Capture 1", exact: true }),
+  ).toBeVisible();
 });

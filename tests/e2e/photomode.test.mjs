@@ -39,6 +39,7 @@ async function setup(page, { owner = false, empty = false } = {}) {
     );
   /** @type {string[]} */
   const calls = [];
+  const edited = new Map();
   await page.route("**/*", async (route) => {
     const u = new URL(route.request().url());
     if (u.origin === "http://127.0.0.1:4173") return route.continue();
@@ -130,6 +131,7 @@ async function setup(page, { owner = false, empty = false } = {}) {
                   .slice(start, start + limit)
                   .map((p) => ({
                     ...p,
+                    ...edited.get(p.id),
                     state:
                       u.searchParams.get("owner") === "1" &&
                       p.id === makePhoto(2).id
@@ -157,6 +159,21 @@ async function setup(page, { owner = false, empty = false } = {}) {
       });
     }
     if (u.pathname.match(/\/api\/photomode\/photos\//)) {
+      if (
+        route.request().method() === "PUT" &&
+        /\/photos\/[a-f0-9-]+$/.test(u.pathname)
+      ) {
+        const id = u.pathname.split("/").pop();
+        const original = fixture.find((p) => p.id === id);
+        const photo = {
+          ...original,
+          state: original?.id === fixture[1].id ? "private" : original?.state,
+          ...edited.get(id),
+          ...route.request().postDataJSON(),
+        };
+        edited.set(id, photo);
+        return route.fulfill({ json: { ok: true, photo } });
+      }
       if (route.request().method() !== "GET")
         return route.fulfill({ json: { ok: true } });
       const id = u.pathname.split("/").pop(),
@@ -168,7 +185,7 @@ async function setup(page, { owner = false, empty = false } = {}) {
         });
       return route.fulfill({
         json: {
-          photo: fixture[index],
+          photo: edited.get(id) || fixture[index],
           previous: fixture[index - 1],
           next: fixture[index + 1],
         },
@@ -1318,9 +1335,23 @@ test("original links can be added during upload and removed in management", asyn
     (r) =>
       r.method() === "PUT" && new URL(r.url()).pathname.endsWith(fixture[1].id),
   );
-  await input.fill("");
   await edit.getByRole("button", { name: "Save", exact: true }).click();
-  expect((await save).postDataJSON().originalUrl).toBe("");
+  expect((await save).postDataJSON().originalUrl).toBe(
+    "https://www.icloud.com/iclouddrive/updated",
+  );
+  await expect(edit).not.toBeVisible();
+  await page
+    .getByRole("checkbox", { name: "Select Capture 2", exact: true })
+    .check();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(input).toHaveValue("https://www.icloud.com/iclouddrive/updated");
+  await input.fill("");
+  const removal = page.waitForRequest(
+    (r) =>
+      r.method() === "PUT" && new URL(r.url()).pathname.endsWith(fixture[1].id),
+  );
+  await edit.getByRole("button", { name: "Save", exact: true }).click();
+  expect((await removal).postDataJSON().originalUrl).toBe("");
   await expect(edit).not.toBeVisible();
   await expect(page.getByText("0 selected", { exact: true })).toBeVisible();
   await expect(
@@ -1379,4 +1410,63 @@ test("management can isolate missing original links across publication states", 
   await expect(
     page.getByRole("checkbox", { name: "Select Capture 1", exact: true }),
   ).toBeVisible();
+});
+
+test("saving edits updates the loaded list without metadata or thumbnail refetches", async ({
+  page,
+}) => {
+  await setup(page, { owner: true });
+  await page.route("**/api/photomode/photos?**", async (route) => {
+    if (route.request().method() !== "GET") return route.fallback();
+    return route.fulfill({
+      json: {
+        photos: [{ ...fixture[1], state: "private" }, fixture[3]],
+        next: null,
+      },
+    });
+  });
+  await page.goto("/#photomode");
+  await page
+    .getByRole("button", { name: "Manage photos", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Missing originals", exact: true })
+    .click();
+  await page
+    .getByRole("checkbox", { name: "Select Capture 2", exact: true })
+    .check();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  const edit = page.getByRole("dialog", { name: "Edit photo", exact: true });
+  await edit
+    .getByLabel("Original link", { exact: true })
+    .fill("https://www.icloud.com/iclouddrive/original");
+  await page.waitForLoadState("networkidle");
+  /** @type {string[]} */
+  const requests = [];
+  page.on("request", (r) => {
+    if (/\/(api|media)\/photomode\//.test(new URL(r.url()).pathname))
+      requests.push(`${r.method()} ${new URL(r.url()).pathname}`);
+  });
+  await edit.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(edit).not.toBeVisible();
+  await expect(
+    page.getByRole("checkbox", { name: "Select Capture 2", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("checkbox", { name: "Select Capture 4", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("0 selected", { exact: true })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(requests).toEqual([`PUT /api/photomode/photos/${fixture[1].id}`]);
+  await page
+    .getByRole("checkbox", { name: "Select Capture 4", exact: true })
+    .check();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await page.waitForLoadState("networkidle");
+  requests.length = 0;
+  await edit.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(edit).not.toBeVisible();
+  await expect(page.getByText("0 selected", { exact: true })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(requests).toEqual([]);
 });

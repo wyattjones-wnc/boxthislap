@@ -674,7 +674,11 @@ export async function photomodeRequest(
         ).bind(row.id, tag),
       ),
     ]);
-    return json({ ok: true });
+    return json(
+      input.returnPhoto === true
+        ? { ok: true, photo: photo(await getPhoto(env, row.id)) }
+        : { ok: true },
+    );
   }
   if (single && request.method === "DELETE") {
     const row = await getPhoto(env, single[1]);

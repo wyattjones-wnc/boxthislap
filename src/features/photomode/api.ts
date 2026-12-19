@@ -34,5 +34,5 @@ export async function privateImage(
     },
   );
   if (!response.ok) throw new Error("Photo unavailable");
-  return URL.createObjectURL(await response.blob());
+  return response.blob();
 }

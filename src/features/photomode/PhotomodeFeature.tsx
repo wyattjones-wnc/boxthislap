@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  type InfiniteData,
   useInfiniteQuery,
   useQuery,
   useQueryClient,
@@ -16,6 +17,7 @@ import {
   type Collection,
   type Photo,
 } from "./model";
+import { updateEditedCollection } from "./editCache";
 import { PhotoGrid } from "./PhotoGrid";
 import { PhotoViewer } from "./PhotoViewer";
 import { UploadDialog, type GalleryStatus } from "./UploadDialog";
@@ -131,7 +133,14 @@ export default function PhotomodeFeature() {
     enabled: owner,
     retry: false,
   });
-  const photos = collection.data?.pages.flatMap((p) => p.photos) || [];
+  const photos = [
+    ...new Map(
+      (collection.data?.pages.flatMap((p) => p.photos) || []).map((p) => [
+        p.id,
+        p,
+      ]),
+    ).values(),
+  ];
   const allLoadedSelected =
     photos.length > 0 && photos.every((p) => selected.has(p.id));
   const direct = useQuery({
@@ -232,7 +241,10 @@ export default function PhotomodeFeature() {
     setSelected(new Set());
   };
   const invalidate = () => {
-    void client.invalidateQueries({ queryKey: ["photomode"] });
+    void client.invalidateQueries({
+      queryKey: ["photomode"],
+      predicate: (query) => query.queryKey[2] !== "asset",
+    });
   };
   const chooseFiles = (incoming: File[]) => {
     if (!canManage) return;
@@ -726,10 +738,52 @@ export default function PhotomodeFeature() {
           photo={edit}
           originalLinksEnabled={Boolean(status.data?.originalLinksEnabled)}
           close={() => setEdit(null)}
-          saved={() => {
+          saved={async (updated) => {
+            if (updated === edit) {
+              setEdit(null);
+              setSelected(new Set());
+              return;
+            }
+            await client.cancelQueries({
+              queryKey: ["photomode", "owner", "gallery", filterKey],
+              exact: true,
+            });
+            // Other views can refresh when opened; saving never refetches them.
+            void client.invalidateQueries({
+              queryKey: ["photomode"],
+              predicate: (query) =>
+                [
+                  "gallery",
+                  "profile",
+                  "photo",
+                  "collections",
+                  "favorites",
+                ].includes(String(query.queryKey[2])) ||
+                (updated.gameId !== edit?.gameId &&
+                  ["games", "game-options"].includes(
+                    String(query.queryKey[2]),
+                  )),
+              refetchType: "none",
+            });
+            client.setQueryData<InfiniteData<Collection, string>>(
+              ["photomode", "owner", "gallery", filterKey],
+              (data) => updateEditedCollection(data, updated, queryParams),
+            );
+            client.setQueryData<{ games: { id: string; name: string }[] }>(
+              ["photomode", "owner", "games"],
+              (data) =>
+                data
+                  ? {
+                      ...data,
+                      games: [
+                        ...data.games.filter((g) => g.id !== updated.gameId),
+                        { id: updated.gameId, name: updated.game },
+                      ].sort((a, b) => a.name.localeCompare(b.name)),
+                    }
+                  : data,
+            );
             setEdit(null);
             setSelected(new Set());
-            invalidate();
           }}
         />
       ) : null}
@@ -745,7 +799,7 @@ function EditPhoto({
   photo: Photo;
   originalLinksEnabled: boolean;
   close: () => void;
-  saved: () => void;
+  saved: (photo: Photo) => Promise<void>;
 }) {
   const [alt, setAlt] = useState(photo.alt),
     [title, setTitle] = useState(photo.title),
@@ -764,9 +818,32 @@ function EditPhoto({
   const save = async () => {
     setBusy(true);
     try {
-      await ownerApi(`/photos/${photo.id}`, {
+      const normalizedTags = [
+        ...new Set(
+          tags
+            .split(",")
+            .map((tag) => tag.trim().toLowerCase())
+            .filter(Boolean),
+        ),
+      ];
+      if (
+        alt.trim() === photo.alt &&
+        title.trim() === photo.title &&
+        platform.trim() === photo.platform &&
+        originalUrl.trim() === (photo.originalUrl || "") &&
+        game.id === photo.gameId &&
+        game.name === photo.game &&
+        captured === photo.captured &&
+        spoiler === photo.spoiler &&
+        JSON.stringify(normalizedTags) === JSON.stringify(photo.tags)
+      ) {
+        await saved(photo);
+        return;
+      }
+      const result = await ownerApi<{ photo?: Photo }>(`/photos/${photo.id}`, {
         method: "PUT",
         body: JSON.stringify({
+          returnPhoto: true,
           alt,
           originalUrl,
           title,
@@ -781,7 +858,11 @@ function EditPhoto({
             .filter(Boolean),
         }),
       });
-      saved();
+      // Older Workers can still provide one point lookup during rollout.
+      const updated =
+        result.photo ||
+        (await ownerApi<{ photo: Photo }>(`/photos/${photo.id}`)).photo;
+      await saved(updated);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn’t save");
     } finally {

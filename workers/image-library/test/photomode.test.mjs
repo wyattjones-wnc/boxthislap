@@ -820,7 +820,12 @@ test("original links persist through upload, edits, and publication", async (t) 
       token: "owner",
       data,
     });
-  assert.equal((await update({ state: "published" })).status, 200);
+  const published = await update({ state: "published", returnPhoto: true });
+  assert.equal(published.status, 200);
+  const saved = (await published.json()).photo;
+  assert.equal(saved.originalUrl, link);
+  assert.equal(saved.state, "published");
+  assert.equal(saved.game, "Game");
   const listed = await (await f.call("/api/photomode/photos")).json();
   assert.equal(listed.photos[0].originalUrl, link);
   for (const originalUrl of [

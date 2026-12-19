@@ -728,6 +728,7 @@ export default function PhotomodeFeature() {
           close={() => setEdit(null)}
           saved={() => {
             setEdit(null);
+            setSelected(new Set());
             invalidate();
           }}
         />

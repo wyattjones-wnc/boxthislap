@@ -1322,6 +1322,10 @@ test("original links can be added during upload and removed in management", asyn
   await edit.getByRole("button", { name: "Save", exact: true }).click();
   expect((await save).postDataJSON().originalUrl).toBe("");
   await expect(edit).not.toBeVisible();
+  await expect(page.getByText("0 selected", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("checkbox", { name: "Select Capture 2", exact: true }),
+  ).not.toBeChecked();
 });
 
 test("management can isolate missing original links across publication states", async ({

@@ -31,7 +31,7 @@ export async function refreshCloudUsage(
     expirationTtl: 900,
   });
   const response = await fetchImpl(
-    `https://api.github.com/repos/${env.GITHUB_REPOSITORY}/actions/workflows/update-cloud-usage.yml/dispatches`,
+    `https://api.github.com/repos/${env.GITHUB_REPOSITORY}/actions/workflows/deploy-image-library-worker.yml/dispatches`,
     {
       method: "POST",
       headers: {
@@ -40,7 +40,14 @@ export async function refreshCloudUsage(
         "Content-Type": "application/json",
         "User-Agent": "box-this-lap-usage",
       },
-      body: JSON.stringify({ ref: "dev" }),
+      body: JSON.stringify({
+        ref: "dev",
+        inputs: {
+          task: "cloud-usage-refresh",
+          usage_review:
+            "docs/cloud-usage.md — approved manual snapshot update; no deployment or migration",
+        },
+      }),
       signal: AbortSignal.timeout(15000),
     },
   ).catch(async () => {

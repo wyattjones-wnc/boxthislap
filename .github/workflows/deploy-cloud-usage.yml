@@ -1,5 +1,10 @@
 name: Deploy Cloud Usage Admin
 on:
+  workflow_call:
+    inputs:
+      usage_review:
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       usage_review:

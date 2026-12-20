@@ -87,8 +87,14 @@ test("refresh dispatches only the fixed dev workflow and applies a bounded best-
   const second = await refreshCloudUsage(f.env, dispatch, now + 1000);
   assert.equal(second.queued, false);
   assert.equal(calls.length, 1);
-  assert.deepEqual(JSON.parse(calls[0].options.body), { ref: "dev" });
-  assert.ok(calls[0].url.endsWith("/update-cloud-usage.yml/dispatches"));
+  assert.equal(JSON.parse(calls[0].options.body).ref, "dev");
+  assert.equal(
+    JSON.parse(calls[0].options.body).inputs.task,
+    "cloud-usage-refresh",
+  );
+  assert.ok(
+    calls[0].url.endsWith("/deploy-image-library-worker.yml/dispatches"),
+  );
 });
 test("a failed dispatch releases its cooldown without exposing upstream secrets", async () => {
   const f = fixture();

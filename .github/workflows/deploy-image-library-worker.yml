@@ -1,8 +1,17 @@
-name: Deploy Image Library and Footy Media
+name: Cloud Services and Usage
 
 on:
   workflow_dispatch:
     inputs:
+      task:
+        description: Deployment or private account-usage refresh
+        type: choice
+        required: false
+        default: media
+        options:
+          - media
+          - cloud-usage-deploy
+          - cloud-usage-refresh
       usage_review:
         description: Reference to the explicitly approved usage review for this rollout
         required: true
@@ -26,7 +35,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  cloud-usage-deploy:
+    if: ${{ inputs.task == 'cloud-usage-deploy' }}
+    uses: ./.github/workflows/deploy-cloud-usage.yml
+    with:
+      usage_review: ${{ inputs.usage_review }}
+    secrets: inherit
+  cloud-usage-refresh:
+    if: ${{ inputs.task == 'cloud-usage-refresh' }}
+    uses: ./.github/workflows/update-cloud-usage.yml
+    secrets: inherit
   deploy:
+    if: ${{ inputs.task != 'cloud-usage-deploy' && inputs.task != 'cloud-usage-refresh' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

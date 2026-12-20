@@ -479,7 +479,7 @@ type Budget = {
     storageLimit: number;
     readLimit: number;
     writeLimit: number;
-    dailyLimit: number;
+    dailyLimit?: number;
   };
   storage: number;
   reads: number;
@@ -509,13 +509,19 @@ export function UsageSettings() {
   }, []);
   return (
     <section className={styles.section}>
-      <h2>Cloud image safety limits</h2>
+      <h2>R2 image limits</h2>
       <p>
-        These limits cover managed roster, match, and library R2 operations.
-        Existing cached images remain usable when cloud access is stopped.
-        Unrelated Cloudflare services and direct bucket access are outside this
-        gate.
+        Managed R2 images only. Cached images remain available during cutoffs.
       </p>
+      <details>
+        <summary>Allowance references</summary>
+        <p>
+          Account free tier: 10 million Class B reads and 1 million Class A
+          writes/listings per calendar month; 10 GB-month storage. Other
+          services and unmanaged buckets use separate allowances. See Cloud
+          usage.
+        </p>
+      </details>
       {!budget && message && (
         <button type="button" onClick={() => void load()}>
           Retry connection
@@ -524,14 +530,13 @@ export function UsageSettings() {
       {budget && (
         <p>
           {Math.ceil(budget.storage / 1e6)} MB reserved storage · {budget.reads}{" "}
-          reads · {budget.writes} writes/listings this billing period ·{" "}
-          {budget.daily} operations today. Failed attempts retain their
-          reservations.
+          Class B reads · {budget.writes} Class A writes/listings this period.
+          Failed attempts retain their reservations.
         </p>
       )}
       {config && (
         <form
-          className={styles.grid}
+          className={styles.usageForm}
           onSubmit={async (e) => {
             e.preventDefault();
             setBusy(true);
@@ -570,7 +575,7 @@ export function UsageSettings() {
                 buckets and review account headroom. No automatic bucket scan is
                 performed.
               </p>
-              <FloatingField label="Existing managed storage (bytes)">
+              <FloatingField label="Existing storage (bytes)">
                 <input
                   required
                   type="number"
@@ -582,23 +587,16 @@ export function UsageSettings() {
             </>
           )}
           {(
-            [
-              "billingDay",
-              "storageLimit",
-              "readLimit",
-              "writeLimit",
-              "dailyLimit",
-            ] as const
+            ["billingDay", "storageLimit", "readLimit", "writeLimit"] as const
           ).map((key) => (
             <FloatingField
               key={key}
               label={
                 {
-                  billingDay: "Billing cycle start day (1–28)",
-                  storageLimit: "Storage ceiling (bytes)",
-                  readLimit: "Reads per billing period",
-                  writeLimit: "Writes/listings per billing period",
-                  dailyLimit: "Operations per day",
+                  billingDay: "Cycle start day (1–28)",
+                  storageLimit: "Storage cap (bytes)",
+                  readLimit: "Class B reads / period",
+                  writeLimit: "Class A writes/lists / period",
                 }[key]
               }
             >
@@ -606,6 +604,14 @@ export function UsageSettings() {
                 type="number"
                 required
                 min="1"
+                max={
+                  {
+                    billingDay: 28,
+                    storageLimit: 9_000_000_000,
+                    readLimit: 9_000_000,
+                    writeLimit: 900_000,
+                  }[key]
+                }
                 disabled={key === "billingDay" && config.initialized}
                 value={config[key]}
                 onChange={(e) =>

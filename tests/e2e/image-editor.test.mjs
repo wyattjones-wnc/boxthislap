@@ -600,3 +600,39 @@ test("Ranking bundled images stay visible without a shared title and unrelated l
   ).toBeVisible();
   await expect(dialog.getByRole("img", { name: /Keeper/ })).toHaveCount(0);
 });
+
+test("R2 limits expose independent ceilings without a combined daily control", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/#image-editor");
+  await page.getByText("Cloud usage and hard stops", { exact: true }).click();
+  const section = page
+    .getByRole("heading", { name: "R2 image limits", exact: true })
+    .locator("..");
+  await expect(
+    section.getByLabel("Class B reads / period", { exact: true }),
+  ).toHaveAttribute("max", "9000000");
+  await expect(
+    section.getByLabel("Class A writes/lists / period", {
+      exact: true,
+    }),
+  ).toHaveAttribute("max", "900000");
+  await expect(
+    section.getByLabel("Storage cap (bytes)", { exact: true }),
+  ).toHaveAttribute("max", "9000000000");
+  await expect(
+    section.getByLabel("Operations per day", { exact: true }),
+  ).toHaveCount(0);
+  for (const width of [320, 375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await section.scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: testInfo.outputPath(`r2-limits-${width}.png`),
+    });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+});

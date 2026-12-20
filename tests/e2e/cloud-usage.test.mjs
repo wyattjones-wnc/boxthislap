@@ -85,7 +85,6 @@ function fixture({ unavailable = false, stale = false } = {}) {
           storageLimit: 512000000,
           readLimit: 100000,
           writeLimit: 2500,
-          dailyLimit: 2000,
         },
       },
     },
@@ -182,6 +181,12 @@ test("admin home opens account usage with all service coverage and no editor API
     await expect(
       page.getByRole("heading", { name, exact: true }),
     ).toBeVisible();
+  await expect(
+    page.getByText("Within configured image caps", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Legacy daily operations", { exact: true }),
+  ).toHaveCount(0);
   const workers = page
     .getByRole("heading", { name: "Workers", exact: true })
     .locator("..");

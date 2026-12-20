@@ -5,13 +5,11 @@ const DEFAULTS = {
   storageLimit: 512_000_000,
   readLimit: 100_000,
   writeLimit: 2_500,
-  dailyLimit: 2_000,
 };
 const HARD_MAX = {
-  storageLimit: 4_000_000_000,
-  readLimit: 500_000,
-  writeLimit: 20_000,
-  dailyLimit: 4_000,
+  storageLimit: 9_000_000_000,
+  readLimit: 9_000_000,
+  writeLimit: 900_000,
 };
 export function billingPeriod(now, billingDay) {
   const date = new Date(now),
@@ -23,6 +21,8 @@ export function billingPeriod(now, billingDay) {
   return start.toISOString().slice(0, 10);
 }
 function refreshPeriod(state, now = Date.now()) {
+  // Retire the mixed daily cap without resetting any usage or saved R2 ceilings.
+  delete state.config.dailyLimit;
   const period = billingPeriod(now, state.config.billingDay),
     day = new Date(now).toISOString().slice(0, 10);
   if (state.period !== period) {
@@ -60,16 +60,18 @@ export function reserve(state, input, now = Date.now()) {
     throw Object.assign(new Error("Invalid usage reservation."), {
       status: 400,
     });
-  if (
-    (input.operation !== "delete" &&
-      (state.storage + bytes > state.config.storageLimit ||
-        state.reads + reads > state.config.readLimit ||
-        state.writes + writes > state.config.writeLimit)) ||
-    state.daily + 1 > state.config.dailyLimit
-  )
+  const exceeded =
+    reads && state.reads + reads > state.config.readLimit
+      ? "R2 Class B read"
+      : writes && state.writes + writes > state.config.writeLimit
+        ? "R2 Class A write/list"
+        : bytes && state.storage + bytes > state.config.storageLimit
+          ? "R2 reserved storage"
+          : null;
+  if (exceeded)
     throw Object.assign(
       new Error(
-        "Cloud image safety limit reached. Cached images remain available.",
+        `${exceeded} safety limit reached. Cached images remain available.`,
       ),
       { status: 429 },
     );

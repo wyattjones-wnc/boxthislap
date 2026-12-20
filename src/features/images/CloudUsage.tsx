@@ -44,7 +44,7 @@ type Budget = {
     storageLimit: number;
     readLimit: number;
     writeLimit: number;
-    dailyLimit: number;
+    dailyLimit?: number;
     enabled: boolean;
     initialized?: boolean;
   };
@@ -185,7 +185,8 @@ export default function CloudUsage({ managerId }: { managerId: string }) {
     budget &&
     (!budget.config.enabled ||
       budget.config.initialized === false ||
-      budget.daily >= budget.config.dailyLimit ||
+      (budget.config.dailyLimit !== undefined &&
+        budget.daily >= budget.config.dailyLimit) ||
       budget.reads >= budget.config.readLimit ||
       budget.writes >= budget.config.writeLimit ||
       budget.storage >= budget.config.storageLimit);
@@ -464,10 +465,22 @@ export default function CloudUsage({ managerId }: { managerId: string }) {
             </p>
             <dl>
               {[
-                ["Daily operations", budget.daily, budget.config.dailyLimit],
-                ["Period reads", budget.reads, budget.config.readLimit],
+                ...(budget.config.dailyLimit === undefined
+                  ? []
+                  : [
+                      [
+                        "Legacy daily operations",
+                        budget.daily,
+                        budget.config.dailyLimit,
+                      ],
+                    ]),
                 [
-                  "Period writes / listings",
+                  "R2 Class B reads / period",
+                  budget.reads,
+                  budget.config.readLimit,
+                ],
+                [
+                  "R2 Class A writes / listings / period",
                   budget.writes,
                   budget.config.writeLimit,
                 ],

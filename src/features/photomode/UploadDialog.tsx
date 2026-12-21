@@ -33,6 +33,7 @@ type Item = {
   prepared?: PreparedPhoto;
   preview?: string;
   alt: string;
+  captured?: string;
   originalUrl: string;
   status: string;
   id?: string;
@@ -57,7 +58,6 @@ export function UploadDialog({
     })),
   );
   const [game, setGame] = useState<GameChoice>({ name: "", confirmed: false }),
-    [captured, setCaptured] = useState(""),
     [tags, setTags] = useState(""),
     [spoiler, setSpoiler] = useState(false),
     [busy, setBusy] = useState(false),
@@ -121,12 +121,10 @@ export function UploadDialog({
         : (i.prepared?.thumb.size || 0) + (i.prepared?.display.size || 0)),
     0,
   );
+  const captured = items.length === 1 ? items[0]?.captured || "" : "";
   const automaticDate = items[0]?.prepared?.captured;
-  const sharedDate =
-    automaticDate &&
-    items.every((item) => item.prepared?.captured === automaticDate)
-      ? automaticDate
-      : "";
+  const setCaptured = (value: string) =>
+    setItems((rows) => rows.map((row) => ({ ...row, captured: value })));
   const budget = status.data?.budget;
   const fits = Boolean(
     budget?.config.enabled &&
@@ -164,7 +162,7 @@ export function UploadDialog({
             gameId: game.id,
             alt: item.alt,
             originalUrl: item.originalUrl,
-            captured: captured || p.captured || undefined,
+            captured: item.captured || p.captured || undefined,
             tags: tags
               .split(",")
               .map((t) => t.trim())
@@ -241,22 +239,29 @@ export function UploadDialog({
     >
       <div className={styles.importFields}>
         <GamePicker value={game} change={setGame} disabled={busy} />
-        <FloatingField label="Captured">
-          <input
-            type="date"
-            value={captured || sharedDate}
-            onChange={(e) => setCaptured(e.target.value)}
-          />
-        </FloatingField>
-        {!captured &&
-        !sharedDate &&
-        items.some((item) => item.prepared?.captured) ? (
-          <small className={styles.muted}>Per photo</small>
-        ) : null}
-        {captured ? (
-          <button type="button" disabled={busy} onClick={() => setCaptured("")}>
-            Use photo dates
-          </button>
+        {items.length === 1 ? (
+          <>
+            <FloatingField label="Captured">
+              <input
+                type="date"
+                value={captured || automaticDate || ""}
+                disabled={busy}
+                onChange={(e) => setCaptured(e.target.value)}
+              />
+            </FloatingField>
+            {items[0]?.prepared && !automaticDate && !captured ? (
+              <small className={styles.muted}>Capture date missing</small>
+            ) : null}
+            {captured && automaticDate ? (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setCaptured("")}
+              >
+                Use photo date
+              </button>
+            ) : null}
+          </>
         ) : null}
         <FloatingField label="Tags">
           <input
@@ -359,12 +364,46 @@ export function UploadDialog({
                 </FloatingField>
               ) : null}
               <small role="status">{item.status}</small>
-              {captured || item.prepared?.captured ? (
-                <small>
-                  <time dateTime={captured || item.prepared?.captured}>
-                    {captured || item.prepared?.captured}
-                  </time>
-                </small>
+              {items.length > 1 && item.prepared ? (
+                <>
+                  <FloatingField label="Captured">
+                    <input
+                      type="date"
+                      aria-label={`Captured for ${item.file.name}`}
+                      value={item.captured || item.prepared.captured || ""}
+                      disabled={busy || item.done}
+                      onChange={(e) =>
+                        setItems((rows) =>
+                          rows.map((row) =>
+                            row.key === item.key
+                              ? { ...row, captured: e.target.value }
+                              : row,
+                          ),
+                        )
+                      }
+                    />
+                  </FloatingField>
+                  {!item.captured && !item.prepared.captured ? (
+                    <small className={styles.muted}>Capture date missing</small>
+                  ) : null}
+                  {item.captured && item.prepared.captured ? (
+                    <button
+                      type="button"
+                      disabled={busy || item.done}
+                      onClick={() =>
+                        setItems((rows) =>
+                          rows.map((row) =>
+                            row.key === item.key
+                              ? { ...row, captured: undefined }
+                              : row,
+                          ),
+                        )
+                      }
+                    >
+                      Use photo date
+                    </button>
+                  ) : null}
+                </>
               ) : null}
             </div>
           </div>

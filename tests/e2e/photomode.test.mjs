@@ -1151,7 +1151,9 @@ test("removing the final queued photo closes the dialog and releases its preview
   ).toContain(preview);
 });
 
-test("upload uses each original photo's metadata date", async ({ page }) => {
+test("upload uses each original photo's metadata date", async ({
+  page,
+}, testInfo) => {
   await setup(page, { owner: true });
   /** @type {string[]} */
   const dates = [];
@@ -1173,19 +1175,49 @@ test("upload uses each original photo's metadata date", async ({ page }) => {
     .setInputFiles([
       "tests/fixtures/photomode/capture-date.jpg",
       "tests/fixtures/photomode/capture-text.png",
+      "tests/fixtures/photomode/embedded-srgb.png",
     ]);
   const dialog = page.getByRole("dialog", { name: "Add photos", exact: true });
-  await expect(dialog.getByText("Ready", { exact: true })).toHaveCount(2);
-  await expect(dialog.getByText("Per photo", { exact: true })).toBeVisible();
-  await expect(dialog.locator('time[datetime="2018-11-20"]')).toBeVisible();
-  await expect(dialog.locator('time[datetime="2020-06-05"]')).toBeVisible();
+  await expect(dialog.getByText("Ready", { exact: true })).toHaveCount(3);
+  await expect(
+    dialog.getByLabel("Captured for capture-date.jpg", { exact: true }),
+  ).toHaveValue("2018-11-20");
+  await expect(
+    dialog.getByLabel("Captured for capture-text.png", { exact: true }),
+  ).toHaveValue("2020-06-05");
+  const missing = dialog.getByLabel("Captured for embedded-srgb.png", {
+    exact: true,
+  });
+  await expect(missing).toHaveValue("");
+  await expect(
+    dialog.getByText("Capture date missing", { exact: true }),
+  ).toBeVisible();
+  await missing.fill("2017-04-30");
+  await dialog
+    .getByLabel("Captured for capture-text.png", { exact: true })
+    .fill("2020-06-06");
+  await expect(
+    dialog.getByLabel("Captured for capture-date.jpg", { exact: true }),
+  ).toHaveValue("2018-11-20");
+  for (const width of [320, 375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await missing.scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: testInfo.outputPath(`batch-capture-${width}.png`),
+    });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
   await dialog
     .getByRole("combobox", { name: "Game", exact: true })
     .fill("Game");
   await dialog.getByRole("option", { name: "Game", exact: true }).click();
   await dialog.getByRole("button", { name: "Upload", exact: true }).click();
   await expect(dialog).not.toBeVisible();
-  expect(dates).toEqual(["2018-11-20", "2020-06-05"]);
+  expect(dates).toEqual(["2018-11-20", "2020-06-06", "2017-04-30"]);
 });
 
 test("detected capture date can be overridden and restored", async ({
@@ -1206,7 +1238,7 @@ test("detected capture date can be overridden and restored", async ({
   await expect(captured).toHaveValue("2018-11-20");
   await captured.fill("2019-02-03");
   await dialog
-    .getByRole("button", { name: "Use photo dates", exact: true })
+    .getByRole("button", { name: "Use photo date", exact: true })
     .click();
   await expect(captured).toHaveValue("2018-11-20");
   await captured.fill("2019-02-03");

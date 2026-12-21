@@ -90,7 +90,7 @@ Use visibly named test drafts and sample options. Admin test selections are real
 
 ### Prelaunch Fantasy Office test reset
 
-The user-requested reset in `scripts/league-drafts/reset-fantasy-office-dev-test.sql` was applied to dev draft `613474b4-5701-402c-83e6-92ca258d847d` at revision 74. Verification confirmed revision 75 in **setup**, with zero picks and zero pending events. The four previous picks remain in the reset audit entry. Managers, seeds, rounds, resources, notification preferences, and retry receipts were preserved. Publish and start from Manage to run the next test. This is a one-time guarded maintenance operation, not a reset API or a migration; reruns cannot reset a later test. Earlier rosters and scores were untouched.
+The initial picks-only reset in `scripts/league-drafts/reset-fantasy-office-dev-test.sql` returned dev draft `613474b4-5701-402c-83e6-92ca258d847d` from revision 74 to setup at revision 75. The user then requested a completely fresh start, including removal of managers and draft order. After saving a local backup, `scripts/league-drafts/remove-fantasy-office-dev-test.sql` removed revision 76 after an automatic movie-resource refresh. Verification confirmed no remaining Fantasy Office 2027 dev drafts. Begin at **Manage → Create draft** and configure managers, order, and rounds from scratch. The shared movie catalog remains available for new drafts. These scripts are one-time guarded maintenance operations, not APIs or migrations; reruns cannot affect a new draft. Earlier rosters and scores were untouched.
 
 ## Notification delivery
 

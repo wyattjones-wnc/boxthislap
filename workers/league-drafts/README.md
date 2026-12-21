@@ -88,6 +88,10 @@ Core drafting and automatic Manager Hub alerts work without the push secret. Bro
 
 Use visibly named test drafts and sample options. Admin test selections are real writes within the dev draft namespace, not scoring updates. Cancellation retains picks and ownership for audit; create another draft for a clean run.
 
+### Prelaunch Fantasy Office test reset
+
+The user-requested reset in `scripts/league-drafts/reset-fantasy-office-dev-test.sql` was applied to dev draft `613474b4-5701-402c-83e6-92ca258d847d` at revision 74. Verification confirmed revision 75 in **setup**, with zero picks and zero pending events. The four previous picks remain in the reset audit entry. Managers, seeds, rounds, resources, notification preferences, and retry receipts were preserved. Publish and start from Manage to run the next test. This is a one-time guarded maintenance operation, not a reset API or a migration; reruns cannot reset a later test. Earlier rosters and scores were untouched.
+
 ## Notification delivery
 
 Participants automatically get draft start, current turn, pause/resume, cancellation, and completion events in Manager Hub. Existing drafts also show a current-turn alert without needing to recreate the draft. Subscribing controls device push only. Account push preferences are shared between Active and Hub; browser capability is per device. Active uses a compact turn banner and one device-alert control. Turn off device alerts disables draft push preferences while retaining automatic Hub alerts and unrelated Footy/Formula One subscriptions.

@@ -121,10 +121,6 @@ export function UploadDialog({
         : (i.prepared?.thumb.size || 0) + (i.prepared?.display.size || 0)),
     0,
   );
-  const captured = items.length === 1 ? items[0]?.captured || "" : "";
-  const automaticDate = items[0]?.prepared?.captured;
-  const setCaptured = (value: string) =>
-    setItems((rows) => rows.map((row) => ({ ...row, captured: value })));
   const budget = status.data?.budget;
   const fits = Boolean(
     budget?.config.enabled &&
@@ -239,30 +235,6 @@ export function UploadDialog({
     >
       <div className={styles.importFields}>
         <GamePicker value={game} change={setGame} disabled={busy} />
-        {items.length === 1 ? (
-          <>
-            <FloatingField label="Captured">
-              <input
-                type="date"
-                value={captured || automaticDate || ""}
-                disabled={busy}
-                onChange={(e) => setCaptured(e.target.value)}
-              />
-            </FloatingField>
-            {items[0]?.prepared && !automaticDate && !captured ? (
-              <small className={styles.muted}>Capture date missing</small>
-            ) : null}
-            {captured && automaticDate ? (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => setCaptured("")}
-              >
-                Use photo date
-              </button>
-            ) : null}
-          </>
-        ) : null}
         <FloatingField label="Tags">
           <input
             value={tags}
@@ -364,12 +336,16 @@ export function UploadDialog({
                 </FloatingField>
               ) : null}
               <small role="status">{item.status}</small>
-              {items.length > 1 && item.prepared ? (
+              {item.prepared ? (
                 <>
                   <FloatingField label="Captured">
                     <input
                       type="date"
-                      aria-label={`Captured for ${item.file.name}`}
+                      aria-label={
+                        items.length === 1
+                          ? "Captured"
+                          : `Captured for ${item.file.name}`
+                      }
                       value={item.captured || item.prepared.captured || ""}
                       disabled={busy || item.done}
                       onChange={(e) =>
@@ -384,7 +360,7 @@ export function UploadDialog({
                     />
                   </FloatingField>
                   {!item.captured && !item.prepared.captured ? (
-                    <small className={styles.muted}>Capture date missing</small>
+                    <small className={styles.muted}>Date not detected</small>
                   ) : null}
                   {item.captured && item.prepared.captured ? (
                     <button

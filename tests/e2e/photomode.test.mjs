@@ -1190,7 +1190,7 @@ test("upload uses each original photo's metadata date", async ({
   });
   await expect(missing).toHaveValue("");
   await expect(
-    dialog.getByText("Capture date missing", { exact: true }),
+    dialog.getByText("Date not detected", { exact: true }),
   ).toBeVisible();
   await missing.fill("2017-04-30");
   await dialog
@@ -1590,4 +1590,68 @@ test("image safety limit is shown on thumbnails and viewer without automatic ret
   await page.setViewportSize({ width: 375, height: 850 });
   await page.waitForLoadState("networkidle");
   expect(imageRequests).toBe(count);
+});
+
+test("IPTC and compressed PNG dates populate individual photo cards automatically", async ({
+  page,
+}) => {
+  await setup(page, { owner: true });
+  const original = await readFile("tests/fixtures/photomode/embedded-srgb.jpg");
+  const record = Buffer.concat([
+    Buffer.from([0x1c, 2, 55, 0, 8]),
+    Buffer.from("20170430"),
+  ]);
+  const resource = Buffer.alloc(12 + record.length + (record.length % 2));
+  resource.write("8BIM");
+  resource.writeUInt16BE(0x0404, 4);
+  resource.writeUInt32BE(record.length, 8);
+  record.copy(resource, 12);
+  const metadata = Buffer.concat([Buffer.from("Photoshop 3.0\0"), resource]);
+  const marker = Buffer.from([0xff, 0xed, 0, 0]);
+  marker.writeUInt16BE(metadata.length + 2, 2);
+  await page.goto("/#photomode");
+  await page.evaluate(() => {
+    /** @type {Window & {boxThisLapGetManagerAccessToken?: () => Promise<string>}} */ (
+      window
+    ).boxThisLapGetManagerAccessToken = async () => "test";
+  });
+  await page.locator('[data-page="photomode"] input[type=file]').setInputFiles([
+    {
+      name: "iptc-capture.jpg",
+      mimeType: "image/jpeg",
+      buffer: Buffer.concat([
+        original.subarray(0, 2),
+        marker,
+        metadata,
+        original.subarray(2),
+      ]),
+    },
+    {
+      name: "compressed.png",
+      mimeType: "image/png",
+      buffer: await readFile("tests/fixtures/photomode/capture-compressed.png"),
+    },
+  ]);
+  const dialog = page.getByRole("dialog", { name: "Add photos", exact: true });
+  await expect(
+    dialog.getByLabel("Captured for iptc-capture.jpg", { exact: true }),
+  ).toHaveValue("2017-04-30");
+  await expect(
+    dialog.getByText("Date not detected", { exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    dialog.getByLabel("Captured for compressed.png", { exact: true }),
+  ).toHaveValue("2018-11-20");
+  await dialog
+    .getByRole("combobox", { name: "Game", exact: true })
+    .fill("Game");
+  await dialog.getByRole("option", { name: "Game", exact: true }).click();
+  const reserved = page.waitForRequest(
+    (r) =>
+      r.method() === "POST" &&
+      new URL(r.url()).pathname === "/api/photomode/photos",
+  );
+  await dialog.getByRole("button", { name: "Upload", exact: true }).click();
+  expect((await reserved).postDataJSON().captured).toBe("2017-04-30");
+  await expect(dialog).not.toBeVisible();
 });

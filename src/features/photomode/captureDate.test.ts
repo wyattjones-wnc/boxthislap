@@ -16,24 +16,24 @@ describe("capture-date metadata", () => {
     ["png", "image/png"],
     ["webp", "image/webp"],
   ]) {
-    it(`reads EXIF from ${ext} without shifting calendar dates`, () => {
-      expect(readCaptureDate(fixture(`capture-date.${ext}`), mime)).toBe(
+    it(`reads EXIF from ${ext} without shifting calendar dates`, async () => {
+      expect(await readCaptureDate(fixture(`capture-date.${ext}`), mime)).toBe(
         "2018-11-20",
       );
       expect(
-        readCaptureDate(fixture(`embedded-srgb.${ext}`), mime),
+        await readCaptureDate(fixture(`embedded-srgb.${ext}`), mime),
       ).toBeUndefined();
     });
   }
-  it("reads PNG creation text and XMP original dates ahead of creation dates", () => {
-    expect(readCaptureDate(fixture("capture-text.png"), "image/png")).toBe(
-      "2020-06-05",
-    );
-    expect(readCaptureDate(fixture("capture-xmp.png"), "image/png")).toBe(
+  it("reads PNG creation text and XMP original dates ahead of creation dates", async () => {
+    expect(
+      await readCaptureDate(fixture("capture-text.png"), "image/png"),
+    ).toBe("2020-06-05");
+    expect(await readCaptureDate(fixture("capture-xmp.png"), "image/png")).toBe(
       "2021-12-31",
     );
   });
-  it("reads little-endian TIFF metadata as well as the big-endian fixtures", () => {
+  it("reads little-endian TIFF metadata as well as the big-endian fixtures", async () => {
     const bytes = new Uint8Array(84);
     const view = new DataView(bytes.buffer);
     const write = (offset: number, value: string) =>
@@ -57,19 +57,169 @@ describe("capture-date metadata", () => {
     view.setUint32(base + 32, 20, true);
     view.setUint32(base + 36, 44, true);
     write(base + 44, "2017:03:04 23:59:00\0");
-    expect(readCaptureDate(bytes.buffer, "image/webp")).toBe("2017-03-04");
+    expect(await readCaptureDate(bytes.buffer, "image/webp")).toBe(
+      "2017-03-04",
+    );
   });
-  it("ignores modification-only, invalid, and truncated metadata", () => {
+  it("ignores modification-only, invalid, and truncated metadata", async () => {
     expect(
-      readCaptureDate(fixture("capture-invalid.jpg"), "image/jpeg"),
+      await readCaptureDate(fixture("capture-invalid.jpg"), "image/jpeg"),
     ).toBeUndefined();
     expect(
-      readCaptureDate(fixture("capture-modified.jpg"), "image/jpeg"),
+      await readCaptureDate(fixture("capture-modified.jpg"), "image/jpeg"),
     ).toBeUndefined();
     const original = new Uint8Array(fixture("capture-date.jpg"));
     for (const size of [0, 2, 8, 16, 32, 64])
       expect(
-        readCaptureDate(original.slice(0, size).buffer, "image/jpeg"),
+        await readCaptureDate(original.slice(0, size).buffer, "image/jpeg"),
       ).toBeUndefined();
+  });
+});
+
+const encode = (value: string) => new TextEncoder().encode(value);
+const join = (...parts: Uint8Array[]) => {
+  const bytes = new Uint8Array(
+    parts.reduce((size, part) => size + part.length, 0),
+  );
+  let offset = 0;
+  for (const part of parts) {
+    bytes.set(part, offset);
+    offset += part.length;
+  }
+  return bytes;
+};
+const pngText = (kind: string, data: Uint8Array) => {
+  const chunk = new Uint8Array(data.length + 12);
+  new DataView(chunk.buffer).setUint32(0, data.length);
+  chunk.set(encode(kind), 4);
+  chunk.set(data, 8);
+  return join(new Uint8Array(8), chunk).buffer;
+};
+const compress = async (value: string) =>
+  new Uint8Array(
+    await new Response(
+      new Blob([value]).stream().pipeThrough(new CompressionStream("deflate")),
+    ).arrayBuffer(),
+  );
+const iptcJpeg = (value: string, dataset = 55) => {
+  const record = join(
+    new Uint8Array([0x1c, 2, dataset, 0, value.length]),
+    encode(value),
+  );
+  const resource = new Uint8Array(12 + record.length + (record.length % 2));
+  resource.set(encode("8BIM"));
+  const view = new DataView(resource.buffer);
+  view.setUint16(4, 0x0404);
+  view.setUint32(8, record.length);
+  resource.set(record, 12);
+  const data = join(encode("Photoshop 3.0\0"), resource);
+  const marker = new Uint8Array([0xff, 0xed, 0, 0]);
+  new DataView(marker.buffer).setUint16(2, data.length + 2);
+  return join(
+    new Uint8Array([0xff, 0xd8]),
+    marker,
+    data,
+    new Uint8Array([0xff, 0xd9]),
+  ).buffer;
+};
+describe("additional embedded capture date formats", () => {
+  it("reads IPTC DateCreated and DigitalCreationDate in Photoshop APP13 resources", async () => {
+    expect(await readCaptureDate(iptcJpeg("20170430"), "image/jpeg")).toBe(
+      "2017-04-30",
+    );
+    expect(await readCaptureDate(iptcJpeg("20190402", 62), "image/jpeg")).toBe(
+      "2019-04-02",
+    );
+    expect(
+      await readCaptureDate(iptcJpeg("20170230"), "image/jpeg"),
+    ).toBeUndefined();
+    expect(
+      await readCaptureDate(iptcJpeg("20170430", 30), "image/jpeg"),
+    ).toBeUndefined();
+    expect(
+      await readCaptureDate(iptcJpeg("20170430").slice(0, 28), "image/jpeg"),
+    ).toBeUndefined();
+  });
+  it("reads original XMP dates with alternate prefixes ahead of creation dates", async () => {
+    const xml =
+      '<rdf:Description xmp:CreateDate="2024-01-01" camera:DateTimeOriginal="2018-11-20T23:59:00-08:00" />';
+    expect(
+      await readCaptureDate(
+        pngText(
+          "iTXt",
+          join(encode("XML:com.adobe.xmp\0"), new Uint8Array(4), encode(xml)),
+        ),
+        "image/png",
+      ),
+    ).toBe("2018-11-20");
+    expect(
+      await readCaptureDate(
+        pngText(
+          "iTXt",
+          join(
+            encode("XML:com.adobe.xmp\0"),
+            new Uint8Array(4),
+            encode(
+              "<camera:DateTimeOriginal>2019-12-31T23:59:00-08:00</camera:DateTimeOriginal>",
+            ),
+          ),
+        ),
+        "image/png",
+      ),
+    ).toBe("2019-12-31");
+  });
+  it("reads compressed PNG creation text with RFC timestamps without timezone shifts", async () => {
+    const data = join(
+      encode("Creation Time\0"),
+      new Uint8Array([0]),
+      await compress("Tue, 20 Nov 2018 23:59:00 -0800"),
+    );
+    expect(await readCaptureDate(pngText("zTXt", data), "image/png")).toBe(
+      "2018-11-20",
+    );
+  });
+  it("reads compressed PNG XMP and ignores modification-only XMP", async () => {
+    const data = join(
+      encode("XML:com.adobe.xmp\0"),
+      new Uint8Array([1, 0, 0, 0]),
+      await compress(
+        "<camera:DateTimeOriginal>2021-12-31T23:59:00-08:00</camera:DateTimeOriginal>",
+      ),
+    );
+    expect(await readCaptureDate(pngText("iTXt", data), "image/png")).toBe(
+      "2021-12-31",
+    );
+    const modified = join(
+      encode("XML:com.adobe.xmp\0"),
+      new Uint8Array([1, 0, 0, 0]),
+      await compress('<rdf:Description xmp:ModifyDate="2021-12-31" />'),
+    );
+    expect(
+      await readCaptureDate(pngText("iTXt", modified), "image/png"),
+    ).toBeUndefined();
+  });
+  it("ignores broken compressed metadata and caps decompressed size", async () => {
+    expect(
+      await readCaptureDate(
+        pngText(
+          "zTXt",
+          join(encode("Creation Time\0"), new Uint8Array([0, 1, 2, 3])),
+        ),
+        "image/png",
+      ),
+    ).toBeUndefined();
+    expect(
+      await readCaptureDate(
+        pngText(
+          "zTXt",
+          join(
+            encode("Creation Time\0"),
+            new Uint8Array([0]),
+            await compress("2018-11-20 " + "x".repeat(1_000_000)),
+          ),
+        ),
+        "image/png",
+      ),
+    ).toBeUndefined();
   });
 });

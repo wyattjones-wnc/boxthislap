@@ -1,17 +1,43 @@
 /** Read capture dates locally; malformed or unsupported metadata is optional. */
-export function readCaptureDate(
+export async function readCaptureDate(
   buffer: ArrayBuffer,
   mime: string,
-): string | undefined {
+): Promise<string | undefined> {
   const bytes = new Uint8Array(buffer);
   const view = new DataView(buffer);
-  let original: string | undefined, created: string | undefined;
+  let original: string | undefined,
+    created: string | undefined,
+    iptcCreated: string | undefined;
   const text = (data: Uint8Array) =>
     new TextDecoder().decode(data).replace(/\0+$/, "");
   const date = (value: string) => {
-    const match = value
-      .trim()
-      .match(/^(\d{4})[:-](\d{2})[:-](\d{2})(?:[ T]|$)/);
+    const normalized = value.trim();
+    const compact = normalized.match(/^(\d{4})(\d{2})(\d{2})$/);
+    const rfc = normalized.match(
+      /^(?:[A-Za-z]{3},?\s+)?(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})(?:\s|$)/,
+    );
+    const month = rfc
+      ? [
+          "jan",
+          "feb",
+          "mar",
+          "apr",
+          "may",
+          "jun",
+          "jul",
+          "aug",
+          "sep",
+          "oct",
+          "nov",
+          "dec",
+        ].indexOf(rfc[2].toLowerCase()) + 1
+      : 0;
+    const candidate = compact
+      ? `${compact[1]}-${compact[2]}-${compact[3]}`
+      : rfc && month
+        ? `${rfc[3]}-${String(month).padStart(2, "0")}-${rfc[1].padStart(2, "0")}`
+        : normalized;
+    const match = candidate.match(/^(\d{4})[:-](\d{2})[:-](\d{2})(?:[ T]|$)/);
     if (!match) return;
     const day = `${match[1]}-${match[2]}-${match[3]}`;
     const time = Date.parse(`${day}T00:00:00Z`);
@@ -24,17 +50,101 @@ export function readCaptureDate(
     if (data.length > 1_000_000) return;
     const xml = text(data);
     for (const key of [
-      "exif:DateTimeOriginal",
-      "photoshop:DateCreated",
-      "xmp:CreateDate",
+      "DateTimeOriginal",
+      "DateTimeDigitized",
+      "DateCreated",
+      "CreateDate",
     ]) {
+      // XMP prefixes are aliases; the local field name carries the date meaning.
+      const prefix = "(?:[A-Za-z_][\\w.-]*:)?";
       const value =
-        xml.match(new RegExp(`${key}\\s*=\\s*["']([^"']+)["']`))?.[1] ||
-        xml.match(new RegExp(`<${key}(?:\\s[^>]*)?>([^<]+)</${key}>`))?.[1];
+        xml.match(
+          new RegExp(`(?:^|[\\s<])${prefix}${key}\\s*=\\s*["']([^"']+)["']`),
+        )?.[1] ||
+        xml.match(
+          new RegExp(`<${prefix}${key}(?:\\s[^>]*)?>([^<]+)</${prefix}${key}>`),
+        )?.[1];
       if (value) {
-        if (key === "exif:DateTimeOriginal") original ||= date(value);
+        if (key === "DateTimeOriginal") original ||= date(value);
         else created ||= date(value);
       }
+    }
+  };
+  const iptc = (data: Uint8Array) => {
+    if (
+      data.length > 1_000_000 ||
+      text(data.subarray(0, 14)) !== "Photoshop 3.0"
+    )
+      return;
+    const v = new DataView(data.buffer, data.byteOffset, data.byteLength);
+    let offset = 14;
+    while (
+      offset + 12 <= data.length &&
+      text(data.subarray(offset, offset + 4)) === "8BIM"
+    ) {
+      const id = v.getUint16(offset + 4);
+      const nameLength = data[offset + 6] + 1;
+      const sizeOffset = offset + 6 + nameLength + (nameLength % 2);
+      if (sizeOffset + 4 > data.length) return;
+      const size = v.getUint32(sizeOffset),
+        start = sizeOffset + 4,
+        end = start + size;
+      if (end > data.length) return;
+      if (id === 0x0404) {
+        let record = start;
+        while (record + 5 <= end && data[record] === 0x1c) {
+          const length = v.getUint16(record + 3);
+          if (length & 0x8000 || record + 5 + length > end) break;
+          if (data[record + 1] === 2 && [55, 62].includes(data[record + 2])) {
+            const value = date(
+              text(data.subarray(record + 5, record + 5 + length)),
+            );
+            if (data[record + 2] === 55) iptcCreated ||= value;
+            else created ||= value;
+          }
+          record += 5 + length;
+        }
+      }
+      offset = end + (size % 2);
+    }
+  };
+  let inflatedBytes = 0;
+  const inflate = async (data: Uint8Array): Promise<Uint8Array | undefined> => {
+    if (
+      data.length > 1_000_000 ||
+      inflatedBytes >= 1_000_000 ||
+      typeof DecompressionStream === "undefined"
+    )
+      return;
+    const reader = new Blob([data.slice().buffer])
+      .stream()
+      .pipeThrough(new DecompressionStream("deflate"))
+      .getReader();
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    try {
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        size += value.length;
+        inflatedBytes += value.length;
+        if (inflatedBytes > 1_000_000) {
+          await reader.cancel();
+          return;
+        }
+        chunks.push(value);
+      }
+      const result = new Uint8Array(size);
+      let offset = 0;
+      for (const chunk of chunks) {
+        result.set(chunk, offset);
+        offset += chunk.length;
+      }
+      return result;
+    } catch {
+      return;
+    } finally {
+      reader.releaseLock();
     }
   };
   const exif = (data: Uint8Array) => {
@@ -103,6 +213,7 @@ export function readCaptureDate(
           if (text(data.subarray(0, 6)) === "Exif") exif(data);
           else xmp(data);
         }
+        if (marker === 0xed) iptc(bytes.subarray(offset + 2, offset + length));
         offset += length;
       }
     } else if (mime === "image/png" || mime === "image/webp") {
@@ -121,24 +232,43 @@ export function readCaptureDate(
         else if (
           png &&
           length <= 1_000_000 &&
-          (kind === "tEXt" || kind === "iTXt")
+          (kind === "tEXt" || kind === "iTXt" || kind === "zTXt")
         ) {
           const split = data.indexOf(0);
           if (split >= 0) {
             const key = text(data.subarray(0, split));
-            if (kind === "tEXt") {
-              const value = text(data.subarray(split + 1));
-              if (key === "exif:DateTimeOriginal") original ||= date(value);
-              else if (
-                ["creation time", "date:create"].includes(key.toLowerCase())
-              )
-                created ||= date(value);
-            } else if (data[split + 1] === 0) {
+            let value: Uint8Array | undefined;
+            if (kind === "tEXt") value = data.subarray(split + 1);
+            else if (kind === "zTXt" && data[split + 1] === 0)
+              value = await inflate(data.subarray(split + 2));
+            else if (
+              kind === "iTXt" &&
+              [0, 1].includes(data[split + 1]) &&
+              data[split + 2] === 0
+            ) {
               const language = data.indexOf(0, split + 3);
               const translated =
                 language >= 0 ? data.indexOf(0, language + 1) : -1;
-              if (translated >= 0 && key === "XML:com.adobe.xmp")
-                xmp(data.subarray(translated + 1));
+              if (translated >= 0)
+                value =
+                  data[split + 1] === 1
+                    ? await inflate(data.subarray(translated + 1))
+                    : data.subarray(translated + 1);
+            }
+            if (value) {
+              const lower = key.toLowerCase();
+              if (lower === "exif:datetimeoriginal")
+                original ||= date(text(value));
+              else if (
+                [
+                  "creation time",
+                  "date:create",
+                  "datecreated",
+                  "exif:datetimedigitized",
+                ].includes(lower)
+              )
+                created ||= date(text(value));
+              else if (key === "XML:com.adobe.xmp") xmp(value);
             }
           }
         }
@@ -148,5 +278,5 @@ export function readCaptureDate(
   } catch {
     /* Ignore damaged metadata and retain the normal date fallback. */
   }
-  return original || created;
+  return original || iptcCreated || created;
 }

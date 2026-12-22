@@ -115,7 +115,7 @@ export async function preparePhoto(file: File): Promise<PreparedPhoto> {
       offset = next;
     }
   }
-  const captured = readCaptureDate(bytes, file.type);
+  const captured = await readCaptureDate(bytes, file.type);
   const hash = Array.from(
     new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
   )

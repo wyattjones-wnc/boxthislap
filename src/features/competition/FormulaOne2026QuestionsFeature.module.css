@@ -284,3 +284,38 @@
 .evidenceDisclosure > .evidence {
   margin: 0 12px 12px;
 }
+
+.betWithTotal {
+  grid-template-columns: minmax(0, 1fr) 108px;
+}
+.runningTotal {
+  margin-top: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 761px) {
+  .betWithTotal {
+    grid-template-columns: minmax(0, 1fr) 224px;
+  }
+  .betWithTotal > .managerScore {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+  .betWithTotal > .managerScore > .valueLabel {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .betWithTotal > .managerScore > strong {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .runningTotal {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-top: 0;
+    padding: 0 0 0 12px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+}

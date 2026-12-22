@@ -1,3 +1,7 @@
+import {
+  buildFormulaOneRunningTotals,
+  formatFormulaOneScore,
+} from "./formulaOneRunningTotals";
 import { FormulaOneQuestionDataDisclosure } from "./FormulaOneQuestionEvidence";
 import { loadQuestionDataset } from "./formulaOneQuestionData";
 import { FormulaOneDatasetSelect } from "./FormulaOneDatasetSelect";
@@ -18,7 +22,7 @@ import {
 } from "./FormulaOneQuestionVerdict";
 import { FloatingField } from "../../components/FloatingField/FloatingField";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type CSSProperties } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { useAppState } from "../../app/providers";
 import {
   FORMULA_ONE_ENDPOINT,
@@ -188,6 +192,10 @@ function FormulaOneQuestionsForDataset({
     staleTime: 60_000,
   });
   const isAdmin = Boolean(session?.isAdmin || session?.manager?.isAdmin);
+  const runningTotals = useMemo(
+    () => buildFormulaOneRunningTotals(questions.data || []),
+    [questions.data],
+  );
   const canJudge =
     isAdmin &&
     Boolean(
@@ -408,7 +416,10 @@ function FormulaOneQuestionsForDataset({
                 />
                 <div>
                   {question.bets.map((bet, index) => (
-                    <div className={styles.bet} key={`${bet.manager}:${index}`}>
+                    <div
+                      className={`${styles.bet} ${isAdmin ? styles.betWithTotal : ""}`}
+                      key={`${bet.manager}:${index}`}
+                    >
                       <div>
                         <ManagerChip name={bet.manager} />
                         <span className={styles.valueLabel}>
@@ -423,12 +434,23 @@ function FormulaOneQuestionsForDataset({
                       </div>
                       <div className={styles.managerScore}>
                         <span className={styles.valueLabel}>Manager score</span>
-                        <strong>
-                          {typeof bet.points === "number" &&
-                          !Number.isInteger(bet.points)
-                            ? bet.points.toFixed(1)
-                            : bet.points}
-                        </strong>
+                        <strong>{formatFormulaOneScore(bet.points)}</strong>
+                        {isAdmin ? (
+                          <div className={styles.runningTotal}>
+                            <span className={styles.valueLabel}>
+                              Running total
+                            </span>
+                            <strong
+                              title={`Through Question ${question.number}`}
+                            >
+                              {formatFormulaOneScore(
+                                runningTotals
+                                  .get(question.number)
+                                  ?.get(bet.manager) ?? 0,
+                              )}
+                            </strong>
+                          </div>
+                        ) : null}
                       </div>
                     </div>
                   ))}

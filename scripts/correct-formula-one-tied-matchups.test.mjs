@@ -25,12 +25,17 @@ function fixture() {
     number,
     question,
     answer: "Tie",
-    revision: 1,
-    bets: managers.map((manager) => ({ manager, bet: choice, points: 25 })),
+    revision: number === 18 ? 2 : 1,
+    bets: managers.map((manager) => ({
+      manager,
+      bet: choice,
+      points: number === 18 ? 0 : 25,
+    })),
     verdict: {
       mode: "exact",
       answer: "Tie",
-      overrides: Object.fromEntries(managers.map((m) => [m, 25])),
+      overrides:
+        number === 18 ? {} : Object.fromEntries(managers.map((m) => [m, 25])),
       correct: 25,
       incorrect: 0,
     },
@@ -61,7 +66,7 @@ function database(questions) {
   );
   return db;
 }
-test("removes only the two known all-manager overrides, preserves choices, and audits both corrections", () => {
+test("restores the intentional Question 18 award and keeps the separate Question 67 ruling", () => {
   const questions = fixture(),
     db = database(questions);
   db.exec(
@@ -75,15 +80,21 @@ test("removes only the two known all-manager overrides, preserves choices, and a
         "SELECT * FROM f1_question_verdicts WHERE year=2026 AND question_number=?",
       )
       .get(q.number);
-    assert.equal(row.revision, 2);
+    assert.equal(row.revision, q.number === 18 ? 3 : 2);
     assert.equal(row.source_json, questionSource(q));
     const verdict = JSON.parse(row.verdict_json);
     assert.equal(verdict.answer, "Tie");
-    assert.deepEqual(verdict.overrides, {});
-    assert.ok(
-      scoreQuestionVerdict(q, verdict).bets.every((b) => b.points === 0),
+    assert.deepEqual(
+      verdict.overrides,
+      q.number === 18 ? Object.fromEntries(managers.map((m) => [m, 25])) : {},
     );
-    assert.match(questionRuleDescription(q), /no points for a tie/);
+    assert.ok(
+      scoreQuestionVerdict(q, verdict).bets.every(
+        (b) => b.points === (q.number === 18 ? 25 : 0),
+      ),
+    );
+    if (q.number === 67)
+      assert.match(questionRuleDescription(q), /no points for a tie/);
   }
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM f1_audit_log").get().n, 2);
   assert.equal(
@@ -132,9 +143,13 @@ test("rejects unexpected revisions and override sets and does not overwrite a co
 test("repeated correction is a no-op and leaves unrelated scoring overrides supported", () => {
   const questions = fixture().map((q) => ({
     ...q,
-    revision: 2,
-    bets: q.bets.map((b) => ({ ...b, points: 0 })),
-    verdict: { ...q.verdict, overrides: {} },
+    revision: 3,
+    bets: q.bets.map((b) => ({ ...b, points: q.number === 18 ? 25 : 0 })),
+    verdict: {
+      ...q.verdict,
+      overrides:
+        q.number === 18 ? Object.fromEntries(managers.map((m) => [m, 25])) : {},
+    },
   }));
   assert.ok(prepareTieCorrections(questions, "actor").every((q) => q.applied));
   assert.throws(() => prepareTieCorrections(questions, ""), /actor/);

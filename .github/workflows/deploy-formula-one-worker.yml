@@ -22,7 +22,7 @@ on:
         default: false
 
       correct_tied_matchups:
-        description: Remove the approved all-manager point overrides for tied Questions 18 and 67
+        description: Apply approved tie awards (Question 18 gets 25 each; Question 67 gets zero)
         required: false
         type: boolean
         default: false

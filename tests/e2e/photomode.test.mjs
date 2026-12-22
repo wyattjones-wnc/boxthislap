@@ -1655,3 +1655,73 @@ test("IPTC and compressed PNG dates populate individual photo cards automaticall
   expect((await reserved).postDataJSON().captured).toBe("2017-04-30");
   await expect(dialog).not.toBeVisible();
 });
+
+test("capture-date sorting defaults earliest first and offers newest first", async ({
+  page,
+}, testInfo) => {
+  await setup(page, { owner: true });
+  const photos = [
+    { ...makePhoto(1), captured: "2020-06-05" },
+    { ...makePhoto(2), captured: "2018-11-20" },
+  ];
+  /** @type {string[]} */
+  const sorts = [];
+  await page.route("**/api/photomode/photos?**", async (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    const sort = params.get("sort") || "";
+    sorts.push(sort);
+    const sorted = [...photos].sort(
+      (a, b) =>
+        (sort === "oldest" ? 1 : -1) * a.captured.localeCompare(b.captured),
+    );
+    await route.fulfill({ json: { photos: sorted, next: null } });
+  });
+  await page.goto("/#photomode?tag=landscape");
+  const sort = page.getByLabel("Sort", { exact: true });
+  const cards = page.locator(
+    '[data-page="photomode"] button[aria-label^="Open Capture"]',
+  );
+  await expect(sort).toHaveValue("oldest");
+  // Read the complete order rather than relying on upload order in the fixture.
+  await expect
+    .poll(() =>
+      cards.evaluateAll((elements) =>
+        elements.map((element) => element.getAttribute("aria-label")),
+      ),
+    )
+    .toEqual(["Open Capture 2", "Open Capture 1"]);
+  await sort.selectOption("newest");
+  await expect
+    .poll(() =>
+      cards.evaluateAll((elements) =>
+        elements.map((element) => element.getAttribute("aria-label")),
+      ),
+    )
+    .toEqual(["Open Capture 1", "Open Capture 2"]);
+  await sort.selectOption("oldest");
+  await expect
+    .poll(() =>
+      cards.evaluateAll((elements) =>
+        elements.map((element) => element.getAttribute("aria-label")),
+      ),
+    )
+    .toEqual(["Open Capture 2", "Open Capture 1"]);
+  await page
+    .getByRole("button", { name: "Manage photos", exact: true })
+    .click();
+  await expect(sort).toHaveValue("oldest");
+  expect(sorts[0]).toBe("oldest");
+  expect(sorts).toContain("newest");
+  for (const width of [320, 375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await sort.scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: testInfo.outputPath(`capture-sort-${width}.png`),
+    });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+});

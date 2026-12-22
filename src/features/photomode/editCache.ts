@@ -21,7 +21,7 @@ export function updateEditedCollection(
     .flatMap((page) => page.photos)
     .flatMap((p) => (p.id === photo.id ? (matches ? [photo] : []) : [p]));
   const unique = [...new Map(photos.map((p) => [p.id, p])).values()];
-  const direction = params.get("sort") === "oldest" ? 1 : -1;
+  const direction = params.get("sort") === "newest" ? -1 : 1;
   unique.sort(
     (a, b) =>
       direction *

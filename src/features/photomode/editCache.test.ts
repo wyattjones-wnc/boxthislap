@@ -35,7 +35,7 @@ describe("local edit cache", () => {
       new URLSearchParams(),
     );
     expect(result?.pages[0].photos[1].title).toBe("Updated");
-    expect(result?.pages[0].photos[0]).toBe(c);
+    expect(result?.pages[0].photos[0]).toBe(a);
     expect(result?.pages.map((p) => p.next)).toEqual(["cursor-1", "cursor-2"]);
     expect(result?.pageParams).toBe(data.pageParams);
   });
@@ -54,8 +54,8 @@ describe("local edit cache", () => {
         new URLSearchParams(filter),
       );
       expect(result?.pages.flatMap((p) => p.photos).map((p) => p.id)).toEqual([
-        "c",
         "a",
+        "c",
       ]);
       expect(result?.pages.map((p) => p.next)).toEqual([
         "cursor-1",
@@ -63,6 +63,16 @@ describe("local edit cache", () => {
       ]);
     },
   );
+  it("honors an explicit newest-first selection", () => {
+    const result = updateEditedCollection(
+      data,
+      { ...a, captured: "2026-02-01" },
+      new URLSearchParams("sort=newest"),
+    );
+    expect(
+      result?.pages.flatMap((page) => page.photos).map((photo) => photo.id),
+    ).toEqual(["a", "c", "b"]);
+  });
   it("reorders a capture-date edit while retaining server cursor boundaries", () => {
     const result = updateEditedCollection(
       data,
@@ -70,9 +80,9 @@ describe("local edit cache", () => {
       new URLSearchParams(),
     );
     expect(result?.pages.flatMap((p) => p.photos).map((p) => p.id)).toEqual([
-      "a",
-      "c",
       "b",
+      "c",
+      "a",
     ]);
     expect(result?.pages[1].next).toBe("cursor-2");
   });

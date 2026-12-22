@@ -78,6 +78,10 @@ export default function PhotomodeFeature() {
   }, [canManage, client]);
   const queryParams = new URLSearchParams(params);
   queryParams.delete("photo");
+  queryParams.set(
+    "sort",
+    params.get("sort") === "newest" ? "newest" : "oldest",
+  );
   if (owner)
     queryParams.set("visibility", params.get("visibility") || "private");
   else {
@@ -438,14 +442,14 @@ export default function PhotomodeFeature() {
                   </select>
                 </FloatingField>
               ) : null}
-              <FloatingField label="Sort">
+              <FloatingField label="Capture date">
                 <select
                   aria-label="Sort"
-                  value={params.get("sort") || "newest"}
+                  value={params.get("sort") === "newest" ? "newest" : "oldest"}
                   onChange={(e) => change("sort", e.target.value)}
                 >
-                  <option value="newest">Newest</option>
-                  <option value="oldest">Oldest</option>
+                  <option value="oldest">Earliest first</option>
+                  <option value="newest">Newest first</option>
                 </select>
               </FloatingField>
             </div>
@@ -715,7 +719,7 @@ export default function PhotomodeFeature() {
             if (uploaded) {
               setManage(true);
               setSelected(new Set());
-              updateHash(new URLSearchParams("sort=newest"));
+              updateHash(new URLSearchParams());
             }
             invalidate();
             if (complete) setFiles(null);

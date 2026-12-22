@@ -124,7 +124,8 @@ export function questionRuleDescription(question) {
     return "60 points for exact; lose 1 point for every point away.";
   if ([15, 16, 20].includes(number))
     return "25 for the correctly rounded answer, 18 for rounding the other way, 12 for one removed from either. Enter the unrounded difference.";
-  if (number === 19) return "25 for the correct driver; no points for a tie.";
+  if ([18, 19].includes(number) || (number >= 57 && number <= 67))
+    return "25 for the correct driver; no points for a tie.";
   if (number === 26)
     return "25 points; tied constructors are both correct. Enter accepted answers on separate lines.";
   if (number === 29)

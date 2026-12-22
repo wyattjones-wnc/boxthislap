@@ -50,3 +50,85 @@ test("installed app shell restores its cached navigation when a connection stall
   expire();
   assert.equal(await (await response).text(), "saved app shell");
 });
+
+test("installed app shell restores a cached build chunk during a transient HTTP failure", async () => {
+  let fetchListener;
+  const cached = new Response("saved compiled chunk", { status: 200 });
+  vm.runInNewContext(source, {
+    URL,
+    Response,
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    self: {
+      location: { origin: "https://example.test" },
+      registration: { scope: "https://example.test/dev/" },
+      addEventListener: (name, listener) => {
+        if (name === "fetch") fetchListener = listener;
+      },
+    },
+    caches: {
+      open: async () => ({
+        match: async (_request, options) => {
+          assert.equal(options.ignoreSearch, true);
+          assert.equal(options.ignoreVary, true);
+          return cached;
+        },
+        put: async () =>
+          assert.fail("an error response must not replace the cached chunk"),
+      }),
+    },
+    fetch: async () => new Response("not found", { status: 404 }),
+  });
+  let response;
+  fetchListener({
+    request: {
+      method: "GET",
+      mode: "cors",
+      url: "https://example.test/dev/build/script-new.js",
+    },
+    respondWith: (promise) => {
+      response = promise;
+    },
+  });
+  assert.equal(await (await response).text(), "saved compiled chunk");
+});
+
+test("installed app shell keeps navigation HTTP failures visible", async () => {
+  let fetchListener;
+  vm.runInNewContext(source, {
+    URL,
+    Response,
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    self: {
+      location: { origin: "https://example.test" },
+      registration: { scope: "https://example.test/dev/" },
+      addEventListener: (name, listener) => {
+        if (name === "fetch") fetchListener = listener;
+      },
+    },
+    caches: {
+      open: async () => ({
+        match: async () =>
+          assert.fail("navigation HTTP failures must not use the cache"),
+        put: async () =>
+          assert.fail("an error response must not replace the cached shell"),
+      }),
+    },
+    fetch: async () => new Response("server error", { status: 503 }),
+  });
+  let response;
+  fetchListener({
+    request: {
+      method: "GET",
+      mode: "navigate",
+      url: "https://example.test/dev/",
+    },
+    respondWith: (promise) => {
+      response = promise;
+    },
+  });
+  assert.equal((await response).status, 503);
+});

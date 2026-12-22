@@ -76,6 +76,9 @@ self.addEventListener("fetch", (event) => {
         if (response.ok) {
           const key = event.request.mode === "navigate" ? new URL("index.html", self.registration.scope) : event.request;
           try { await cache.put(key, response.clone()); } catch { /* Keep a successful online load usable. */ }
+        } else if (event.request.mode !== "navigate") {
+          const cached = await cache.match(event.request, { ignoreSearch: true, ignoreVary: true });
+          if (cached) return cached;
         }
         return response;
       } catch (error) {

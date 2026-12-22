@@ -9263,7 +9263,11 @@ async function renewRankingAuthorization(session, auth) {
     });
   }
   const value = await response.json().catch(() => ({}));
-  if (!response.ok || !value.accessToken) throw new Error(value.error || "Unable to authorize manager data.");
+  if (!response.ok || !value.accessToken) {
+    const error = new Error(value.error || "Unable to authorize manager data.");
+    error.status = response.status;
+    throw error;
+  }
   if (String(siteData.managerSession?.managerId || "") !== String(session.managerId)) {
     throw new Error("The active manager changed while authorization was refreshing.");
   }

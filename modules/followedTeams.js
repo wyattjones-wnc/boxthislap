@@ -96,15 +96,7 @@ export function createFollowedTeamsController({
     state.error = "";
     render();
     state.loadPromise = loadOfflineSnapshot(`footy-following:${loadKey}`, () =>
-      Promise.all([
-        request("/api/teams?includeLeagues=true&active=true", {
-          auth: false,
-          cache: "no-store",
-        }),
-        managerId
-          ? request("/api/me/followed-teams", { cache: "no-store" })
-          : Promise.resolve(null),
-      ]),
+      loadFollowedTeamsData(request, managerId),
     )
       .then(([catalog, preferences]) => {
         state.catalogSnapshot = catalog;
@@ -112,7 +104,8 @@ export function createFollowedTeamsController({
         state.leagues = normalizeLeagues(catalog, state.catalog);
         state.defaultIds = (catalog.defaultTeamIds || []).map(String);
         state.revision = Number(preferences?.revision || 0);
-        state.usingDefault = !managerId || Boolean(preferences?.usingDefault);
+        state.usingDefault =
+          !managerId || !preferences || Boolean(preferences.usingDefault);
         state.savedIds = effectiveTeamIds(state.defaultIds, preferences);
         state.savedNotificationIds = notificationTeamIds(preferences);
         state.savedPersonalIds = personalTeamIds(
@@ -534,6 +527,24 @@ export function createFollowedTeamsController({
     reset,
     resetToDefault,
   };
+}
+
+export async function loadFollowedTeamsData(request, managerId) {
+  const catalog = await request("/api/teams?includeLeagues=true&active=true", {
+    auth: false,
+    cache: "no-store",
+  });
+  if (!managerId) return [catalog, null];
+
+  try {
+    return [
+      catalog,
+      await request("/api/me/followed-teams", { cache: "no-store" }),
+    ];
+  } catch (error) {
+    if (Number(error?.status) !== 401) throw error;
+    return [catalog, null];
+  }
 }
 
 function preferenceTeamIds(preferences = {}) {

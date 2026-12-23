@@ -1,3 +1,4 @@
+import { buildLeagueAwardDefinitions, leagueRecordsChannel, loadLeagueRecords } from "./src/features/competition/leagueRecords.ts";
 import { getLeagueAwardPreviews, isLeagueAwardVisible } from "./modules/leagueAwardVisibility.js";
 import { normalizeFantasyOfficeArchive } from "./modules/fantasyOfficeArchive.js";
 import { isAppOnline } from "./modules/connectivity.js";
@@ -539,7 +540,7 @@ const FOOTY_PUSH_SUBSCRIPTION_STORAGE_KEY = "boxthislap-footy-push-subscription"
 const FORMULA_ONE_NOTIFICATION_STORAGE_KEY = "boxthislap-formula-one-deadline-notifications";
 const FOOTY_NOTIFICATION_CHECK_INTERVAL_MS = 60 * 1000;
 const FOOTY_NOTIFICATION_WINDOW_MS = 10 * 60 * 1000;
-const MANAGER_HUB_DRAFTS_CACHE_KEY = "boxthislap-manager-hub-drafts";
+const MANAGER_HUB_DRAFTS_CACHE_KEY = leagueRecordsChannel === "dev" ? "boxthislap-manager-hub-drafts:dev:records-v1" : "boxthislap-manager-hub-drafts";
 const MANAGER_HUB_DRAFTS_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const IMAGE_CACHE_STORAGE_KEY = "boxthislap-image-cache-enabled";
 const FOOTY_NOTIFICATION_OFFSETS = [
@@ -11482,7 +11483,7 @@ function renderFantasyCriticStanding(entry, year) {
 }
 
 function getAwardsForFantasyCriticYear(year) {
-  const definitions = AWARD_DEFINITIONS.filter((award) =>
+  const definitions = getLeagueAwardDefinitions().filter((award) =>
     award.standings === "fantasy-critic" && String(award.year) === String(year)
   );
   const awards = getResolvedAwards().filter((award) => definitions.some((definition) => definition.id === award.id));
@@ -17150,8 +17151,12 @@ function getFormulaOneAwardStandingsFilter(year) {
   return ["formula-one-yearly"];
 }
 
+function getLeagueAwardDefinitions() {
+  return buildLeagueAwardDefinitions(siteData.portalDrafts || [], AWARD_DEFINITIONS);
+}
+
 function getResolvedAwards() {
-  return AWARD_DEFINITIONS
+  return getLeagueAwardDefinitions()
     .filter(isLeagueAwardVisible)
     .map((definition) => resolveAward(definition))
     .filter(Boolean);
@@ -18741,7 +18746,7 @@ function hydrateManagerHubDraftsCache() {
       siteData.portalDrafts = cached.drafts;
     }
   } catch {
-    // A fresh published-sheet request below replaces an unreadable cache.
+    // A fresh league-record request below replaces an unreadable cache.
   }
 }
 
@@ -18760,7 +18765,9 @@ function ensurePortalAwardsData() {
   return ensureSharedData("portal-awards", async () => {
     const managersPromise = ensurePortalManagersData();
     try {
-      siteData.portalDrafts = await loadSheet("portalDrafts");
+      siteData.portalDrafts = leagueRecordsChannel === "dev"
+        ? (await loadLeagueRecords()).records
+        : await loadSheet("portalDrafts");
       cacheManagerHubDrafts(siteData.portalDrafts);
     } catch (error) {
       siteData.portalDrafts = [];
@@ -22352,4 +22359,12 @@ window.addEventListener("league-awards-visibility", () => {
   for (const year of [2025, 2026]) {
     runPortalRender("Fantasy Office awards visibility", () => renderFantasyOfficeResults(year, siteData[`fantasyOffice${year}`]?.results || []));
   }
+});
+
+window.addEventListener("league-records-changed", (event) => {
+  if (leagueRecordsChannel !== "dev") return;
+  siteData.portalDrafts = event.detail.records;
+  cacheManagerHubDrafts(siteData.portalDrafts);
+  runPortalRender("league metadata manager hub", renderManagerHub);
+  window.dispatchEvent(new Event("league-awards-visibility"));
 });

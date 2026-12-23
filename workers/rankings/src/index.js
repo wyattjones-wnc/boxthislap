@@ -1,3 +1,4 @@
+import { handleLeagueRecordsRequest } from "./league-records.js";
 import { handleSiteFeaturesRequest } from "./site-features.js";
 import { buildRosterProviderIndex, getRosterProviderIds } from "../../../scripts/footy-roster-providers.mjs";
 import { loadLiveSenateResults } from "./election-results.js";
@@ -50,6 +51,9 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/auth/verify") {
         return json(await verifyAuth(request, env), 200, cors);
       }
+
+      const leagueRecords = await handleLeagueRecordsRequest({ request, url, env, requireManager, readManagerCatalog, readBody });
+      if (leagueRecords) return json({ ok: true, ...leagueRecords }, 200, { ...cors, "Cache-Control": "no-store" });
 
       const siteFeatures = await handleSiteFeaturesRequest({ request, url, env, requireManager, readManagerCatalog, readBody });
       if (siteFeatures) return json({ ok: true, ...siteFeatures }, 200, { ...cors, "Cache-Control": "no-store" });

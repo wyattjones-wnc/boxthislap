@@ -15,6 +15,7 @@
 - Year is part of route, metadata, source selection, and awards identity; never silently mix seasons.
 - Fantasy Critic data is normalized from the proxy/API response before rendering; manager mapping is centralized in site configuration.
 - Fantasy Office draft and results inputs have different row shapes and views.
+- Dev completion, winner, and trophy metadata is owned by the Rankings `league_records` table and edited through Account Settings. Main retains the portal Sheet until production migration. See [league awards](../docs/league-awards.md).
 - Manager Hub summaries consume the same loaded league state as public league pages rather than maintaining separate results.
 - Private draft lists remain manager-scoped and revision-protected through the Rankings Worker.
 

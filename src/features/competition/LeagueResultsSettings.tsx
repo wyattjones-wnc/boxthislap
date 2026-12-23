@@ -1,3 +1,4 @@
+import { LeagueRecordsSettings } from "./LeagueRecordsSettings";
 import { visibilityMode } from "../../../modules/leagueAwardVisibility.js";
 import { FloatingField } from "../../components/FloatingField/FloatingField";
 import styles from "./LeagueResultsSettings.module.css";
@@ -156,6 +157,7 @@ export function LeagueResultsSettings() {
         </div>
       )}
       {message && <p role="status">{message}</p>}
+      <LeagueRecordsSettings year={year} />
     </section>
   );
 }

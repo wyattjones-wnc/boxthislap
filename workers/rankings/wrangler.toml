@@ -8,6 +8,7 @@ database_name = "rankings"
 database_id = "45c405ab-a0cd-442a-b135-b7ffe4b7d933"
 
 [vars]
+LEAGUE_RECORDS_ADMIN_ID = "6"
 ALLOWED_ORIGINS = "https://wyattjones-wnc.github.io,http://localhost:8000,http://127.0.0.1:8000"
 BOOTSTRAP_ORIGINS = "https://wyattjones-wnc.github.io"
 LEGACY_BOOTSTRAP_CUTOFF = "2026-09-20T23:59:59Z"

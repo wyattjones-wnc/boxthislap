@@ -1,6 +1,26 @@
 let visibility = null;
-export function setLeagueAwardVisibility(value) {
-  if (visibility === value) return;
+let administrator = false;
+export function visibilityMode(
+  value,
+  fallback = true,
+  legacyAdminOnly = false,
+) {
+  if (["public", "admin", "hidden"].includes(value)) return value;
+  const enabled = value ?? fallback;
+  return enabled ? "public" : legacyAdminOnly ? "admin" : "hidden";
+}
+export function canViewLeagueSetting(
+  value,
+  admin,
+  fallback = true,
+  legacyAdminOnly = false,
+) {
+  const mode = visibilityMode(value, fallback, legacyAdminOnly);
+  return mode === "public" || (mode === "admin" && admin);
+}
+export function setLeagueAwardVisibility(value, admin = false) {
+  if (visibility === value && administrator === admin) return;
+  administrator = admin;
   visibility = value;
   window.dispatchEvent(new Event("league-awards-visibility"));
 }
@@ -15,7 +35,11 @@ export function isLeagueAwardVisible(definition) {
   if (!visibility) return false;
   const league = getAwardLeague(definition);
   return (
-    visibility[league] !== false &&
-    (visibility[`${league}-awards`] ?? String(definition.year) < "2026")
+    canViewLeagueSetting(visibility[league], administrator, true, true) &&
+    canViewLeagueSetting(
+      visibility[`${league}-awards`],
+      administrator,
+      String(definition.year) < "2026",
+    )
   );
 }

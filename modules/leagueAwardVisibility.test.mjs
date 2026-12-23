@@ -32,3 +32,34 @@ test("2026 trophies require publication and results visibility, with previous ye
   assert.equal(isLeagueAwardVisible(critic), false);
   delete globalThis.window;
 });
+
+test("admin trophies respect audience, result visibility and session changes", () => {
+  globalThis.window = new EventTarget();
+  const critic = AWARD_DEFINITIONS.find(
+    (award) => award.id === "fantasy-critic-2026-winner",
+  );
+  const settings = {
+    "fantasy-critic-2026": "admin",
+    "fantasy-critic-2026-awards": "admin",
+  };
+  setLeagueAwardVisibility(settings, false);
+  assert.equal(isLeagueAwardVisible(critic), false);
+  setLeagueAwardVisibility(settings, true);
+  assert.equal(isLeagueAwardVisible(critic), true);
+  setLeagueAwardVisibility(settings, false);
+  assert.equal(isLeagueAwardVisible(critic), false);
+  setLeagueAwardVisibility(
+    { ...settings, "fantasy-critic-2026": "hidden" },
+    true,
+  );
+  assert.equal(isLeagueAwardVisible(critic), false);
+  setLeagueAwardVisibility({ "fantasy-critic-2026-awards": "hidden" }, true);
+  assert.equal(isLeagueAwardVisible(critic), false);
+  setLeagueAwardVisibility(
+    { "fantasy-critic-2026": false, "fantasy-critic-2026-awards": true },
+    true,
+  );
+  assert.equal(isLeagueAwardVisible(critic), true);
+  setLeagueAwardVisibility(null);
+  delete globalThis.window;
+});

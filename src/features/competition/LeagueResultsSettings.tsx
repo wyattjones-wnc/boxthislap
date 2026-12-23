@@ -1,3 +1,4 @@
+import { visibilityMode } from "../../../modules/leagueAwardVisibility.js";
 import { FloatingField } from "../../components/FloatingField/FloatingField";
 import styles from "./LeagueResultsSettings.module.css";
 import { useState } from "react";
@@ -5,8 +6,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAppState } from "../../app/providers";
 import {
   resultLeagues,
-  type League,
   type VisibilityKey,
+  type VisibilityMode,
   type Settings,
   channel,
   request,
@@ -83,35 +84,32 @@ export function LeagueResultsSettings() {
                     const key = (
                       kind === "awards" ? `${id}-awards` : id
                     ) as VisibilityKey;
-                    const checked =
-                      kind === "awards"
-                        ? (settings.visibility[key] ?? label.slice(-4) < "2026")
-                        : settings.visibility[id as League] !== false;
+                    const labelText =
+                      kind === "awards" ? "Winners and trophies" : "Results";
                     return (
-                      <label
-                        className={`toggle-control ${styles.row}`}
-                        key={kind}
-                      >
-                        <span>
-                          {kind === "awards"
-                            ? "Winners and trophies"
-                            : "Results"}
-                        </span>
-                        <input
-                          type="checkbox"
-                          aria-label={`Show ${label} ${kind === "awards" ? "winners and trophies" : "results"}`}
-                          checked={checked}
+                      <FloatingField key={kind} label={labelText}>
+                        <select
+                          aria-label={`${label} ${labelText.toLowerCase()} visibility`}
+                          value={visibilityMode(
+                            settings.visibility[key],
+                            kind === "results" || label.slice(-4) < "2026",
+                            kind === "results",
+                          )}
                           onChange={(event) =>
                             setDraft({
                               ...settings,
                               visibility: {
                                 ...settings.visibility,
-                                [key]: event.target.checked,
+                                [key]: event.target.value as VisibilityMode,
                               },
                             })
                           }
-                        />
-                      </label>
+                        >
+                          <option value="public">Everyone</option>
+                          <option value="admin">Admin only</option>
+                          <option value="hidden">Hidden</option>
+                        </select>
+                      </FloatingField>
                     );
                   })}
                 </div>

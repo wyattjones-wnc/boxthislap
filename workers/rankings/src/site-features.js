@@ -124,7 +124,12 @@ export async function handleSiteFeaturesRequest({
       !Number.isSafeInteger(body.expectedRevision) ||
       body.expectedRevision < 0 ||
       Object.entries(body.visibility).some(
-        ([id, value]) => !ids.has(id) || typeof value !== "boolean",
+        ([id, value]) =>
+          !ids.has(id) ||
+          !(
+            typeof value === "boolean" ||
+            ["public", "admin", "hidden"].includes(value)
+          ),
       )
     )
       fail(400, "Invalid league results settings.");

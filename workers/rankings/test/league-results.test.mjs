@@ -103,3 +103,24 @@ test("only admins may write and invalid settings are rejected", async (t) => {
     });
   }
 });
+
+test("audience modes persist independently without changing other leagues", async (t) => {
+  const { call } = setup(t);
+  const visibility = {
+    "fantasy-critic-2026": "public",
+    "fantasy-critic-2026-awards": "admin",
+    "fantasy-office-2026": "hidden",
+    "world-cup": false,
+  };
+  await call("PUT", { visibility, expectedRevision: 0 }, "6", true);
+  assert.deepEqual((await call()).visibility, visibility);
+  await assert.rejects(
+    call(
+      "PUT",
+      { visibility: { "world-cup": "members" }, expectedRevision: 1 },
+      "6",
+      true,
+    ),
+    { status: 400 },
+  );
+});

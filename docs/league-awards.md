@@ -7,8 +7,11 @@ current standings do not publish a provisional winner.
 
 Administrators control publication in **Account Settings → League results**.
 The year selector filters the controls while preserving unsaved edits for other
-years. Results and winners/trophies have separate switches. Turning off results
-also hides that league's trophies throughout the site. Existing trophies before
+years. Results and winners/trophies each offer **Everyone**, **Admin only**, and
+**Hidden**. A trophy is shown only when the viewer can also see its league results.
+Hidden content stays hidden for administrators too. Existing boolean result
+settings retain their former behavior: false means admin-only. New selections
+store explicit audience modes. Existing trophies before
 2026 remain visible by default; 2026 trophies require explicit publication.
 
 The Rankings Worker's existing channel-scoped, revision-protected visibility

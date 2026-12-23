@@ -1,4 +1,7 @@
-import { setLeagueAwardVisibility } from "../../../modules/leagueAwardVisibility.js";
+import {
+  canViewLeagueSetting,
+  setLeagueAwardVisibility,
+} from "../../../modules/leagueAwardVisibility.js";
 import { useEffect, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAppState } from "../../app/providers";
@@ -16,8 +19,9 @@ export const resultLeagues = {
 };
 export type League = keyof typeof resultLeagues;
 export type VisibilityKey = League | `${League}-awards`;
+export type VisibilityMode = "public" | "admin" | "hidden";
 export interface Settings {
-  visibility: Partial<Record<VisibilityKey, boolean>>;
+  visibility: Partial<Record<VisibilityKey, boolean | VisibilityMode>>;
   revision: number;
 }
 export const channel = location.pathname.split("/").includes("dev")
@@ -57,6 +61,8 @@ export async function request(body?: Settings): Promise<Settings> {
   return data;
 }
 export function useSettings() {
+  const { session } = useAppState();
+  const admin = Boolean(session?.isAdmin || session?.manager?.isAdmin);
   const query = useQuery({
     queryKey: ["league-results", channel],
     queryFn: () => request(),
@@ -65,8 +71,11 @@ export function useSettings() {
     refetchOnWindowFocus: true,
   });
   useEffect(() => {
-    setLeagueAwardVisibility(query.isSuccess ? query.data.visibility : null);
-  }, [query.isSuccess, query.data]);
+    setLeagueAwardVisibility(
+      query.isSuccess ? query.data.visibility : null,
+      admin,
+    );
+  }, [query.isSuccess, query.data, admin]);
   return query;
 }
 export function LeagueResultsGate({
@@ -80,7 +89,8 @@ export function LeagueResultsGate({
   const query = useSettings();
   const admin = Boolean(session?.isAdmin || session?.manager?.isAdmin);
   const shown =
-    admin || (query.isSuccess && query.data.visibility[league] !== false);
+    query.isSuccess &&
+    canViewLeagueSetting(query.data.visibility[league], admin, true, true);
   return (
     <>
       <div hidden={!shown}>{children}</div>

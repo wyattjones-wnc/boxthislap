@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-22T17:36:34.638Z",
+  "generatedAt": "2026-12-23T17:25:55.316Z",
   "schemaVersion": 4,
   "source": "football-data.org + TheSportsDB + Arsenal.com + U.S. Soccer + UEFA.com + iCalendar",
   "updateTracker": {
-    "generatedAt": "2026-12-22T17:36:34.638Z",
-    "attemptedAt": "2026-12-22T17:36:34.638Z",
-    "updatedAt": "2026-12-22T17:36:34.638Z",
-    "oldestTeamUpdatedAt": "2026-12-22T17:36:34.638Z",
+    "generatedAt": "2026-12-23T17:25:55.316Z",
+    "attemptedAt": "2026-12-23T17:25:55.316Z",
+    "updatedAt": "2026-12-23T17:25:55.316Z",
+    "oldestTeamUpdatedAt": "2026-12-23T17:25:55.316Z",
     "competitionCount": 9,
     "competitionFixtureCount": 1849,
     "teamCount": 7,
@@ -44,14 +44,14 @@
     "sync": {
       "status": "synced",
       "rows": 324,
-      "syncedAt": "2026-12-22T17:36:34.638Z",
+      "syncedAt": "2026-12-23T17:25:55.316Z",
       "appended": 0,
       "updated": 324
     }
   },
   "competitionSchedules": [
     {
-      "attemptedAt": "2026-12-22T17:42:07.369Z",
+      "attemptedAt": "2026-12-23T17:31:27.433Z",
       "competition": {
         "code": "PL",
         "followedTeamNames": [
@@ -10985,14 +10985,14 @@
           "awayTeamId": "team:manchester-united-fc"
         },
         {
-          "away": "Liverpool FC",
-          "awayBadge": "https://crests.football-data.org/64.png",
-          "awayProviderTeamId": "64",
-          "date": "2027-02-06",
-          "home": "Arsenal FC",
-          "homeBadge": "https://crests.football-data.org/57.png",
-          "homeProviderTeamId": "57",
-          "id": "560772",
+          "away": "AFC Bournemouth",
+          "awayBadge": "https://crests.football-data.org/bournemouth.png",
+          "awayProviderTeamId": "1044",
+          "date": "2027-02-05",
+          "home": "Leeds United FC",
+          "homeBadge": "https://crests.football-data.org/341.png",
+          "homeProviderTeamId": "341",
+          "id": "560779",
           "isCompetitionFixture": true,
           "leagueId": "2021",
           "league": "Premier League",
@@ -11000,30 +11000,63 @@
           "season": "2026",
           "source": "football-data.org",
           "sourceIds": {
-            "football-data.org": "560772",
-            "iCalendar": "6a3507b354aa8848ab04c604",
-            "Arsenal.com": "63nj2mo931v0gvj9e8fov2rdg"
+            "football-data.org": "560779"
           },
           "sources": [
             "football-data.org"
           ],
           "status": "TIMED",
           "finalResult": null,
-          "time": "15:00:00",
-          "timestamp": "2027-02-06T15:00:00Z",
+          "time": "20:00:00",
+          "timestamp": "2027-02-05T20:00:00Z",
           "venue": "",
-          "matchId": "footy_ac01d8fd9fcf",
-          "followedTeamNames": [
-            "Arsenal"
+          "matchId": "footy_comp_football_data_org_560779",
+          "followedTeamNames": [],
+          "isHome": null,
+          "opponent": "",
+          "priority": "",
+          "teamBadge": "",
+          "teamId": "",
+          "teamName": "",
+          "homeTeamId": "team:leeds-united-fc",
+          "awayTeamId": "team:afc-bournemouth"
+        },
+        {
+          "away": "Tottenham Hotspur FC",
+          "awayBadge": "https://crests.football-data.org/73.png",
+          "awayProviderTeamId": "73",
+          "date": "2027-02-06",
+          "home": "Ipswich Town FC",
+          "homeBadge": "https://crests.football-data.org/349.png",
+          "homeProviderTeamId": "349",
+          "id": "560776",
+          "isCompetitionFixture": true,
+          "leagueId": "2021",
+          "league": "Premier League",
+          "round": "24",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "560776"
+          },
+          "sources": [
+            "football-data.org"
           ],
-          "isHome": true,
-          "opponent": "Liverpool FC",
-          "priority": "1",
-          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
-          "teamId": "1",
-          "teamName": "Arsenal",
-          "homeTeamId": "1",
-          "awayTeamId": "team:liverpool-fc"
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "12:30:00",
+          "timestamp": "2027-02-06T12:30:00Z",
+          "venue": "",
+          "matchId": "footy_comp_football_data_org_560776",
+          "followedTeamNames": [],
+          "isHome": null,
+          "opponent": "",
+          "priority": "",
+          "teamBadge": "",
+          "teamId": "",
+          "teamName": "",
+          "homeTeamId": "team:ipswich-town-fc",
+          "awayTeamId": "team:tottenham-hotspur-fc"
         },
         {
           "away": "Hull City AFC",
@@ -11137,191 +11170,6 @@
           "awayTeamId": "team:coventry-city-fc"
         },
         {
-          "away": "Tottenham Hotspur FC",
-          "awayBadge": "https://crests.football-data.org/73.png",
-          "awayProviderTeamId": "73",
-          "date": "2027-02-06",
-          "home": "Ipswich Town FC",
-          "homeBadge": "https://crests.football-data.org/349.png",
-          "homeProviderTeamId": "349",
-          "id": "560776",
-          "isCompetitionFixture": true,
-          "leagueId": "2021",
-          "league": "Premier League",
-          "round": "24",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "560776"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "TIMED",
-          "finalResult": null,
-          "time": "15:00:00",
-          "timestamp": "2027-02-06T15:00:00Z",
-          "venue": "",
-          "matchId": "footy_comp_football_data_org_560776",
-          "followedTeamNames": [],
-          "isHome": null,
-          "opponent": "",
-          "priority": "",
-          "teamBadge": "",
-          "teamId": "",
-          "teamName": "",
-          "homeTeamId": "team:ipswich-town-fc",
-          "awayTeamId": "team:tottenham-hotspur-fc"
-        },
-        {
-          "away": "Newcastle United FC",
-          "awayBadge": "https://crests.football-data.org/67.png",
-          "awayProviderTeamId": "67",
-          "date": "2027-02-06",
-          "home": "Everton FC",
-          "homeBadge": "https://crests.football-data.org/62.png",
-          "homeProviderTeamId": "62",
-          "id": "560777",
-          "isCompetitionFixture": true,
-          "leagueId": "2021",
-          "league": "Premier League",
-          "round": "24",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "560777"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "TIMED",
-          "finalResult": null,
-          "time": "15:00:00",
-          "timestamp": "2027-02-06T15:00:00Z",
-          "venue": "",
-          "matchId": "footy_comp_football_data_org_560777",
-          "followedTeamNames": [],
-          "isHome": null,
-          "opponent": "",
-          "priority": "",
-          "teamBadge": "",
-          "teamId": "",
-          "teamName": "",
-          "homeTeamId": "team:everton-fc",
-          "awayTeamId": "team:newcastle-united-fc"
-        },
-        {
-          "away": "Manchester City FC",
-          "awayBadge": "https://crests.football-data.org/65.png",
-          "awayProviderTeamId": "65",
-          "date": "2027-02-06",
-          "home": "Fulham FC",
-          "homeBadge": "https://crests.football-data.org/63.png",
-          "homeProviderTeamId": "63",
-          "id": "560778",
-          "isCompetitionFixture": true,
-          "leagueId": "2021",
-          "league": "Premier League",
-          "round": "24",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "560778"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "TIMED",
-          "finalResult": null,
-          "time": "15:00:00",
-          "timestamp": "2027-02-06T15:00:00Z",
-          "venue": "",
-          "matchId": "footy_comp_football_data_org_560778",
-          "followedTeamNames": [],
-          "isHome": null,
-          "opponent": "",
-          "priority": "",
-          "teamBadge": "",
-          "teamId": "",
-          "teamName": "",
-          "homeTeamId": "team:fulham-fc",
-          "awayTeamId": "team:manchester-city-fc"
-        },
-        {
-          "away": "AFC Bournemouth",
-          "awayBadge": "https://crests.football-data.org/bournemouth.png",
-          "awayProviderTeamId": "1044",
-          "date": "2027-02-06",
-          "home": "Leeds United FC",
-          "homeBadge": "https://crests.football-data.org/341.png",
-          "homeProviderTeamId": "341",
-          "id": "560779",
-          "isCompetitionFixture": true,
-          "leagueId": "2021",
-          "league": "Premier League",
-          "round": "24",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "560779"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "TIMED",
-          "finalResult": null,
-          "time": "15:00:00",
-          "timestamp": "2027-02-06T15:00:00Z",
-          "venue": "",
-          "matchId": "footy_comp_football_data_org_560779",
-          "followedTeamNames": [],
-          "isHome": null,
-          "opponent": "",
-          "priority": "",
-          "teamBadge": "",
-          "teamId": "",
-          "teamName": "",
-          "homeTeamId": "team:leeds-united-fc",
-          "awayTeamId": "team:afc-bournemouth"
-        },
-        {
-          "away": "Chelsea FC",
-          "awayBadge": "https://crests.football-data.org/61.png",
-          "awayProviderTeamId": "61",
-          "date": "2027-02-06",
-          "home": "Manchester United FC",
-          "homeBadge": "https://crests.football-data.org/66.png",
-          "homeProviderTeamId": "66",
-          "id": "560780",
-          "isCompetitionFixture": true,
-          "leagueId": "2021",
-          "league": "Premier League",
-          "round": "24",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "560780"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "TIMED",
-          "finalResult": null,
-          "time": "15:00:00",
-          "timestamp": "2027-02-06T15:00:00Z",
-          "venue": "",
-          "matchId": "footy_comp_football_data_org_560780",
-          "followedTeamNames": [],
-          "isHome": null,
-          "opponent": "",
-          "priority": "",
-          "teamBadge": "",
-          "teamId": "",
-          "teamName": "",
-          "homeTeamId": "team:manchester-united-fc",
-          "awayTeamId": "team:chelsea-fc"
-        },
-        {
           "away": "Brentford FC",
           "awayBadge": "https://crests.football-data.org/402.png",
           "awayProviderTeamId": "402",
@@ -11359,6 +11207,306 @@
           "awayTeamId": "team:brentford-fc"
         },
         {
+          "away": "Chelsea FC",
+          "awayBadge": "https://crests.football-data.org/61.png",
+          "awayProviderTeamId": "61",
+          "date": "2027-02-06",
+          "home": "Manchester United FC",
+          "homeBadge": "https://crests.football-data.org/66.png",
+          "homeProviderTeamId": "66",
+          "id": "560780",
+          "isCompetitionFixture": true,
+          "leagueId": "2021",
+          "league": "Premier League",
+          "round": "24",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "560780"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "17:30:00",
+          "timestamp": "2027-02-06T17:30:00Z",
+          "venue": "",
+          "matchId": "footy_comp_football_data_org_560780",
+          "followedTeamNames": [],
+          "isHome": null,
+          "opponent": "",
+          "priority": "",
+          "teamBadge": "",
+          "teamId": "",
+          "teamName": "",
+          "homeTeamId": "team:manchester-united-fc",
+          "awayTeamId": "team:chelsea-fc"
+        },
+        {
+          "away": "Newcastle United FC",
+          "awayBadge": "https://crests.football-data.org/67.png",
+          "awayProviderTeamId": "67",
+          "date": "2027-02-07",
+          "home": "Everton FC",
+          "homeBadge": "https://crests.football-data.org/62.png",
+          "homeProviderTeamId": "62",
+          "id": "560777",
+          "isCompetitionFixture": true,
+          "leagueId": "2021",
+          "league": "Premier League",
+          "round": "24",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "560777"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "14:00:00",
+          "timestamp": "2027-02-07T14:00:00Z",
+          "venue": "",
+          "matchId": "footy_comp_football_data_org_560777",
+          "followedTeamNames": [],
+          "isHome": null,
+          "opponent": "",
+          "priority": "",
+          "teamBadge": "",
+          "teamId": "",
+          "teamName": "",
+          "homeTeamId": "team:everton-fc",
+          "awayTeamId": "team:newcastle-united-fc"
+        },
+        {
+          "away": "Manchester City FC",
+          "awayBadge": "https://crests.football-data.org/65.png",
+          "awayProviderTeamId": "65",
+          "date": "2027-02-07",
+          "home": "Fulham FC",
+          "homeBadge": "https://crests.football-data.org/63.png",
+          "homeProviderTeamId": "63",
+          "id": "560778",
+          "isCompetitionFixture": true,
+          "leagueId": "2021",
+          "league": "Premier League",
+          "round": "24",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "560778"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "14:00:00",
+          "timestamp": "2027-02-07T14:00:00Z",
+          "venue": "",
+          "matchId": "footy_comp_football_data_org_560778",
+          "followedTeamNames": [],
+          "isHome": null,
+          "opponent": "",
+          "priority": "",
+          "teamBadge": "",
+          "teamId": "",
+          "teamName": "",
+          "homeTeamId": "team:fulham-fc",
+          "awayTeamId": "team:manchester-city-fc"
+        },
+        {
+          "away": "Liverpool FC",
+          "awayBadge": "https://crests.football-data.org/64.png",
+          "awayProviderTeamId": "64",
+          "date": "2027-02-07",
+          "home": "Arsenal FC",
+          "homeBadge": "https://crests.football-data.org/57.png",
+          "homeProviderTeamId": "57",
+          "id": "560772",
+          "isCompetitionFixture": true,
+          "leagueId": "2021",
+          "league": "Premier League",
+          "round": "24",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "560772",
+            "iCalendar": "6a3507b354aa8848ab04c604",
+            "Arsenal.com": "63nj2mo931v0gvj9e8fov2rdg"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "16:30:00",
+          "timestamp": "2027-02-07T16:30:00Z",
+          "venue": "",
+          "matchId": "footy_ac01d8fd9fcf",
+          "followedTeamNames": [
+            "Arsenal"
+          ],
+          "isHome": true,
+          "opponent": "Liverpool FC",
+          "priority": "1",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
+          "teamId": "1",
+          "teamName": "Arsenal",
+          "homeTeamId": "1",
+          "awayTeamId": "team:liverpool-fc"
+        },
+        {
+          "away": "Sunderland AFC",
+          "awayBadge": "https://crests.football-data.org/71.png",
+          "awayProviderTeamId": "71",
+          "date": "2027-02-09",
+          "home": "Hull City AFC",
+          "homeBadge": "https://crests.football-data.org/322.png",
+          "homeProviderTeamId": "322",
+          "id": "560784",
+          "isCompetitionFixture": true,
+          "leagueId": "2021",
+          "league": "Premier League",
+          "round": "25",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "560784"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "19:30:00",
+          "timestamp": "2027-02-09T19:30:00Z",
+          "venue": "",
+          "matchId": "footy_comp_football_data_org_560784",
+          "followedTeamNames": [],
+          "isHome": null,
+          "opponent": "",
+          "priority": "",
+          "teamBadge": "",
+          "teamId": "",
+          "teamName": "",
+          "homeTeamId": "team:hull-city-afc",
+          "awayTeamId": "team:sunderland-afc"
+        },
+        {
+          "away": "AFC Bournemouth",
+          "awayBadge": "https://crests.football-data.org/bournemouth.png",
+          "awayProviderTeamId": "1044",
+          "date": "2027-02-09",
+          "home": "Aston Villa FC",
+          "homeBadge": "https://crests.football-data.org/58.png",
+          "homeProviderTeamId": "58",
+          "id": "560785",
+          "isCompetitionFixture": true,
+          "leagueId": "2021",
+          "league": "Premier League",
+          "round": "25",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "560785"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "19:30:00",
+          "timestamp": "2027-02-09T19:30:00Z",
+          "venue": "",
+          "matchId": "footy_comp_football_data_org_560785",
+          "followedTeamNames": [],
+          "isHome": null,
+          "opponent": "",
+          "priority": "",
+          "teamBadge": "",
+          "teamId": "",
+          "teamName": "",
+          "homeTeamId": "team:aston-villa-fc",
+          "awayTeamId": "team:afc-bournemouth"
+        },
+        {
+          "away": "Brentford FC",
+          "awayBadge": "https://crests.football-data.org/402.png",
+          "awayProviderTeamId": "402",
+          "date": "2027-02-09",
+          "home": "Crystal Palace FC",
+          "homeBadge": "https://crests.football-data.org/354.png",
+          "homeProviderTeamId": "354",
+          "id": "560786",
+          "isCompetitionFixture": true,
+          "leagueId": "2021",
+          "league": "Premier League",
+          "round": "25",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "560786"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "19:30:00",
+          "timestamp": "2027-02-09T19:30:00Z",
+          "venue": "",
+          "matchId": "footy_comp_football_data_org_560786",
+          "followedTeamNames": [],
+          "isHome": null,
+          "opponent": "",
+          "priority": "",
+          "teamBadge": "",
+          "teamId": "",
+          "teamName": "",
+          "homeTeamId": "team:crystal-palace-fc",
+          "awayTeamId": "team:brentford-fc"
+        },
+        {
+          "away": "Brighton & Hove Albion FC",
+          "awayBadge": "https://crests.football-data.org/397.png",
+          "awayProviderTeamId": "397",
+          "date": "2027-02-09",
+          "home": "Manchester United FC",
+          "homeBadge": "https://crests.football-data.org/66.png",
+          "homeProviderTeamId": "66",
+          "id": "560790",
+          "isCompetitionFixture": true,
+          "leagueId": "2021",
+          "league": "Premier League",
+          "round": "25",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "560790"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "20:15:00",
+          "timestamp": "2027-02-09T20:15:00Z",
+          "venue": "",
+          "matchId": "footy_comp_football_data_org_560790",
+          "followedTeamNames": [],
+          "isHome": null,
+          "opponent": "",
+          "priority": "",
+          "teamBadge": "",
+          "teamId": "",
+          "teamName": "",
+          "homeTeamId": "team:manchester-united-fc",
+          "awayTeamId": "team:brighton-and-hove-albion-fc"
+        },
+        {
           "away": "Leeds United FC",
           "awayBadge": "https://crests.football-data.org/341.png",
           "awayProviderTeamId": "341",
@@ -11381,8 +11529,8 @@
           ],
           "status": "TIMED",
           "finalResult": null,
-          "time": "20:00:00",
-          "timestamp": "2027-02-10T20:00:00Z",
+          "time": "19:30:00",
+          "timestamp": "2027-02-10T19:30:00Z",
           "venue": "",
           "matchId": "footy_comp_football_data_org_560782",
           "followedTeamNames": [],
@@ -11418,8 +11566,8 @@
           ],
           "status": "TIMED",
           "finalResult": null,
-          "time": "20:00:00",
-          "timestamp": "2027-02-10T20:00:00Z",
+          "time": "19:30:00",
+          "timestamp": "2027-02-10T19:30:00Z",
           "venue": "",
           "matchId": "footy_comp_football_data_org_560783",
           "followedTeamNames": [],
@@ -11431,117 +11579,6 @@
           "teamName": "",
           "homeTeamId": "team:coventry-city-fc",
           "awayTeamId": "team:liverpool-fc"
-        },
-        {
-          "away": "Sunderland AFC",
-          "awayBadge": "https://crests.football-data.org/71.png",
-          "awayProviderTeamId": "71",
-          "date": "2027-02-10",
-          "home": "Hull City AFC",
-          "homeBadge": "https://crests.football-data.org/322.png",
-          "homeProviderTeamId": "322",
-          "id": "560784",
-          "isCompetitionFixture": true,
-          "leagueId": "2021",
-          "league": "Premier League",
-          "round": "25",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "560784"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "TIMED",
-          "finalResult": null,
-          "time": "20:00:00",
-          "timestamp": "2027-02-10T20:00:00Z",
-          "venue": "",
-          "matchId": "footy_comp_football_data_org_560784",
-          "followedTeamNames": [],
-          "isHome": null,
-          "opponent": "",
-          "priority": "",
-          "teamBadge": "",
-          "teamId": "",
-          "teamName": "",
-          "homeTeamId": "team:hull-city-afc",
-          "awayTeamId": "team:sunderland-afc"
-        },
-        {
-          "away": "AFC Bournemouth",
-          "awayBadge": "https://crests.football-data.org/bournemouth.png",
-          "awayProviderTeamId": "1044",
-          "date": "2027-02-10",
-          "home": "Aston Villa FC",
-          "homeBadge": "https://crests.football-data.org/58.png",
-          "homeProviderTeamId": "58",
-          "id": "560785",
-          "isCompetitionFixture": true,
-          "leagueId": "2021",
-          "league": "Premier League",
-          "round": "25",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "560785"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "TIMED",
-          "finalResult": null,
-          "time": "20:00:00",
-          "timestamp": "2027-02-10T20:00:00Z",
-          "venue": "",
-          "matchId": "footy_comp_football_data_org_560785",
-          "followedTeamNames": [],
-          "isHome": null,
-          "opponent": "",
-          "priority": "",
-          "teamBadge": "",
-          "teamId": "",
-          "teamName": "",
-          "homeTeamId": "team:aston-villa-fc",
-          "awayTeamId": "team:afc-bournemouth"
-        },
-        {
-          "away": "Brentford FC",
-          "awayBadge": "https://crests.football-data.org/402.png",
-          "awayProviderTeamId": "402",
-          "date": "2027-02-10",
-          "home": "Crystal Palace FC",
-          "homeBadge": "https://crests.football-data.org/354.png",
-          "homeProviderTeamId": "354",
-          "id": "560786",
-          "isCompetitionFixture": true,
-          "leagueId": "2021",
-          "league": "Premier League",
-          "round": "25",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "560786"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "TIMED",
-          "finalResult": null,
-          "time": "20:00:00",
-          "timestamp": "2027-02-10T20:00:00Z",
-          "venue": "",
-          "matchId": "footy_comp_football_data_org_560786",
-          "followedTeamNames": [],
-          "isHome": null,
-          "opponent": "",
-          "priority": "",
-          "teamBadge": "",
-          "teamId": "",
-          "teamName": "",
-          "homeTeamId": "team:crystal-palace-fc",
-          "awayTeamId": "team:brentford-fc"
         },
         {
           "away": "Chelsea FC",
@@ -11566,8 +11603,8 @@
           ],
           "status": "TIMED",
           "finalResult": null,
-          "time": "20:00:00",
-          "timestamp": "2027-02-10T20:00:00Z",
+          "time": "19:30:00",
+          "timestamp": "2027-02-10T19:30:00Z",
           "venue": "",
           "matchId": "footy_comp_football_data_org_560787",
           "followedTeamNames": [],
@@ -11603,8 +11640,8 @@
           ],
           "status": "TIMED",
           "finalResult": null,
-          "time": "20:00:00",
-          "timestamp": "2027-02-10T20:00:00Z",
+          "time": "19:30:00",
+          "timestamp": "2027-02-10T19:30:00Z",
           "venue": "",
           "matchId": "footy_comp_football_data_org_560788",
           "followedTeamNames": [],
@@ -11640,8 +11677,8 @@
           ],
           "status": "TIMED",
           "finalResult": null,
-          "time": "20:00:00",
-          "timestamp": "2027-02-10T20:00:00Z",
+          "time": "20:15:00",
+          "timestamp": "2027-02-10T20:15:00Z",
           "venue": "",
           "matchId": "footy_comp_football_data_org_560789",
           "followedTeamNames": [],
@@ -11655,47 +11692,10 @@
           "awayTeamId": "team:manchester-city-fc"
         },
         {
-          "away": "Brighton & Hove Albion FC",
-          "awayBadge": "https://crests.football-data.org/397.png",
-          "awayProviderTeamId": "397",
-          "date": "2027-02-10",
-          "home": "Manchester United FC",
-          "homeBadge": "https://crests.football-data.org/66.png",
-          "homeProviderTeamId": "66",
-          "id": "560790",
-          "isCompetitionFixture": true,
-          "leagueId": "2021",
-          "league": "Premier League",
-          "round": "25",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "560790"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "TIMED",
-          "finalResult": null,
-          "time": "20:00:00",
-          "timestamp": "2027-02-10T20:00:00Z",
-          "venue": "",
-          "matchId": "footy_comp_football_data_org_560790",
-          "followedTeamNames": [],
-          "isHome": null,
-          "opponent": "",
-          "priority": "",
-          "teamBadge": "",
-          "teamId": "",
-          "teamName": "",
-          "homeTeamId": "team:manchester-united-fc",
-          "awayTeamId": "team:brighton-and-hove-albion-fc"
-        },
-        {
           "away": "Arsenal FC",
           "awayBadge": "https://crests.football-data.org/57.png",
           "awayProviderTeamId": "57",
-          "date": "2027-02-10",
+          "date": "2027-02-11",
           "home": "Ipswich Town FC",
           "homeBadge": "https://crests.football-data.org/349.png",
           "homeProviderTeamId": "349",
@@ -11717,7 +11717,7 @@
           "status": "TIMED",
           "finalResult": null,
           "time": "20:00:00",
-          "timestamp": "2027-02-10T20:00:00Z",
+          "timestamp": "2027-02-11T20:00:00Z",
           "venue": "",
           "matchId": "footy_7245e74fda4c",
           "followedTeamNames": [
@@ -11733,14 +11733,14 @@
           "awayTeamId": "1"
         },
         {
-          "away": "Newcastle United FC",
-          "awayBadge": "https://crests.football-data.org/67.png",
-          "awayProviderTeamId": "67",
+          "away": "Fulham FC",
+          "awayBadge": "https://crests.football-data.org/63.png",
+          "awayProviderTeamId": "63",
           "date": "2027-02-20",
-          "home": "Manchester City FC",
-          "homeBadge": "https://crests.football-data.org/65.png",
-          "homeProviderTeamId": "65",
-          "id": "560792",
+          "home": "Arsenal FC",
+          "homeBadge": "https://crests.football-data.org/57.png",
+          "homeProviderTeamId": "57",
+          "id": "560797",
           "isCompetitionFixture": true,
           "leagueId": "2021",
           "league": "Premier League",
@@ -11748,26 +11748,30 @@
           "season": "2026",
           "source": "football-data.org",
           "sourceIds": {
-            "football-data.org": "560792"
+            "football-data.org": "560797",
+            "iCalendar": "6a3507b354aa884ccf093b17",
+            "Arsenal.com": "6awdwjwcu3gtcod5tq1qq0aac"
           },
           "sources": [
             "football-data.org"
           ],
           "status": "TIMED",
           "finalResult": null,
-          "time": "15:00:00",
-          "timestamp": "2027-02-20T15:00:00Z",
+          "time": "12:30:00",
+          "timestamp": "2027-02-20T12:30:00Z",
           "venue": "",
-          "matchId": "footy_comp_football_data_org_560792",
-          "followedTeamNames": [],
-          "isHome": null,
-          "opponent": "",
-          "priority": "",
-          "teamBadge": "",
-          "teamId": "",
-          "teamName": "",
-          "homeTeamId": "team:manchester-city-fc",
-          "awayTeamId": "team:newcastle-united-fc"
+          "matchId": "footy_72ff2e385bdb",
+          "followedTeamNames": [
+            "Arsenal"
+          ],
+          "isHome": true,
+          "opponent": "Fulham FC",
+          "priority": "1",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
+          "teamId": "1",
+          "teamName": "Arsenal",
+          "homeTeamId": "1",
+          "awayTeamId": "team:fulham-fc"
         },
         {
           "away": "Crystal Palace FC",
@@ -11881,158 +11885,6 @@
           "awayTeamId": "team:ipswich-town-fc"
         },
         {
-          "away": "Hull City AFC",
-          "awayBadge": "https://crests.football-data.org/322.png",
-          "awayProviderTeamId": "322",
-          "date": "2027-02-20",
-          "home": "Liverpool FC",
-          "homeBadge": "https://crests.football-data.org/64.png",
-          "homeProviderTeamId": "64",
-          "id": "560796",
-          "isCompetitionFixture": true,
-          "leagueId": "2021",
-          "league": "Premier League",
-          "round": "26",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "560796"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "TIMED",
-          "finalResult": null,
-          "time": "15:00:00",
-          "timestamp": "2027-02-20T15:00:00Z",
-          "venue": "",
-          "matchId": "footy_comp_football_data_org_560796",
-          "followedTeamNames": [],
-          "isHome": null,
-          "opponent": "",
-          "priority": "",
-          "teamBadge": "",
-          "teamId": "",
-          "teamName": "",
-          "homeTeamId": "team:liverpool-fc",
-          "awayTeamId": "team:hull-city-afc"
-        },
-        {
-          "away": "Fulham FC",
-          "awayBadge": "https://crests.football-data.org/63.png",
-          "awayProviderTeamId": "63",
-          "date": "2027-02-20",
-          "home": "Arsenal FC",
-          "homeBadge": "https://crests.football-data.org/57.png",
-          "homeProviderTeamId": "57",
-          "id": "560797",
-          "isCompetitionFixture": true,
-          "leagueId": "2021",
-          "league": "Premier League",
-          "round": "26",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "560797",
-            "iCalendar": "6a3507b354aa884ccf093b17",
-            "Arsenal.com": "6awdwjwcu3gtcod5tq1qq0aac"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "TIMED",
-          "finalResult": null,
-          "time": "15:00:00",
-          "timestamp": "2027-02-20T15:00:00Z",
-          "venue": "",
-          "matchId": "footy_72ff2e385bdb",
-          "followedTeamNames": [
-            "Arsenal"
-          ],
-          "isHome": true,
-          "opponent": "Fulham FC",
-          "priority": "1",
-          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
-          "teamId": "1",
-          "teamName": "Arsenal",
-          "homeTeamId": "1",
-          "awayTeamId": "team:fulham-fc"
-        },
-        {
-          "away": "Manchester United FC",
-          "awayBadge": "https://crests.football-data.org/66.png",
-          "awayProviderTeamId": "66",
-          "date": "2027-02-20",
-          "home": "Nottingham Forest FC",
-          "homeBadge": "https://crests.football-data.org/351.png",
-          "homeProviderTeamId": "351",
-          "id": "560798",
-          "isCompetitionFixture": true,
-          "leagueId": "2021",
-          "league": "Premier League",
-          "round": "26",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "560798"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "TIMED",
-          "finalResult": null,
-          "time": "15:00:00",
-          "timestamp": "2027-02-20T15:00:00Z",
-          "venue": "",
-          "matchId": "footy_comp_football_data_org_560798",
-          "followedTeamNames": [],
-          "isHome": null,
-          "opponent": "",
-          "priority": "",
-          "teamBadge": "",
-          "teamId": "",
-          "teamName": "",
-          "homeTeamId": "team:nottingham-forest-fc",
-          "awayTeamId": "team:manchester-united-fc"
-        },
-        {
-          "away": "Tottenham Hotspur FC",
-          "awayBadge": "https://crests.football-data.org/73.png",
-          "awayProviderTeamId": "73",
-          "date": "2027-02-20",
-          "home": "Brighton & Hove Albion FC",
-          "homeBadge": "https://crests.football-data.org/397.png",
-          "homeProviderTeamId": "397",
-          "id": "560799",
-          "isCompetitionFixture": true,
-          "leagueId": "2021",
-          "league": "Premier League",
-          "round": "26",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "560799"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "TIMED",
-          "finalResult": null,
-          "time": "15:00:00",
-          "timestamp": "2027-02-20T15:00:00Z",
-          "venue": "",
-          "matchId": "footy_comp_football_data_org_560799",
-          "followedTeamNames": [],
-          "isHome": null,
-          "opponent": "",
-          "priority": "",
-          "teamBadge": "",
-          "teamId": "",
-          "teamName": "",
-          "homeTeamId": "team:brighton-and-hove-albion-fc",
-          "awayTeamId": "team:tottenham-hotspur-fc"
-        },
-        {
           "away": "Everton FC",
           "awayBadge": "https://crests.football-data.org/62.png",
           "awayProviderTeamId": "62",
@@ -12107,6 +11959,228 @@
           "awayTeamId": "team:aston-villa-fc"
         },
         {
+          "away": "Newcastle United FC",
+          "awayBadge": "https://crests.football-data.org/67.png",
+          "awayProviderTeamId": "67",
+          "date": "2027-02-20",
+          "home": "Manchester City FC",
+          "homeBadge": "https://crests.football-data.org/65.png",
+          "homeProviderTeamId": "65",
+          "id": "560792",
+          "isCompetitionFixture": true,
+          "leagueId": "2021",
+          "league": "Premier League",
+          "round": "26",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "560792"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "17:30:00",
+          "timestamp": "2027-02-20T17:30:00Z",
+          "venue": "",
+          "matchId": "footy_comp_football_data_org_560792",
+          "followedTeamNames": [],
+          "isHome": null,
+          "opponent": "",
+          "priority": "",
+          "teamBadge": "",
+          "teamId": "",
+          "teamName": "",
+          "homeTeamId": "team:manchester-city-fc",
+          "awayTeamId": "team:newcastle-united-fc"
+        },
+        {
+          "away": "Hull City AFC",
+          "awayBadge": "https://crests.football-data.org/322.png",
+          "awayProviderTeamId": "322",
+          "date": "2027-02-21",
+          "home": "Liverpool FC",
+          "homeBadge": "https://crests.football-data.org/64.png",
+          "homeProviderTeamId": "64",
+          "id": "560796",
+          "isCompetitionFixture": true,
+          "leagueId": "2021",
+          "league": "Premier League",
+          "round": "26",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "560796"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "14:00:00",
+          "timestamp": "2027-02-21T14:00:00Z",
+          "venue": "",
+          "matchId": "footy_comp_football_data_org_560796",
+          "followedTeamNames": [],
+          "isHome": null,
+          "opponent": "",
+          "priority": "",
+          "teamBadge": "",
+          "teamId": "",
+          "teamName": "",
+          "homeTeamId": "team:liverpool-fc",
+          "awayTeamId": "team:hull-city-afc"
+        },
+        {
+          "away": "Manchester United FC",
+          "awayBadge": "https://crests.football-data.org/66.png",
+          "awayProviderTeamId": "66",
+          "date": "2027-02-21",
+          "home": "Nottingham Forest FC",
+          "homeBadge": "https://crests.football-data.org/351.png",
+          "homeProviderTeamId": "351",
+          "id": "560798",
+          "isCompetitionFixture": true,
+          "leagueId": "2021",
+          "league": "Premier League",
+          "round": "26",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "560798"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "16:30:00",
+          "timestamp": "2027-02-21T16:30:00Z",
+          "venue": "",
+          "matchId": "footy_comp_football_data_org_560798",
+          "followedTeamNames": [],
+          "isHome": null,
+          "opponent": "",
+          "priority": "",
+          "teamBadge": "",
+          "teamId": "",
+          "teamName": "",
+          "homeTeamId": "team:nottingham-forest-fc",
+          "awayTeamId": "team:manchester-united-fc"
+        },
+        {
+          "away": "Tottenham Hotspur FC",
+          "awayBadge": "https://crests.football-data.org/73.png",
+          "awayProviderTeamId": "73",
+          "date": "2027-02-22",
+          "home": "Brighton & Hove Albion FC",
+          "homeBadge": "https://crests.football-data.org/397.png",
+          "homeProviderTeamId": "397",
+          "id": "560799",
+          "isCompetitionFixture": true,
+          "leagueId": "2021",
+          "league": "Premier League",
+          "round": "26",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "560799"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "20:00:00",
+          "timestamp": "2027-02-22T20:00:00Z",
+          "venue": "",
+          "matchId": "footy_comp_football_data_org_560799",
+          "followedTeamNames": [],
+          "isHome": null,
+          "opponent": "",
+          "priority": "",
+          "teamBadge": "",
+          "teamId": "",
+          "teamName": "",
+          "homeTeamId": "team:brighton-and-hove-albion-fc",
+          "awayTeamId": "team:tottenham-hotspur-fc"
+        },
+        {
+          "away": "Leeds United FC",
+          "awayBadge": "https://crests.football-data.org/341.png",
+          "awayProviderTeamId": "341",
+          "date": "2027-02-26",
+          "home": "Fulham FC",
+          "homeBadge": "https://crests.football-data.org/63.png",
+          "homeProviderTeamId": "63",
+          "id": "560807",
+          "isCompetitionFixture": true,
+          "leagueId": "2021",
+          "league": "Premier League",
+          "round": "27",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "560807"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "20:00:00",
+          "timestamp": "2027-02-26T20:00:00Z",
+          "venue": "",
+          "matchId": "footy_comp_football_data_org_560807",
+          "followedTeamNames": [],
+          "isHome": null,
+          "opponent": "",
+          "priority": "",
+          "teamBadge": "",
+          "teamId": "",
+          "teamName": "",
+          "homeTeamId": "team:fulham-fc",
+          "awayTeamId": "team:leeds-united-fc"
+        },
+        {
+          "away": "Manchester City FC",
+          "awayBadge": "https://crests.football-data.org/65.png",
+          "awayProviderTeamId": "65",
+          "date": "2027-02-27",
+          "home": "Hull City AFC",
+          "homeBadge": "https://crests.football-data.org/322.png",
+          "homeProviderTeamId": "322",
+          "id": "560811",
+          "isCompetitionFixture": true,
+          "leagueId": "2021",
+          "league": "Premier League",
+          "round": "27",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "560811"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "12:30:00",
+          "timestamp": "2027-02-27T12:30:00Z",
+          "venue": "",
+          "matchId": "footy_comp_football_data_org_560811",
+          "followedTeamNames": [],
+          "isHome": null,
+          "opponent": "",
+          "priority": "",
+          "teamBadge": "",
+          "teamId": "",
+          "teamName": "",
+          "homeTeamId": "team:hull-city-afc",
+          "awayTeamId": "team:manchester-city-fc"
+        },
+        {
           "away": "Sunderland AFC",
           "awayBadge": "https://crests.football-data.org/71.png",
           "awayProviderTeamId": "71",
@@ -12142,47 +12216,6 @@
           "teamName": "",
           "homeTeamId": "team:crystal-palace-fc",
           "awayTeamId": "team:sunderland-afc"
-        },
-        {
-          "away": "Arsenal FC",
-          "awayBadge": "https://crests.football-data.org/57.png",
-          "awayProviderTeamId": "57",
-          "date": "2027-02-27",
-          "home": "Manchester United FC",
-          "homeBadge": "https://crests.football-data.org/66.png",
-          "homeProviderTeamId": "66",
-          "id": "560803",
-          "isCompetitionFixture": true,
-          "leagueId": "2021",
-          "league": "Premier League",
-          "round": "27",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "560803",
-            "iCalendar": "6a3507b354aa8848ab04c608",
-            "Arsenal.com": "6gfw7jruiwgiiu8qrwmij6wpg"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "TIMED",
-          "finalResult": null,
-          "time": "15:00:00",
-          "timestamp": "2027-02-27T15:00:00Z",
-          "venue": "",
-          "matchId": "footy_d8cc7963d3a2",
-          "followedTeamNames": [
-            "Arsenal"
-          ],
-          "isHome": false,
-          "opponent": "Manchester United FC",
-          "priority": "1",
-          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
-          "teamId": "1",
-          "teamName": "Arsenal",
-          "homeTeamId": "team:manchester-united-fc",
-          "awayTeamId": "1"
         },
         {
           "away": "Brighton & Hove Albion FC",
@@ -12296,117 +12329,6 @@
           "awayTeamId": "team:nottingham-forest-fc"
         },
         {
-          "away": "Leeds United FC",
-          "awayBadge": "https://crests.football-data.org/341.png",
-          "awayProviderTeamId": "341",
-          "date": "2027-02-27",
-          "home": "Fulham FC",
-          "homeBadge": "https://crests.football-data.org/63.png",
-          "homeProviderTeamId": "63",
-          "id": "560807",
-          "isCompetitionFixture": true,
-          "leagueId": "2021",
-          "league": "Premier League",
-          "round": "27",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "560807"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "TIMED",
-          "finalResult": null,
-          "time": "15:00:00",
-          "timestamp": "2027-02-27T15:00:00Z",
-          "venue": "",
-          "matchId": "footy_comp_football_data_org_560807",
-          "followedTeamNames": [],
-          "isHome": null,
-          "opponent": "",
-          "priority": "",
-          "teamBadge": "",
-          "teamId": "",
-          "teamName": "",
-          "homeTeamId": "team:fulham-fc",
-          "awayTeamId": "team:leeds-united-fc"
-        },
-        {
-          "away": "Chelsea FC",
-          "awayBadge": "https://crests.football-data.org/61.png",
-          "awayProviderTeamId": "61",
-          "date": "2027-02-27",
-          "home": "Aston Villa FC",
-          "homeBadge": "https://crests.football-data.org/58.png",
-          "homeProviderTeamId": "58",
-          "id": "560808",
-          "isCompetitionFixture": true,
-          "leagueId": "2021",
-          "league": "Premier League",
-          "round": "27",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "560808"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "TIMED",
-          "finalResult": null,
-          "time": "15:00:00",
-          "timestamp": "2027-02-27T15:00:00Z",
-          "venue": "",
-          "matchId": "footy_comp_football_data_org_560808",
-          "followedTeamNames": [],
-          "isHome": null,
-          "opponent": "",
-          "priority": "",
-          "teamBadge": "",
-          "teamId": "",
-          "teamName": "",
-          "homeTeamId": "team:aston-villa-fc",
-          "awayTeamId": "team:chelsea-fc"
-        },
-        {
-          "away": "Liverpool FC",
-          "awayBadge": "https://crests.football-data.org/64.png",
-          "awayProviderTeamId": "64",
-          "date": "2027-02-27",
-          "home": "Tottenham Hotspur FC",
-          "homeBadge": "https://crests.football-data.org/73.png",
-          "homeProviderTeamId": "73",
-          "id": "560809",
-          "isCompetitionFixture": true,
-          "leagueId": "2021",
-          "league": "Premier League",
-          "round": "27",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "560809"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "TIMED",
-          "finalResult": null,
-          "time": "15:00:00",
-          "timestamp": "2027-02-27T15:00:00Z",
-          "venue": "",
-          "matchId": "footy_comp_football_data_org_560809",
-          "followedTeamNames": [],
-          "isHome": null,
-          "opponent": "",
-          "priority": "",
-          "teamBadge": "",
-          "teamId": "",
-          "teamName": "",
-          "homeTeamId": "team:tottenham-hotspur-fc",
-          "awayTeamId": "team:liverpool-fc"
-        },
-        {
           "away": "Brentford FC",
           "awayBadge": "https://crests.football-data.org/402.png",
           "awayProviderTeamId": "402",
@@ -12444,14 +12366,14 @@
           "awayTeamId": "team:brentford-fc"
         },
         {
-          "away": "Manchester City FC",
-          "awayBadge": "https://crests.football-data.org/65.png",
-          "awayProviderTeamId": "65",
+          "away": "Liverpool FC",
+          "awayBadge": "https://crests.football-data.org/64.png",
+          "awayProviderTeamId": "64",
           "date": "2027-02-27",
-          "home": "Hull City AFC",
-          "homeBadge": "https://crests.football-data.org/322.png",
-          "homeProviderTeamId": "322",
-          "id": "560811",
+          "home": "Tottenham Hotspur FC",
+          "homeBadge": "https://crests.football-data.org/73.png",
+          "homeProviderTeamId": "73",
+          "id": "560809",
           "isCompetitionFixture": true,
           "leagueId": "2021",
           "league": "Premier League",
@@ -12459,17 +12381,17 @@
           "season": "2026",
           "source": "football-data.org",
           "sourceIds": {
-            "football-data.org": "560811"
+            "football-data.org": "560809"
           },
           "sources": [
             "football-data.org"
           ],
           "status": "TIMED",
           "finalResult": null,
-          "time": "15:00:00",
-          "timestamp": "2027-02-27T15:00:00Z",
+          "time": "17:30:00",
+          "timestamp": "2027-02-27T17:30:00Z",
           "venue": "",
-          "matchId": "footy_comp_football_data_org_560811",
+          "matchId": "footy_comp_football_data_org_560809",
           "followedTeamNames": [],
           "isHome": null,
           "opponent": "",
@@ -12477,8 +12399,86 @@
           "teamBadge": "",
           "teamId": "",
           "teamName": "",
-          "homeTeamId": "team:hull-city-afc",
-          "awayTeamId": "team:manchester-city-fc"
+          "homeTeamId": "team:tottenham-hotspur-fc",
+          "awayTeamId": "team:liverpool-fc"
+        },
+        {
+          "away": "Chelsea FC",
+          "awayBadge": "https://crests.football-data.org/61.png",
+          "awayProviderTeamId": "61",
+          "date": "2027-02-28",
+          "home": "Aston Villa FC",
+          "homeBadge": "https://crests.football-data.org/58.png",
+          "homeProviderTeamId": "58",
+          "id": "560808",
+          "isCompetitionFixture": true,
+          "leagueId": "2021",
+          "league": "Premier League",
+          "round": "27",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "560808"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "14:00:00",
+          "timestamp": "2027-02-28T14:00:00Z",
+          "venue": "",
+          "matchId": "footy_comp_football_data_org_560808",
+          "followedTeamNames": [],
+          "isHome": null,
+          "opponent": "",
+          "priority": "",
+          "teamBadge": "",
+          "teamId": "",
+          "teamName": "",
+          "homeTeamId": "team:aston-villa-fc",
+          "awayTeamId": "team:chelsea-fc"
+        },
+        {
+          "away": "Arsenal FC",
+          "awayBadge": "https://crests.football-data.org/57.png",
+          "awayProviderTeamId": "57",
+          "date": "2027-02-28",
+          "home": "Manchester United FC",
+          "homeBadge": "https://crests.football-data.org/66.png",
+          "homeProviderTeamId": "66",
+          "id": "560803",
+          "isCompetitionFixture": true,
+          "leagueId": "2021",
+          "league": "Premier League",
+          "round": "27",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "560803",
+            "iCalendar": "6a3507b354aa8848ab04c608",
+            "Arsenal.com": "6gfw7jruiwgiiu8qrwmij6wpg"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "16:30:00",
+          "timestamp": "2027-02-28T16:30:00Z",
+          "venue": "",
+          "matchId": "footy_d8cc7963d3a2",
+          "followedTeamNames": [
+            "Arsenal"
+          ],
+          "isHome": false,
+          "opponent": "Manchester United FC",
+          "priority": "1",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
+          "teamId": "1",
+          "teamName": "Arsenal",
+          "homeTeamId": "team:manchester-united-fc",
+          "awayTeamId": "1"
         },
         {
           "away": "Newcastle United FC",
@@ -16598,15 +16598,15 @@
       "notes": [
         "Loaded the full Premier League 2026 schedule (380 matches)."
       ],
-      "previousUpdatedAt": "2026-12-21T19:51:31.795Z",
+      "previousUpdatedAt": "2026-12-22T17:36:34.638Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-22T17:36:34.638Z"
+      "updatedAt": "2026-12-23T17:25:55.316Z"
     },
     {
-      "attemptedAt": "2026-12-22T17:42:38.870Z",
+      "attemptedAt": "2026-12-23T17:31:59.546Z",
       "competition": {
         "category": "",
         "code": "ELC",
@@ -17393,15 +17393,15 @@
       "notes": [
         "Loaded all 15 currently published EFL Cup matches from TheSportsDB."
       ],
-      "previousUpdatedAt": "2026-12-21T19:51:31.795Z",
+      "previousUpdatedAt": "2026-12-22T17:36:34.638Z",
       "sources": [
         "TheSportsDB"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-22T17:36:34.638Z"
+      "updatedAt": "2026-12-23T17:25:55.316Z"
     },
     {
-      "attemptedAt": "2026-12-22T17:42:19.814Z",
+      "attemptedAt": "2026-12-23T17:31:40.637Z",
       "competition": {
         "code": "CL",
         "followedTeamNames": [
@@ -24275,15 +24275,15 @@
       "notes": [
         "Loaded the full UEFA Champions League 2026 schedule (144 matches)."
       ],
-      "previousUpdatedAt": "2026-12-21T19:51:31.795Z",
+      "previousUpdatedAt": "2026-12-22T17:36:34.638Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-22T17:36:34.638Z"
+      "updatedAt": "2026-12-23T17:25:55.316Z"
     },
     {
-      "attemptedAt": "2026-12-22T17:42:26.870Z",
+      "attemptedAt": "2026-12-23T17:31:47.307Z",
       "competition": {
         "code": "PD",
         "followedTeamNames": [
@@ -30514,9 +30514,7 @@
           "season": "2026",
           "source": "football-data.org",
           "sourceIds": {
-            "football-data.org": "564749",
-            "iCalendar": "6a4455e954aa8848aa0baace",
-            "TheSportsDB": "2506289"
+            "football-data.org": "564749"
           },
           "sources": [
             "football-data.org"
@@ -30529,7 +30527,7 @@
           "time": "13:00:00",
           "timestamp": "2026-11-22T13:00:00Z",
           "venue": "",
-          "matchId": "footy_b1afd3ced3ef",
+          "matchId": "footy_comp_football_data_org_564749",
           "followedTeamNames": [
             "Barcelona"
           ],
@@ -40701,15 +40699,15 @@
       "notes": [
         "Loaded the full Primera Division 2026 schedule (380 matches)."
       ],
-      "previousUpdatedAt": "2026-12-21T19:51:31.795Z",
+      "previousUpdatedAt": "2026-12-22T17:36:34.638Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-22T17:36:34.638Z"
+      "updatedAt": "2026-12-23T17:25:55.316Z"
     },
     {
-      "attemptedAt": "2026-12-22T17:42:33.510Z",
+      "attemptedAt": "2026-12-23T17:31:53.984Z",
       "competition": {
         "code": "ELC",
         "followedTeamNames": [
@@ -64978,15 +64976,15 @@
       "notes": [
         "Loaded the full Championship 2026 schedule (552 matches)."
       ],
-      "previousUpdatedAt": "2026-12-21T19:51:31.795Z",
+      "previousUpdatedAt": "2026-12-22T17:36:34.638Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-22T17:36:34.638Z"
+      "updatedAt": "2026-12-23T17:25:55.316Z"
     },
     {
-      "attemptedAt": "2026-12-22T17:42:45.622Z",
+      "attemptedAt": "2026-12-23T17:32:06.008Z",
       "competition": {
         "category": "",
         "code": "SDE",
@@ -65091,15 +65089,15 @@
       "notes": [
         "Loaded all 2 currently published Supercopa de España matches from TheSportsDB."
       ],
-      "previousUpdatedAt": "2026-12-21T19:51:31.795Z",
+      "previousUpdatedAt": "2026-12-22T17:36:34.638Z",
       "sources": [
         "TheSportsDB"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-22T17:36:34.638Z"
+      "updatedAt": "2026-12-23T17:25:55.316Z"
     },
     {
-      "attemptedAt": "2026-12-22T17:42:45.625Z",
+      "attemptedAt": "2026-12-23T17:32:06.010Z",
       "competition": {
         "category": "international",
         "code": "INT-FRIENDLY",
@@ -65564,16 +65562,16 @@
       "notes": [
         "Preserved 10 USMNT and USWNT international friendlies."
       ],
-      "previousUpdatedAt": "2026-12-21T19:51:31.795Z",
+      "previousUpdatedAt": "2026-12-22T17:36:34.638Z",
       "sources": [
         "TheSportsDB",
         "U.S. Soccer"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-22T17:36:34.638Z"
+      "updatedAt": "2026-12-23T17:25:55.316Z"
     },
     {
-      "attemptedAt": "2026-12-22T17:42:45.625Z",
+      "attemptedAt": "2026-12-23T17:32:06.010Z",
       "competition": {
         "category": "international",
         "code": "UNL",
@@ -70897,15 +70895,15 @@
       "notes": [
         "Loaded all 156 published UEFA Nations League matches from UEFA.com."
       ],
-      "previousUpdatedAt": "2026-12-21T19:51:31.795Z",
+      "previousUpdatedAt": "2026-12-22T17:36:34.638Z",
       "sources": [
         "UEFA.com"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-22T17:36:34.638Z"
+      "updatedAt": "2026-12-23T17:25:55.316Z"
     },
     {
-      "attemptedAt": "2026-12-22T17:42:58.466Z",
+      "attemptedAt": "2026-12-23T17:32:19.048Z",
       "competition": {
         "code": "MLS",
         "followedTeamNames": [
@@ -78332,12 +78330,12 @@
       "notes": [
         "Loaded the full available MLS schedule (210 matches)."
       ],
-      "previousUpdatedAt": "2026-12-21T19:51:31.795Z",
+      "previousUpdatedAt": "2026-12-22T17:36:34.638Z",
       "sources": [
         "iCalendar"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-22T17:36:34.638Z"
+      "updatedAt": "2026-12-23T17:25:55.316Z"
     }
   ],
   "teamCatalog": [
@@ -82955,9 +82953,9 @@
   ],
   "teamSchedules": [
     {
-      "attemptedAt": "2026-12-22T17:36:34.638Z",
-      "updatedAt": "2026-12-22T17:36:34.638Z",
-      "previousUpdatedAt": "2026-12-21T19:51:31.795Z",
+      "attemptedAt": "2026-12-23T17:25:55.316Z",
+      "updatedAt": "2026-12-23T17:25:55.316Z",
+      "previousUpdatedAt": "2026-12-22T17:36:34.638Z",
       "status": "updated",
       "team": {
         "badge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
@@ -84729,11 +84727,9 @@
         {
           "away": "Liverpool FC",
           "awayBadge": "",
-          "awayProviderTeamId": "64",
-          "date": "2027-02-06",
+          "date": "2027-02-07",
           "home": "Arsenal FC",
           "homeBadge": "",
-          "homeProviderTeamId": "57",
           "id": "560772",
           "leagueId": "2021",
           "isHome": true,
@@ -84742,7 +84738,7 @@
           "priority": "1",
           "round": "24",
           "season": "2026",
-          "source": "football-data.org + iCalendar + Arsenal.com",
+          "source": "football-data.org + Arsenal.com + iCalendar",
           "sourceIds": {
             "iCalendar": "6a3507b354aa8848ab04c604",
             "Arsenal.com": "63nj2mo931v0gvj9e8fov2rdg",
@@ -84750,20 +84746,22 @@
           },
           "sources": [
             "football-data.org",
-            "iCalendar",
-            "Arsenal.com"
+            "Arsenal.com",
+            "iCalendar"
           ],
-          "sourceDetail": "calendar-feed",
+          "sourceDetail": "monthly-graphql",
           "status": "TIMED",
-          "finalResult": null,
           "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
           "teamId": "1",
           "teamName": "Arsenal",
-          "time": "15:00:00",
-          "timestamp": "2027-02-06T15:00:00Z",
-          "venue": "Emirates Stadium, London",
+          "time": "16:30:00",
+          "timestamp": "2027-02-07T16:30:00Z",
+          "venue": "Emirates Stadium",
           "isFriendly": false,
           "matchId": "footy_ac01d8fd9fcf",
+          "awayProviderTeamId": "64",
+          "homeProviderTeamId": "57",
+          "finalResult": null,
           "lastSeen": "",
           "homeTeamId": "1",
           "awayTeamId": "team:liverpool-fc"
@@ -84771,11 +84769,9 @@
         {
           "away": "Arsenal FC",
           "awayBadge": "",
-          "awayProviderTeamId": "57",
-          "date": "2027-02-10",
+          "date": "2027-02-11",
           "home": "Ipswich Town FC",
           "homeBadge": "",
-          "homeProviderTeamId": "349",
           "id": "560791",
           "leagueId": "2021",
           "isHome": false,
@@ -84784,7 +84780,7 @@
           "priority": "1",
           "round": "25",
           "season": "2026",
-          "source": "football-data.org + iCalendar + Arsenal.com",
+          "source": "football-data.org + Arsenal.com + iCalendar",
           "sourceIds": {
             "iCalendar": "6a3507b354aa884cc83aa4bb",
             "Arsenal.com": "696bj8gr0c5tywtidoqy0u0ic",
@@ -84792,20 +84788,22 @@
           },
           "sources": [
             "football-data.org",
-            "iCalendar",
-            "Arsenal.com"
+            "Arsenal.com",
+            "iCalendar"
           ],
-          "sourceDetail": "calendar-feed",
+          "sourceDetail": "monthly-graphql",
           "status": "TIMED",
-          "finalResult": null,
           "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
           "teamId": "1",
           "teamName": "Arsenal",
           "time": "20:00:00",
-          "timestamp": "2027-02-10T20:00:00Z",
-          "venue": "Portman Road, Ipswich",
+          "timestamp": "2027-02-11T20:00:00Z",
+          "venue": "Portman Road",
           "isFriendly": false,
           "matchId": "footy_7245e74fda4c",
+          "awayProviderTeamId": "57",
+          "homeProviderTeamId": "349",
+          "finalResult": null,
           "lastSeen": "",
           "homeTeamId": "team:ipswich-town-fc",
           "awayTeamId": "1"
@@ -84840,8 +84838,8 @@
           "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
           "teamId": "1",
           "teamName": "Arsenal",
-          "time": "15:00:00",
-          "timestamp": "2027-02-20T15:00:00Z",
+          "time": "12:30:00",
+          "timestamp": "2027-02-20T12:30:00Z",
           "venue": "Emirates Stadium",
           "awayProviderTeamId": "63",
           "homeProviderTeamId": "57",
@@ -84855,11 +84853,9 @@
         {
           "away": "Arsenal FC",
           "awayBadge": "",
-          "awayProviderTeamId": "57",
-          "date": "2027-02-27",
+          "date": "2027-02-28",
           "home": "Manchester United FC",
           "homeBadge": "",
-          "homeProviderTeamId": "66",
           "id": "560803",
           "leagueId": "2021",
           "isHome": false,
@@ -84868,7 +84864,7 @@
           "priority": "1",
           "round": "27",
           "season": "2026",
-          "source": "football-data.org + iCalendar + Arsenal.com",
+          "source": "football-data.org + Arsenal.com + iCalendar",
           "sourceIds": {
             "iCalendar": "6a3507b354aa8848ab04c608",
             "Arsenal.com": "6gfw7jruiwgiiu8qrwmij6wpg",
@@ -84876,20 +84872,22 @@
           },
           "sources": [
             "football-data.org",
-            "iCalendar",
-            "Arsenal.com"
+            "Arsenal.com",
+            "iCalendar"
           ],
-          "sourceDetail": "calendar-feed",
+          "sourceDetail": "monthly-graphql",
           "status": "TIMED",
-          "finalResult": null,
           "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
           "teamId": "1",
           "teamName": "Arsenal",
-          "time": "15:00:00",
-          "timestamp": "2027-02-27T15:00:00Z",
-          "venue": "Old Trafford, Manchester",
+          "time": "16:30:00",
+          "timestamp": "2027-02-28T16:30:00Z",
+          "venue": "Old Trafford",
           "isFriendly": false,
           "matchId": "footy_d8cc7963d3a2",
+          "awayProviderTeamId": "57",
+          "homeProviderTeamId": "66",
+          "finalResult": null,
           "lastSeen": "",
           "homeTeamId": "team:manchester-united-fc",
           "awayTeamId": "1"
@@ -85358,19 +85356,19 @@
         }
       ],
       "notes": [
-        "Loaded 31 all-status matches from 2026-11-22 through 2027-12-22.",
+        "Loaded 31 all-status matches from 2026-11-23 through 2027-12-23.",
         "Running competitions: Premier League (PL), Football League Cup (FLC), UEFA Champions League (CL).",
         "Loaded 1 TheSportsDB team-upcoming matches and 0 league-season matches.",
         "Loaded 32 Arsenal.com fixtures from monthly GraphQL windows.",
-        "Loaded 28 iCalendar fixtures from 2026-07-01 through 2027-12-22.",
+        "Loaded 28 iCalendar fixtures from 2026-07-01 through 2027-12-23.",
         "Preserved 22 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-22T17:36:34.638Z",
-      "updatedAt": "2026-12-22T17:36:34.638Z",
-      "previousUpdatedAt": "2026-12-21T19:51:31.795Z",
+      "attemptedAt": "2026-12-23T17:25:55.316Z",
+      "updatedAt": "2026-12-23T17:25:55.316Z",
+      "previousUpdatedAt": "2026-12-22T17:36:34.638Z",
       "status": "updated",
       "team": {
         "badge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
@@ -87736,18 +87734,18 @@
         }
       ],
       "notes": [
-        "Loaded 30 all-status matches from 2026-11-22 through 2027-12-22.",
+        "Loaded 29 all-status matches from 2026-11-23 through 2027-12-23.",
         "Running competitions: Primera Division (PD), UEFA Champions League (CL).",
         "Loaded 1 TheSportsDB team-upcoming matches and 1 league-season matches.",
-        "Loaded 28 iCalendar fixtures from 2026-07-01 through 2027-12-22.",
-        "Preserved 22 registered fixtures that were not returned by providers this run."
+        "Loaded 28 iCalendar fixtures from 2026-07-01 through 2027-12-23.",
+        "Preserved 23 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-22T17:36:34.638Z",
-      "updatedAt": "2026-12-22T17:36:34.638Z",
-      "previousUpdatedAt": "2026-12-21T19:51:31.795Z",
+      "attemptedAt": "2026-12-23T17:25:55.316Z",
+      "updatedAt": "2026-12-23T17:25:55.316Z",
+      "previousUpdatedAt": "2026-12-22T17:36:34.638Z",
       "status": "updated",
       "team": {
         "badge": "https://r2.thesportsdb.com/images/media/team/badge/ezpymt1675092551.png",
@@ -89900,18 +89898,18 @@
         }
       ],
       "notes": [
-        "Loaded 30 all-status matches from 2026-11-22 through 2027-12-22.",
+        "Loaded 30 all-status matches from 2026-11-23 through 2027-12-23.",
         "Running competitions: Championship (ELC), Football League Cup (FLC).",
         "Loaded 1 TheSportsDB team-upcoming matches and 0 league-season matches.",
-        "Loaded 28 iCalendar fixtures from 2026-07-01 through 2027-12-22.",
+        "Loaded 28 iCalendar fixtures from 2026-07-01 through 2027-12-23.",
         "Preserved 20 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-22T17:36:34.638Z",
-      "updatedAt": "2026-12-22T17:36:34.638Z",
-      "previousUpdatedAt": "2026-12-21T19:51:31.795Z",
+      "attemptedAt": "2026-12-23T17:25:55.316Z",
+      "updatedAt": "2026-12-23T17:25:55.316Z",
+      "previousUpdatedAt": "2026-12-22T17:36:34.638Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/usmnt.svg",
@@ -90196,9 +90194,9 @@
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-22T17:36:34.638Z",
-      "updatedAt": "2026-12-22T17:36:34.638Z",
-      "previousUpdatedAt": "2026-12-21T19:51:31.795Z",
+      "attemptedAt": "2026-12-23T17:25:55.316Z",
+      "updatedAt": "2026-12-23T17:25:55.316Z",
+      "previousUpdatedAt": "2026-12-22T17:36:34.638Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/uswnt.svg",
@@ -90774,9 +90772,9 @@
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-22T17:36:34.638Z",
-      "updatedAt": "2026-12-22T17:36:34.638Z",
-      "previousUpdatedAt": "2026-12-21T19:51:31.795Z",
+      "attemptedAt": "2026-12-23T17:25:55.316Z",
+      "updatedAt": "2026-12-23T17:25:55.316Z",
+      "previousUpdatedAt": "2026-12-22T17:36:34.638Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/charlotte-fc.svg",
@@ -92540,15 +92538,15 @@
       "notes": [
         "Skipped football-data.org; no provider team ID configured.",
         "Skipped TheSportsDB; no SportDB Team ID configured.",
-        "Loaded 14 iCalendar fixtures from 2026-01-01 through 2027-12-22.",
+        "Loaded 14 iCalendar fixtures from 2026-01-01 through 2027-12-23.",
         "Preserved 34 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-22T17:36:34.638Z",
-      "updatedAt": "2026-12-22T17:36:34.638Z",
-      "previousUpdatedAt": "2026-12-21T19:51:31.795Z",
+      "attemptedAt": "2026-12-23T17:25:55.316Z",
+      "updatedAt": "2026-12-23T17:25:55.316Z",
+      "previousUpdatedAt": "2026-12-22T17:36:34.638Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/inter-miami-cf.webp",
@@ -94128,7 +94126,7 @@
       "notes": [
         "Skipped football-data.org; no provider team ID configured.",
         "Skipped TheSportsDB; no SportDB Team ID configured.",
-        "Loaded 14 iCalendar fixtures from 2026-01-01 through 2027-12-22.",
+        "Loaded 14 iCalendar fixtures from 2026-01-01 through 2027-12-23.",
         "Preserved 28 registered fixtures that were not returned by providers this run."
       ],
       "errors": []

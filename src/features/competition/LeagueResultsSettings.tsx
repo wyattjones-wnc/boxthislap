@@ -1,3 +1,4 @@
+import { FloatingField } from "../../components/FloatingField/FloatingField";
 import styles from "./LeagueResultsSettings.module.css";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -5,6 +6,7 @@ import { useAppState } from "../../app/providers";
 import {
   resultLeagues,
   type League,
+  type VisibilityKey,
   type Settings,
   channel,
   request,
@@ -15,6 +17,7 @@ export function LeagueResultsSettings() {
   const query = useSettings();
   const client = useQueryClient();
   const [draft, setDraft] = useState<Settings>();
+  const [year, setYear] = useState("2026");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   if (!session?.isAdmin && !session?.manager?.isAdmin) return null;
@@ -48,26 +51,71 @@ export function LeagueResultsSettings() {
           }}
         >
           <fieldset disabled={!settings || query.isError || busy || !isOnline}>
-            {Object.entries(resultLeagues).map(([id, label]) => (
-              <label className={`toggle-control ${styles.row}`} key={id}>
-                <span>{label}</span>
-                <input
-                  type="checkbox"
-                  aria-label={`Show ${label} results`}
-                  checked={settings?.visibility[id as League] !== false}
-                  onChange={(event) => {
-                    if (settings)
-                      setDraft({
-                        ...settings,
-                        visibility: {
-                          ...settings.visibility,
-                          [id]: event.target.checked,
-                        },
-                      });
-                  }}
-                />
-              </label>
-            ))}
+            <FloatingField label="Year">
+              <select
+                aria-label="Year"
+                value={year}
+                onChange={(event) => setYear(event.target.value)}
+              >
+                <option value="all">All years</option>
+                {[
+                  ...new Set(
+                    Object.values(resultLeagues).map((label) =>
+                      label.slice(-4),
+                    ),
+                  ),
+                ]
+                  .sort()
+                  .reverse()
+                  .map((value) => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ))}
+              </select>
+            </FloatingField>
+            {Object.entries(resultLeagues)
+              .filter(([, label]) => year === "all" || label.endsWith(year))
+              .map(([id, label]) => (
+                <div key={id} className={styles.league}>
+                  <h3>{label}</h3>
+                  {(["results", "awards"] as const).map((kind) => {
+                    const key = (
+                      kind === "awards" ? `${id}-awards` : id
+                    ) as VisibilityKey;
+                    const checked =
+                      kind === "awards"
+                        ? (settings.visibility[key] ?? label.slice(-4) < "2026")
+                        : settings.visibility[id as League] !== false;
+                    return (
+                      <label
+                        className={`toggle-control ${styles.row}`}
+                        key={kind}
+                      >
+                        <span>
+                          {kind === "awards"
+                            ? "Winners and trophies"
+                            : "Results"}
+                        </span>
+                        <input
+                          type="checkbox"
+                          aria-label={`Show ${label} ${kind === "awards" ? "winners and trophies" : "results"}`}
+                          checked={checked}
+                          onChange={(event) =>
+                            setDraft({
+                              ...settings,
+                              visibility: {
+                                ...settings.visibility,
+                                [key]: event.target.checked,
+                              },
+                            })
+                          }
+                        />
+                      </label>
+                    );
+                  })}
+                </div>
+              ))}
           </fieldset>
           <div className={styles.actions}>
             <button

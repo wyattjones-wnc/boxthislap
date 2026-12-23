@@ -1,3 +1,4 @@
+import { isLeagueAwardVisible } from "./modules/leagueAwardVisibility.js";
 import { normalizeFantasyOfficeArchive } from "./modules/fantasyOfficeArchive.js";
 import { isAppOnline } from "./modules/connectivity.js";
 import { bundledRankingImages, clearSharedRankingImages, loadSharedRankingImages, sharedRankingImages } from './modules/rankingImages.js';
@@ -17148,6 +17149,7 @@ function getFormulaOneAwardStandingsFilter(year) {
 
 function getResolvedAwards() {
   return AWARD_DEFINITIONS
+    .filter(isLeagueAwardVisible)
     .map((definition) => resolveAward(definition))
     .filter(Boolean);
 }
@@ -22328,3 +22330,19 @@ function escapeHtml(value) {
 function formatDataName(value) {
   return escapeHtml(value).replaceAll("\n", "<br>");
 }
+
+window.addEventListener("league-awards-visibility", () => {
+  runPortalRender("league awards visibility", renderLeagueAwards);
+  runPortalRender("manager awards visibility", () => renderManagerAwards(siteData.managerSession?.managerId));
+  runPortalRender("standings awards visibility", renderFilteredStandings);
+  runPortalRender("manager summary awards visibility", () => renderManagerSummary(siteData.managerSession?.managerId));
+  for (const year of ["2025", "2026"]) {
+    runPortalRender("Fantasy Critic awards visibility", () => renderFantasyCriticPage(year));
+  }
+  for (const year of ["2024", "2025", "2026"]) {
+    runPortalRender("Formula 1 awards visibility", () => renderFormulaOneResults(year));
+  }
+  for (const year of [2025, 2026]) {
+    runPortalRender("Fantasy Office awards visibility", () => renderFantasyOfficeResults(year, siteData[`fantasyOffice${year}`]?.results || []));
+  }
+});

@@ -1,4 +1,5 @@
-import { type ReactNode } from "react";
+import { setLeagueAwardVisibility } from "../../../modules/leagueAwardVisibility.js";
+import { useEffect, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAppState } from "../../app/providers";
 import { RANKINGS_ENDPOINT } from "../../../modules/siteConfig.js";
@@ -14,8 +15,9 @@ export const resultLeagues = {
   "fantasy-office-2026": "Fantasy Office 2026",
 };
 export type League = keyof typeof resultLeagues;
+export type VisibilityKey = League | `${League}-awards`;
 export interface Settings {
-  visibility: Partial<Record<League, boolean>>;
+  visibility: Partial<Record<VisibilityKey, boolean>>;
   revision: number;
 }
 export const channel = location.pathname.split("/").includes("dev")
@@ -55,13 +57,17 @@ export async function request(body?: Settings): Promise<Settings> {
   return data;
 }
 export function useSettings() {
-  return useQuery({
+  const query = useQuery({
     queryKey: ["league-results", channel],
     queryFn: () => request(),
     retry: false,
     staleTime: 0,
     refetchOnWindowFocus: true,
   });
+  useEffect(() => {
+    setLeagueAwardVisibility(query.isSuccess ? query.data.visibility : null);
+  }, [query.isSuccess, query.data]);
+  return query;
 }
 export function LeagueResultsGate({
   league,

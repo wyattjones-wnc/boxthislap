@@ -69,6 +69,8 @@ test("results visibility is independent, reversible, channel scoped and revision
   const visibility = {
     "fantasy-critic-2026": false,
     "fantasy-office-2026": true,
+    "fantasy-critic-2026-awards": false,
+    "fantasy-office-2026-awards": true,
   };
   await call("PUT", { visibility, expectedRevision: 0 }, "6", true);
   assert.deepEqual((await call()).visibility, visibility);
@@ -78,8 +80,10 @@ test("results visibility is independent, reversible, channel scoped and revision
     { status: 409 },
   );
   visibility["fantasy-critic-2026"] = true;
+  visibility["fantasy-critic-2026-awards"] = true;
   await call("PUT", { visibility, expectedRevision: 1 }, "6", true);
   assert.equal((await call()).visibility["fantasy-critic-2026"], true);
+  assert.equal((await call()).visibility["fantasy-critic-2026-awards"], true);
 });
 test("only admins may write and invalid settings are rejected", async (t) => {
   const { call } = setup(t);
@@ -87,7 +91,13 @@ test("only admins may write and invalid settings are rejected", async (t) => {
   await assert.rejects(call("PUT", body, null, true), { status: 401 });
   await assert.rejects(call("PUT", body, "2", true), { status: 403 });
   await assert.rejects(call("PUT", body), { status: 405 });
-  for (const visibility of [[], { other: true }, { "world-cup": "false" }]) {
+  for (const visibility of [
+    [],
+    { other: true },
+    { "world-cup": "false" },
+    { "other-awards": true },
+    { "world-cup-awards": "true" },
+  ]) {
     await assert.rejects(call("PUT", { ...body, visibility }, "6", true), {
       status: 400,
     });

@@ -87,3 +87,57 @@ it("shows an unavailable-service message and retry without guessed switches", as
   expect(screen.queryByRole("checkbox")).toBeNull();
   expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
 });
+
+it("filters settings by year and preserves trophy edits across years", async () => {
+  const writes = setup(true);
+  const user = userEvent.setup();
+  const trophy = await screen.findByRole("checkbox", {
+    name: "Show Fantasy Critic 2026 winners and trophies",
+  });
+  expect((trophy as HTMLInputElement).checked).toBe(false);
+  expect(
+    screen.queryByRole("checkbox", { name: "Show Formula 1 2024 results" }),
+  ).toBeNull();
+  await user.click(trophy);
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Year" }),
+    "2025",
+  );
+  expect(
+    screen.queryByRole("checkbox", {
+      name: "Show Fantasy Critic 2026 results",
+    }),
+  ).toBeNull();
+  expect(
+    (
+      screen.getByRole("checkbox", {
+        name: "Show Fantasy Critic 2025 winners and trophies",
+      }) as HTMLInputElement
+    ).checked,
+  ).toBe(true);
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Year" }),
+    "all",
+  );
+  expect(
+    (
+      screen.getByRole("checkbox", {
+        name: "Show Fantasy Critic 2026 winners and trophies",
+      }) as HTMLInputElement
+    ).checked,
+  ).toBe(true);
+  await user.click(
+    screen.getByRole("button", { name: "Save results visibility" }),
+  );
+  await waitFor(() =>
+    expect(writes).toEqual([
+      {
+        visibility: {
+          "fantasy-critic-2026": false,
+          "fantasy-critic-2026-awards": true,
+        },
+        expectedRevision: 1,
+      },
+    ]),
+  );
+});

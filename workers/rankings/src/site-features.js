@@ -116,6 +116,7 @@ export async function handleSiteFeaturesRequest({
       "fantasy-office-2025",
       "fantasy-office-2026",
     ]);
+    for (const id of [...ids]) ids.add(`${id}-awards`);
     if (
       !body?.visibility ||
       typeof body.visibility !== "object" ||

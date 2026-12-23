@@ -32,7 +32,7 @@
     "test:fantasy-office": "node --test scripts/fantasy-office-sources.test.mjs scripts/import-fantasy-office-2026.test.mjs workers/fantasy-office/test/*.test.mjs",
     "test:youtube": "node --test workers/youtube-inbox/test/*.test.mjs",
     "test:offline": "node --test modules/connectivity.test.mjs modules/offline.test.mjs modules/offline-shell.test.mjs",
-    "test:unit": "npm run test:offline && node --test tests/app-resume.test.mjs && npm run test:react && npm run test:collectibles && npm run test:merchandise && npm run test:footy-following && npm run test:rankings && npm run test:next-items && npm run test:next-filters && npm run test:footy-rosters && npm run test:footy-media && npm run test:formula-one && npm run test:fantasy-office && npm run test:youtube && npm run test:psn && npm run test:images && npm run test:league-drafts && npm run test:cloud-usage",
+    "test:unit": "npm run test:offline && node --test tests/app-resume.test.mjs && npm run test:react && npm run test:collectibles && npm run test:merchandise && npm run test:footy-following && npm run test:rankings && npm run test:next-items && npm run test:next-filters && npm run test:footy-rosters && npm run test:footy-media && npm run test:formula-one && npm run test:fantasy-office && npm run test:youtube && npm run test:psn && npm run test:images && npm run test:league-drafts && npm run test:cloud-usage && npm run test:league-awards",
     "test:merchandise": "node --test scripts/merchandise/*.test.mjs scripts/update-merchandise-data.test.mjs workers/merchandise/test/*.test.mjs",
     "test:react": "vitest run src",
     "test:rankings": "node --test workers/rankings/test/*.test.mjs",
@@ -45,7 +45,8 @@
     "test:league-drafts": "node --test workers/league-drafts/test/*.test.mjs workers/footy-push/test/*.test.mjs",
     "check:league-drafts": "wrangler deploy --dry-run --config workers/league-drafts/wrangler.toml --outdir .tmp/league-drafts-dry-run",
     "dev:league-drafts": "wrangler dev --local --config workers/league-drafts/wrangler.toml --port 8787",
-    "test:cloud-usage": "node --test scripts/cloud-usage/*.test.mjs workers/footy-notes/test/cloud-usage.test.mjs"
+    "test:cloud-usage": "node --test scripts/cloud-usage/*.test.mjs workers/footy-notes/test/cloud-usage.test.mjs",
+    "test:league-awards": "node --test modules/leagueAwardVisibility.test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

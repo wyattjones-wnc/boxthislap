@@ -33,6 +33,16 @@ export const MERCHANDISE_ENDPOINT =
   "https://box-this-lap-merchandise.boxthislap.workers.dev";
 export const AWARD_DEFINITIONS = [
   {
+    abbreviation: "FC",
+    competition: "2026 Fantasy Critic",
+    draftName: "2026 Fantasy Critic",
+    id: "fantasy-critic-2026-winner",
+    image: "assets/awards/fantasy-critic-2026.png",
+    label: "2026 Fantasy Critic Winner",
+    standings: "fantasy-critic",
+    year: "2026",
+  },
+  {
     abbreviation: "PC",
     competition: "2026 World Cup",
     draftName: "2026 World Cup Players' Championship",

@@ -403,17 +403,7 @@ export const ArchivePage = memo(function ArchivePage() {
 export const SiteFooter = memo(function SiteFooter() {
   const { isOnline } = useAppState();
   return (
-    <>
-      {isOnline && (
-        <div className="view-counter">
-          <img
-            src="https://visitor-badge.laobi.icu/badge?page_id=wyattjones-wnc.boxthislap"
-            alt="Site view count"
-            decoding="async"
-            loading="lazy"
-          />
-        </div>
-      )}
+    <div className={styles.footerInner}>
       <div className={styles.footerActions}>
         <a
           className={styles.footerProfileLink}
@@ -440,6 +430,8 @@ export const SiteFooter = memo(function SiteFooter() {
         >
           <CircleHelp aria-hidden="true" />
         </a>
+      </div>
+      <div className={styles.footerMeta}>
         <button
           className="footer-copy-link"
           type="button"
@@ -448,7 +440,17 @@ export const SiteFooter = memo(function SiteFooter() {
         >
           Copy URL
         </button>
+        {isOnline && (
+          <div className="view-counter">
+            <img
+              src="https://visitor-badge.laobi.icu/badge?page_id=wyattjones-wnc.boxthislap"
+              alt="Site view count"
+              decoding="async"
+              loading="lazy"
+            />
+          </div>
+        )}
       </div>
-    </>
+    </div>
   );
 });

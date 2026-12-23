@@ -49,11 +49,12 @@ export default function PhotomodeFeature() {
   const photoId = params.get("photo");
   const gameFilterId = params.get("game");
   const gameHome =
-    !profile &&
-    !owner &&
-    !["game", "photo", "tag", "orientation", "featured"].some((key) =>
-      params.has(key),
-    );
+    profile ||
+    (!profile &&
+      !owner &&
+      !["game", "photo", "tag", "orientation", "featured"].some((key) =>
+        params.has(key),
+      ));
   useEffect(() => setGameSearch(null), [gameFilterId]);
   useEffect(() => {
     const update = () => setParams(galleryParams());

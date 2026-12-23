@@ -2,7 +2,7 @@
 
 ## Delivered code
 
-The public header camera opens `#photomode` without login; the footer profile link opens `#profile`. The public profile shows up to six featured, non-spoiler captures. Neither route exposes existing Admin Home or PSN data. The shared header retains normal site artwork. The gallery uses compact controls, justified rows, private-first imports, and the shared contained media dialog.
+The public header camera opens `#photomode` without login; the footer profile link opens `#profile`. The public profile shows favorites and public game collections, using the same five-minute metadata cache as the gallery so it remains useful without featured photos. Opening the profile scrolls to its heading. The footer groups the profile/archive/help links separately from its visitor count and admin Copy URL control, with consistent 44 px touch targets. Neither route exposes existing Admin Home or PSN data. The shared header retains normal site artwork. The gallery uses compact controls, justified rows, private-first imports, and the shared contained media dialog.
 
 Browse supports game/tag/orientation/featured filtering, newest/oldest sorting, 36-record cursor pages, and URL restoration. Offscreen rows retain geometry while unmounting image controls; focused rows stay mounted. The viewer loads one display asset at a time, supports keyboard/swipe/zoom, resolves adjacent metadata for cold links outside page one, and respects spoilers before requesting image bytes. Opening pushes one history entry; photo navigation replaces it, and Back/Forward closes/reopens. Rich per-photo social cards remain deferred.
 

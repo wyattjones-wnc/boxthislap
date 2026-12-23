@@ -1725,3 +1725,62 @@ test("capture-date sorting defaults earliest first and offers newest first", asy
     ).toBe(true);
   }
 });
+
+for (const owner of [false, true]) {
+  test(`footer profile opens collections and formats controls for ${owner ? "admin" : "visitors"}`, async ({
+    page,
+  }, testInfo) => {
+    await setup(page, { owner });
+    await page.route("**/api/photomode/favorites", (route) =>
+      route.fulfill({ json: { photos: [] } }),
+    );
+    await page.route("https://visitor-badge.laobi.icu/**", (route) =>
+      route.fulfill({
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="18"><rect width="100" height="18" fill="#444"/><text x="5" y="13" fill="white" font-size="12">visitors 8608</text></svg>',
+      }),
+    );
+    await page.goto("/#photomode?tag=landscape");
+    const footer = page.locator(".site-footer");
+    await footer.scrollIntoViewIfNeeded();
+    await footer
+      .getByRole("link", { name: "TheMonsterManiac", exact: true })
+      .click();
+    await expect(page).toHaveURL(/#profile$/);
+    const profile = page.locator('[data-page="profile"]');
+    await expect(
+      profile.getByRole("heading", { name: "TheMonsterManiac", exact: true }),
+    ).toBeVisible();
+    await expect(
+      profile.getByText("No favorites yet", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      profile.getByRole("link", {
+        name: `Photos for ${fixture[0].game}`,
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    for (const width of [320, 375, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await footer.scrollIntoViewIfNeeded();
+      await page.screenshot({
+        path: testInfo.outputPath(`footer-${width}.png`),
+      });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      const links = await footer.locator("a").evaluateAll((elements) =>
+        elements.map((element) => {
+          const r = element.getBoundingClientRect();
+          return { height: r.height, width: r.width };
+        }),
+      );
+      expect(links.every((link) => link.height >= 44 && link.width >= 44)).toBe(
+        true,
+      );
+    }
+  });
+}

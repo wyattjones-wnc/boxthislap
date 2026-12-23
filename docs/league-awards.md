@@ -3,7 +3,10 @@
 Trophy definitions live in `modules/siteConfig.js`. Add each supplied transparent
 image under `assets/awards` and match its definition to the league's draft name.
 Awards belong to the saved **Winner Manager ID** on a completed portal draft;
-current standings do not publish a provisional winner.
+current standings do not publish a provisional winner. Before a winner is saved,
+administrators can preview the enabled Fantasy Critic trophy in its results-page
+banner, labeled **Winner pending**. This preview is never shown to other viewers
+or added to a manager's earned awards.
 
 Administrators control publication in **Account Settings → League results**.
 The year selector filters the controls while preserving unsaved edits for other

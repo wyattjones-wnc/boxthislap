@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { AWARD_DEFINITIONS } from "./siteConfig.js";
 import {
   getAwardLeague,
+  getLeagueAwardPreviews,
   isLeagueAwardVisible,
   setLeagueAwardVisibility,
 } from "./leagueAwardVisibility.js";
@@ -60,6 +61,32 @@ test("admin trophies respect audience, result visibility and session changes", (
     true,
   );
   assert.equal(isLeagueAwardVisible(critic), true);
+  setLeagueAwardVisibility(null);
+  delete globalThis.window;
+});
+
+test("unfinished trophies have an admin preview but never an invented winner", () => {
+  globalThis.window = new EventTarget();
+  const definitions = AWARD_DEFINITIONS.filter(
+    (award) => award.id === "fantasy-critic-2026-winner",
+  );
+  const settings = { "fantasy-critic-2026-awards": "admin" };
+  setLeagueAwardVisibility(settings, true);
+  const [preview] = getLeagueAwardPreviews(definitions);
+  assert.equal(preview.isPreview, true);
+  assert.equal(preview.label, "2026 Fantasy Critic Trophy");
+  assert.equal(preview.manager, undefined);
+  assert.equal(preview.image, "assets/awards/fantasy-critic-2026.png");
+  assert.deepEqual(
+    getLeagueAwardPreviews(definitions, [{ id: preview.id }]),
+    [],
+  );
+  setLeagueAwardVisibility(settings, false);
+  assert.deepEqual(getLeagueAwardPreviews(definitions), []);
+  setLeagueAwardVisibility({ "fantasy-critic-2026-awards": "public" }, false);
+  assert.deepEqual(getLeagueAwardPreviews(definitions), []);
+  setLeagueAwardVisibility({ "fantasy-critic-2026-awards": "hidden" }, true);
+  assert.deepEqual(getLeagueAwardPreviews(definitions), []);
   setLeagueAwardVisibility(null);
   delete globalThis.window;
 });

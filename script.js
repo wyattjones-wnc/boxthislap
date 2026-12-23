@@ -1,4 +1,4 @@
-import { isLeagueAwardVisible } from "./modules/leagueAwardVisibility.js";
+import { getLeagueAwardPreviews, isLeagueAwardVisible } from "./modules/leagueAwardVisibility.js";
 import { normalizeFantasyOfficeArchive } from "./modules/fantasyOfficeArchive.js";
 import { isAppOnline } from "./modules/connectivity.js";
 import { bundledRankingImages, clearSharedRankingImages, loadSharedRankingImages, sharedRankingImages } from './modules/rankingImages.js';
@@ -11482,10 +11482,13 @@ function renderFantasyCriticStanding(entry, year) {
 }
 
 function getAwardsForFantasyCriticYear(year) {
-  return getResolvedAwards().filter((award) => {
-    return award.standings === "fantasy-critic" &&
-      String(award.year || "") === String(year || "");
-  });
+  const definitions = AWARD_DEFINITIONS.filter((award) =>
+    award.standings === "fantasy-critic" && String(award.year) === String(year)
+  );
+  const awards = getResolvedAwards().filter((award) => definitions.some((definition) => definition.id === award.id));
+  return Array.isArray(siteData.portalDrafts)
+    ? [...awards, ...getLeagueAwardPreviews(definitions, awards)]
+    : awards;
 }
 
 function renderFantasyCriticGame([game, critic, points, details = {}]) {
@@ -17360,6 +17363,7 @@ function renderAwardCard(award, context = "standings-summary") {
 }
 
 function getAwardSecondaryText(award, context) {
+  if (award.isPreview) return "Winner pending";
   const managerName = award.manager?.displayName || award.manager?.name || "";
 
   if (context === "manager") {
@@ -18773,6 +18777,9 @@ function ensurePortalAwardsData() {
 
     await managersPromise;
     siteData.portalManagers ||= [...DEFAULT_PORTAL_MANAGERS];
+    for (const year of ["2025", "2026"]) {
+      runPortalRender("Fantasy Critic trophy banner", () => renderFantasyCriticPage(year));
+    }
     if (siteData.managerSession?.managerId) renderManagerAwards(siteData.managerSession.managerId);
     runPortalRender("league awards", renderLeagueAwards);
     runPortalRender("standings awards", renderStandingsAwards);

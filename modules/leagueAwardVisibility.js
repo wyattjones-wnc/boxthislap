@@ -43,3 +43,18 @@ export function isLeagueAwardVisible(definition) {
     )
   );
 }
+
+export function getLeagueAwardPreviews(definitions, earnedAwards = []) {
+  if (!administrator) return [];
+  return definitions
+    .filter(
+      (definition) =>
+        isLeagueAwardVisible(definition) &&
+        !earnedAwards.some((award) => award.id === definition.id),
+    )
+    .map((definition) => ({
+      ...definition,
+      label: definition.label.replace(/Winner$/, "Trophy"),
+      isPreview: true,
+    }));
+}

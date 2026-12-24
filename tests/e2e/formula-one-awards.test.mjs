@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("2026 year-long trophy loads with the saved winner on the results page", async ({
+test("2026 year-long and weekly trophies load with their saved winners", async ({
   page,
 }) => {
   await page.addInitScript(() =>
@@ -33,7 +33,15 @@ test("2026 year-long trophy loads with the saved winner on the results page", as
       const path = new URL(route.request().url()).pathname;
       return route.fulfill({
         json: path.includes("league-records")
-          ? { ok: true, initialized: true, records: [record], revision: 1 }
+          ? {
+              ok: true,
+              initialized: true,
+              records: [
+                record,
+                { ...record, ID: "10", Name: "2026 Formula 1 Weekly" },
+              ],
+              revision: 1,
+            }
           : path.includes("league-results")
             ? {
                 visibility: {
@@ -46,7 +54,7 @@ test("2026 year-long trophy loads with the saved winner on the results page", as
                 ok: true,
                 managers: [
                   { id: "6", name: "Wyatt" },
-                  { id: "4", name: "Jordan" },
+                  { id: "4", name: "Michael" },
                 ],
                 items: [],
                 sheets: [],
@@ -60,9 +68,9 @@ test("2026 year-long trophy loads with the saved winner on the results page", as
       contentType: "text/csv",
       body:
         gid === "0"
-          ? "ID,Manager ID,Name,Display Name,IsActive,Is Admin\n6,6,Wyatt,Wyatt,TRUE,TRUE\n4,4,Jordan,Jordan,TRUE,FALSE"
+          ? "ID,Manager ID,Name,Display Name,IsActive,Is Admin\n6,6,Wyatt,Wyatt,TRUE,TRUE\n4,4,Michael,Michael,TRUE,FALSE"
           : gid === "1819817720"
-            ? "ID,Name,League,Year,DraftCompleted,IsCompleted,Winner Manager ID,Award Image\n9,2026 Formula 1 Bets,Formula 1,2026,TRUE,TRUE,4,"
+            ? "ID,Name,League,Year,DraftCompleted,IsCompleted,Winner Manager ID,Award Image\n9,2026 Formula 1 Bets,Formula 1,2026,TRUE,TRUE,4,\n10,2026 Formula 1 Weekly,Formula 1,2026,TRUE,TRUE,4,"
             : "",
     });
   });
@@ -78,7 +86,7 @@ test("2026 year-long trophy loads with the saved winner on the results page", as
           context: "main",
           rounds: [],
           standings: [
-            { manager: "Jordan", name: "Jordan", points: 100, rank: 1 },
+            { manager: "Michael", name: "Michael", points: 100, rank: 1 },
           ],
           questions: [
             {
@@ -86,7 +94,7 @@ test("2026 year-long trophy loads with the saved winner on the results page", as
               number: 1,
               question: "Drivers champion",
               answer: "Final result",
-              bets: [{ manager: "Jordan", bet: "Driver", points: 100 }],
+              bets: [{ manager: "Michael", bet: "Driver", points: 100 }],
             },
           ],
         },
@@ -98,7 +106,26 @@ test("2026 year-long trophy loads with the saved winner on the results page", as
   const awards = page.locator("#formula-one-2026-awards");
   await expect(awards).toBeVisible();
   await expect(awards).toContainText("2026 Formula 1 Drivers' Championship");
-  await expect(awards).toContainText("Jordan");
+  await expect(awards).toContainText("Michael");
+  const weekly = awards
+    .locator(".award-card")
+    .filter({ hasText: "2026 Formula 1 Weekly Championship" });
+  await expect(weekly).toContainText("Michael");
+  const weeklyImage = weekly.locator(
+    'img[src="assets/awards/formula-one-2026-weekly-championship.png"]',
+  );
+  await expect(weeklyImage).toBeVisible();
+  await expect
+    .poll(() =>
+      weeklyImage.evaluate(
+        (element) =>
+          element instanceof HTMLImageElement &&
+          element.complete &&
+          element.naturalWidth > 0,
+      ),
+    )
+    .toBe(true);
+
   const image = awards.locator(
     'img[src="assets/awards/formula-one-2026-bets.png"]',
   );

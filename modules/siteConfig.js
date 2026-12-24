@@ -33,6 +33,16 @@ export const MERCHANDISE_ENDPOINT =
   "https://box-this-lap-merchandise.boxthislap.workers.dev";
 export const AWARD_DEFINITIONS = [
   {
+    abbreviation: "F1",
+    competition: "2026 Formula 1",
+    draftName: "2026 Formula 1 Bets",
+    id: "formula-one-2026-bets-winner",
+    image: "assets/awards/formula-one-2026-bets.png",
+    label: "2026 Formula 1 Drivers' Championship",
+    standings: "formula-one-yearly",
+    year: "2026",
+  },
+  {
     abbreviation: "FC",
     competition: "2026 Fantasy Critic",
     draftName: "2026 Fantasy Critic",

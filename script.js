@@ -18481,6 +18481,15 @@ function loadPageData(scope) {
     const dataView = view === "results"
       ? (formulaOneResultsMode[year] === "weekly" ? "weekly-results" : "questions")
       : view;
+    if (view === "results") {
+      return Promise.allSettled([
+        ensureFormulaOneData(year, dataView),
+        ensurePortalAwardsData(),
+      ]).then((results) => {
+        refreshFormulaOnePage(year);
+        return results;
+      });
+    }
     return ensureFormulaOneData(year, dataView);
   }
 

@@ -163,7 +163,12 @@ test("installed build files check the network first and reserve copies for outag
   assert.equal(await (await f.load(url)).text(), "good");
   f.context.fetch = async () =>
     new Response("server unavailable", { status: 503 });
+  const recovered = await f.load(url);
+  assert.equal(recovered.status, 200);
+  assert.equal(await recovered.text(), "good");
+  f.entries.delete(url);
   assert.equal((await f.load(url)).status, 503);
+  f.entries.set(url, new Response("good"));
   f.context.fetch = async () => {
     throw new Error("Network unavailable");
   };

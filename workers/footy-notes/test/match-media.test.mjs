@@ -337,6 +337,20 @@ async function createWorker() {
           manifest: {
             mainModule: "workers/footy-notes/src/index.js",
             modules: {
+              "workers/footy-notes/src/cloud-usage.js": {
+                contents: await readFile(
+                  new URL("../src/cloud-usage.js", import.meta.url),
+                  "utf8",
+                ),
+                type: "esm",
+              },
+              "modules/cloudUsage.js": {
+                contents: await readFile(
+                  new URL("../../../modules/cloudUsage.js", import.meta.url),
+                  "utf8",
+                ),
+                type: "esm",
+              },
               "workers/shared/file-metadata.js": {
                 contents: await readFile(
                   new URL("../../shared/file-metadata.js", import.meta.url),

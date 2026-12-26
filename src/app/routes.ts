@@ -37,7 +37,15 @@ export const navItems: Record<NavScope, NavItem[]> = {
     { label: "Overview", route: "profile" },
     { label: "Photomode", route: "photomode" },
   ],
-  "fantasy-office-2027": draftNavigation("fantasy-office"),
+  "fantasy-office-2027": [
+    { label: "Draft", route: "fantasy-office-2027-draft" },
+    { label: "Active", route: "fantasy-office-2027-active" },
+    { label: "Movies", route: "fantasy-office-2027-movies" },
+    { label: "Results", route: "fantasy-office-2027-results" },
+    { label: "Awards", route: "fantasy-office-2027-awards" },
+    { label: "Manage", route: "fantasy-office-2027-manage", adminOnly: true },
+    { label: "Leagues", route: "leagues" },
+  ],
   "world-cup-2027": draftNavigation("world-cup"),
   home: [
     { iconOnly: true, label: "Footy", route: "footy" },

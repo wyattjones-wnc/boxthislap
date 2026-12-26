@@ -170,28 +170,35 @@ function formatGross(value: number | null) {
   }).format(value);
 }
 
-export function FantasyOffice2026Page({
+export type FantasyOfficeMode =
+  "draft" | "movies" | "results" | "manage" | "awards";
+export function FantasyOffice2026Page({ mode }: { mode: FantasyOfficeMode }) {
+  return <FantasyOfficeSeasonPage year={2026} mode={mode} />;
+}
+export function FantasyOfficeSeasonPage({
+  year,
   mode,
 }: {
-  mode: "draft" | "movies" | "results" | "manage" | "awards";
+  year: number;
+  mode: FantasyOfficeMode;
 }) {
   const { route, session } = useAppState();
   const admin = mode === "manage";
   const isAdmin = Boolean(session?.isAdmin || session?.manager?.isAdmin);
   const query = useQuery({
-    enabled: route === `fantasy-office-2026-${mode}`,
+    enabled: route === `fantasy-office-${year}-${mode}`,
     queryFn: () =>
       request<SeasonData>(
-        admin ? "/api/admin/seasons/2026" : "/api/seasons/2026",
+        admin ? `/api/admin/seasons/${year}` : `/api/seasons/${year}`,
         admin,
       ),
-    queryKey: ["fantasy-office", 2026, admin ? "admin" : "public"],
+    queryKey: ["fantasy-office", year, admin ? "admin" : "public"],
   });
 
   if (admin && !isAdmin) {
     return (
       <>
-        {heading("2026 Manage")}
+        {heading(`${year} Manage`)}
         <Loading text="Administrator access is required." />
       </>
     );
@@ -199,7 +206,7 @@ export function FantasyOffice2026Page({
   if (query.isLoading) {
     return (
       <>
-        {heading(`2026 ${titleCase(mode)}`)}
+        {heading(`${year} ${titleCase(mode)}`)}
         <Loading text="Loading Fantasy Office…" />
       </>
     );
@@ -207,7 +214,7 @@ export function FantasyOffice2026Page({
   if (query.error) {
     return (
       <>
-        {heading(`2026 ${titleCase(mode)}`)}
+        {heading(`${year} ${titleCase(mode)}`)}
         <ErrorMessage error={query.error} />
       </>
     );
@@ -217,24 +224,26 @@ export function FantasyOffice2026Page({
 
   return (
     <>
-      {mode !== "awards" && heading(`2026 ${titleCase(mode)}`)}
+      {mode !== "awards" && heading(`${year} ${titleCase(mode)}`)}
       {mode === "draft" ? <DraftView draft={data.draft} /> : null}
       {mode === "movies" ? <MoviesView movies={data.movies} /> : null}
       {mode === "results" ? (
         <>
-          <LeaguePresentButton presentationId="fantasy-office-2026" />
-          <FantasyOfficeExport year={2026} />
+          {year === 2026 && (
+            <LeaguePresentButton presentationId="fantasy-office-2026" />
+          )}
+          <FantasyOfficeExport year={year} />
           <ResultsView data={data} />
         </>
       ) : null}
       {mode === "awards" ? (
         <FantasyOfficeAwards
-          year={2026}
+          year={year}
           movies={data.movies}
           canEdit={isAdmin}
         />
       ) : null}
-      {mode === "manage" ? <ManageView data={data} /> : null}
+      {mode === "manage" ? <ManageView data={data} year={year} /> : null}
     </>
   );
 }
@@ -452,7 +461,7 @@ function ResultsView({ data }: { data: SeasonData }) {
   );
 }
 
-function ManageView({ data }: { data: SeasonData }) {
+function ManageView({ data, year }: { data: SeasonData; year: number }) {
   const [issueFilter, setIssueFilter] = useState("all");
   const diagnostics = data.movies.map((movie) => ({
     movie,
@@ -541,6 +550,7 @@ function ManageView({ data }: { data: SeasonData }) {
       </section>
       {visibleMovies.map(({ movie, category, details }) => (
         <MovieAdminForm
+          year={year}
           category={category}
           details={details}
           key={movie.id}
@@ -634,10 +644,12 @@ function movieDiagnostic(movie: FantasyOfficeMovie): {
 }
 
 function MovieAdminForm({
+  year,
   category,
   details,
   movie,
 }: {
+  year: number;
   category: DiagnosticCategory;
   details: string[];
   movie: FantasyOfficeMovie;
@@ -650,7 +662,7 @@ function MovieAdminForm({
   const mutation = useMutation({
     mutationFn: (body: object) =>
       request(
-        `/api/admin/seasons/2026/movies/${encodeURIComponent(movie.id)}`,
+        `/api/admin/seasons/${year}/movies/${encodeURIComponent(movie.id)}`,
         true,
         {
           body: JSON.stringify(body),
@@ -660,7 +672,7 @@ function MovieAdminForm({
     onSuccess: async () => {
       setMessage("Saved.");
       await queryClient.invalidateQueries({
-        queryKey: ["fantasy-office", 2026],
+        queryKey: ["fantasy-office", year],
       });
     },
   });

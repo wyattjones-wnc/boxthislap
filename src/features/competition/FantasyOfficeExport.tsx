@@ -11,7 +11,7 @@ async function read<T>(url: string): Promise<T> {
     throw new Error(data.error || "Results could not be loaded.");
   return data;
 }
-export function FantasyOfficeExport({ year }: { year: 2025 | 2026 }) {
+export function FantasyOfficeExport({ year }: { year: number }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   return (

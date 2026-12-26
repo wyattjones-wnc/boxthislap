@@ -42,12 +42,19 @@ describe("getNavScope", () => {
         navItems[scope].find((item) => item.route === `${scope}-manage`)
           ?.adminOnly,
       ).toBe(true);
-      expect(navItems[scope].map((item) => item.label)).toEqual([
-        "Draft",
-        "Active",
-        "Manage",
-        "Leagues",
-      ]);
+      expect(navItems[scope].map((item) => item.label)).toEqual(
+        scope === "fantasy-office-2027"
+          ? [
+              "Draft",
+              "Active",
+              "Movies",
+              "Results",
+              "Awards",
+              "Manage",
+              "Leagues",
+            ]
+          : ["Draft", "Active", "Manage", "Leagues"],
+      );
     }
   });
 });

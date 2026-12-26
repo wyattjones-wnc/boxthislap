@@ -780,3 +780,173 @@ test("Sean sees his first draft turn from Footy and can open the exact draft", a
   ).toHaveClass(/is-active/);
   await expect(notice).toHaveCount(0);
 });
+
+test("completed 2027 Fantasy Office has live Draft Movies Results Awards and Manage pages", async ({
+  page,
+}, testInfo) => {
+  const original = fixture();
+  const schedule = original.schedule.map((turn) => ({
+    ...turn,
+    substitute: turn.round === 2,
+  }));
+  const state = {
+    ...original,
+    rounds: 1,
+    schedule,
+    picks: schedule.map((turn, index) => ({
+      ...turn,
+      optionId: `movie-${index}`,
+      optionName: `Season Movie ${index + 1}`,
+      at: "2027-01-01T00:00:00Z",
+      requestId: `pick-${index}`,
+    })),
+    status: "completed",
+    seasonReady: {
+      year: 2027,
+      source: "test-draft",
+      preparedAt: "2027-01-01T00:00:00Z",
+    },
+  };
+  const movies = original.schedule.map((pick, index) => ({
+    id: `season-${index}`,
+    movie: `Season Movie ${index + 1}`,
+    manager:
+      participants.find((manager) => manager.id === pick.managerId)?.name ||
+      "Manager",
+    draftNumber: pick.round === 2 ? "Sub" : "D1",
+    active: pick.round !== 2,
+    substitute: pick.round === 2,
+    awardPoints: 0,
+    domesticGross: null,
+    letterboxdRating: null,
+    tomatometer: null,
+    numberOneWeekends: null,
+    score: {
+      points: 0,
+      boxOfficePoints: 0,
+      criticalPoints: 0,
+      awardPoints: 0,
+      provisional: true,
+    },
+    health: Object.fromEntries(
+      [
+        "domestic_gross",
+        "letterboxd_rating",
+        "tomatometer",
+        "number_one_weekends",
+      ].map((metric) => [
+        metric,
+        { status: "not_available", lastAttemptAt: "", lastSuccessAt: "" },
+      ]),
+    ),
+  }));
+  const season = {
+    ok: true,
+    season: { year: 2027, status: "active" },
+    generatedAt: "2027-01-01T00:00:00Z",
+    latestVerification: "",
+    movies,
+    runs: [],
+    provisional: true,
+    draft: participants.map((manager) => ({
+      manager: manager.name,
+      picks: movies
+        .filter((movie) => movie.manager === manager.name)
+        .map((movie) => ({
+          id: movie.id,
+          movie: movie.movie,
+          pick: movie.draftNumber,
+          active: movie.active,
+          substitute: movie.substitute,
+        })),
+    })),
+    standings: participants.map((manager) => ({
+      manager: manager.name,
+      rank: 1,
+      points: 0,
+      boxOfficePoints: 0,
+      criticalPoints: 0,
+      awardPoints: 0,
+      provisional: true,
+      movies: movies.filter(
+        (movie) => movie.manager === manager.name && movie.active,
+      ),
+    })),
+  };
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "boxThisLapManagerSession",
+      JSON.stringify({
+        managerId: "6",
+        isAdmin: true,
+        manager: { id: "6", displayName: "Wyatt", isAdmin: true },
+        rankingAuth: {
+          accessExpiresAt: "2099-01-01T00:00:00Z",
+          accessToken: "test-admin",
+        },
+      }),
+    ),
+  );
+  await page.route(
+    "https://box-this-lap-rankings.boxthislap.workers.dev/**",
+    (route) =>
+      route.fulfill({
+        json: {
+          ok: true,
+          managers: participants.map((manager) => ({
+            ...manager,
+            active: true,
+          })),
+          sheets: [],
+          teams: [],
+          matchIds: [],
+        },
+      }),
+  );
+  await page.route(
+    "https://box-this-lap-league-drafts-dev.boxthislap.workers.dev/**",
+    (route) => route.fulfill({ json: { ok: true, drafts: [state] } }),
+  );
+  await page.route(
+    "https://box-this-lap-fantasy-office.boxthislap.workers.dev/**",
+    (route) =>
+      route.fulfill({
+        json: route.request().url().endsWith("/awards")
+          ? { ok: true, year: 2027, catalog: [], entries: [], events: [] }
+          : season,
+      }),
+  );
+  for (const mode of ["draft", "movies", "results", "awards", "manage"]) {
+    await page.goto(`/#fantasy-office-2027-${mode}`, {
+      waitUntil: "domcontentloaded",
+    });
+    const active = page.locator(`[data-page="fantasy-office-2027-${mode}"]`);
+    await expect(active).toHaveClass(/is-active/);
+    if (mode === "manage")
+      await expect(
+        active.getByText("Movie diagnostics", { exact: true }),
+      ).toBeVisible();
+    else
+      await expect(
+        active.getByText(`2027 ${mode[0].toUpperCase() + mode.slice(1)}`, {
+          exact: true,
+        }),
+      ).toBeVisible();
+    const nav = page.locator('[data-nav-scope="fantasy-office-2027"]');
+    for (const label of ["Draft", "Movies", "Results", "Awards", "Manage"])
+      await expect(
+        nav.getByRole("tab", { name: label, exact: true }),
+      ).toHaveCount(1);
+    for (const width of [320, 375, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await page.screenshot({
+        path: testInfo.outputPath(`league-${mode}-${width}.png`),
+      });
+    }
+  }
+});

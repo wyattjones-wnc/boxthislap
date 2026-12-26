@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { draftSlotOrder, scheduledBatch } from "../src/index.js";
+import {
+  draftSlotOrder,
+  scheduledBatch,
+  scheduledSeason,
+} from "../src/index.js";
 
 function movie(index, configured = false) {
   return {
@@ -41,5 +45,26 @@ test("draft slots sort D1 through D10 before Sub", () => {
       (left, right) => draftSlotOrder(left) - draftSlotOrder(right),
     ),
     ["D1", "D2", "D10", "Sub"],
+  );
+});
+
+test("active seasons share the existing schedule without collecting future seasons early", () => {
+  assert.equal(
+    scheduledSeason([2026, 2027], new Date("2026-12-31T13:00:00Z")),
+    2026,
+  );
+  const first = scheduledSeason([2026, 2027], new Date("2027-01-01T01:00:00Z"));
+  const second = scheduledSeason(
+    [2026, 2027],
+    new Date("2027-01-01T07:00:00Z"),
+  );
+  assert.deepEqual(new Set([first, second]), new Set([2026, 2027]));
+  assert.equal(scheduledSeason([2027], new Date("2026-12-31T13:00:00Z")), null);
+  assert.equal(scheduledSeason([2027], new Date("2027-01-01T13:00:00Z")), 2027);
+  assert.deepEqual(
+    ["Sub", "D24", "D2", "D11"].sort(
+      (a, b) => draftSlotOrder(a) - draftSlotOrder(b),
+    ),
+    ["D2", "D11", "D24", "Sub"],
   );
 });

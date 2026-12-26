@@ -10,6 +10,8 @@
 - Current-year league selection and cards: [src/features/competition/LeaguesFeature.tsx](../src/features/competition/LeaguesFeature.tsx) and [src/features/competition/leagueYears.ts](../src/features/competition/leagueYears.ts).
 - 2027 asynchronous league drafts: [src/features/competition/LeagueDrafts](../src/features/competition/LeagueDrafts) and [workers/league-drafts/README.md](../workers/league-drafts/README.md). Dev state uses a separate environment namespace and migration history. Admin test picks are dev-only; these drafts do not update earlier rosters or scoring.
 
+- Completed 2027 Fantasy Office handoff: [workers/league-drafts/src/season.js](../workers/league-drafts/src/season.js) atomically prepares the roster and inherited award rules; [FantasyOffice2027Page.tsx](../src/features/competition/LeagueDrafts/FantasyOffice2027Page.tsx) switches completed drafts to the shared year-scoped season pages. The existing Fantasy Office collector rotates active seasons within its unchanged per-run budget.
+
 ## Invariants
 
 - Year is part of route, metadata, source selection, and awards identity; never silently mix seasons.

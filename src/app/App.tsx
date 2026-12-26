@@ -251,6 +251,9 @@ export interface SpecialistRoots {
 export interface CompetitionRoots {
   fantasyOffice2027Draft: Element;
   fantasyOffice2027Active: Element;
+  fantasyOffice2027Movies: Element;
+  fantasyOffice2027Results: Element;
+  fantasyOffice2027Awards: Element;
   fantasyOffice2027Manage: Element;
   worldCup2027Draft: Element;
   worldCup2027Active: Element;
@@ -457,6 +460,21 @@ export function App({
               "fantasy-office",
               "manage",
               competitionRoots.fantasyOffice2027Manage,
+            ],
+            [
+              "fantasy-office",
+              "movies",
+              competitionRoots.fantasyOffice2027Movies,
+            ],
+            [
+              "fantasy-office",
+              "results",
+              competitionRoots.fantasyOffice2027Results,
+            ],
+            [
+              "fantasy-office",
+              "awards",
+              competitionRoots.fantasyOffice2027Awards,
             ],
             ["world-cup", "draft", competitionRoots.worldCup2027Draft],
             ["world-cup", "active", competitionRoots.worldCup2027Active],

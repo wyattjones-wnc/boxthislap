@@ -51,6 +51,15 @@ const competitionRoots = {
   fantasyOffice2027Draft: document.querySelector(
     '[data-page="fantasy-office-2027-draft"]',
   ),
+  fantasyOffice2027Movies: document.querySelector(
+    '[data-page="fantasy-office-2027-movies"]',
+  ),
+  fantasyOffice2027Results: document.querySelector(
+    '[data-page="fantasy-office-2027-results"]',
+  ),
+  fantasyOffice2027Awards: document.querySelector(
+    '[data-page="fantasy-office-2027-awards"]',
+  ),
   fantasyOffice2027Active: document.querySelector(
     '[data-page="fantasy-office-2027-active"]',
   ),

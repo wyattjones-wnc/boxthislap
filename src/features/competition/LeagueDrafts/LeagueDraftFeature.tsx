@@ -1595,7 +1595,9 @@ function Manage({
           ? ["pause", ...(draft.picks.length ? ["undo"] : []), "cancel"]
           : draft.status === "paused"
             ? ["resume", ...(draft.picks.length ? ["undo"] : []), "cancel"]
-            : draft.status === "completed" && draft.picks.length
+            : draft.status === "completed" &&
+                draft.picks.length &&
+                !draft.seasonReady
               ? ["undo"]
               : [];
   return (
@@ -1886,8 +1888,12 @@ export function LeagueDraftPage({
           {mode === "manage" ? (
             <>
               <Manage draft={draft} league={league} onSaved={saved} />
-              <PickReview draft={draft} />
-              <ResourceDates draft={draft} />
+              {!draft.seasonReady && (
+                <>
+                  <PickReview draft={draft} />
+                  <ResourceDates draft={draft} />
+                </>
+              )}
             </>
           ) : mode === "active" ? (
             ["active", "paused"].includes(draft.status) ? (
@@ -1904,6 +1910,9 @@ export function LeagueDraftPage({
             )
           ) : (
             <Rosters draft={draft} />
+          )}
+          {mode === "active" && draft.status === "completed" && (
+            <History draft={draft} />
           )}
           {mode === "manage" && (
             <>

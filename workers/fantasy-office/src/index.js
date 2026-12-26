@@ -30,7 +30,7 @@ const METRIC_FIELDS = {
 
 export default {
   async scheduled(_controller, env, context) {
-    context.waitUntil(runScheduledUpdate(env, 2026));
+    context.waitUntil(runActiveSeasonUpdate(env));
   },
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -380,8 +380,8 @@ function buildDraft(movies) {
 }
 
 export function draftSlotOrder(draftNumber, substitute = false) {
-  if (substitute || String(draftNumber).toLowerCase() === "sub") return 11;
-  const match = String(draftNumber).match(/^D(10|[1-9])$/i);
+  if (substitute || String(draftNumber).toLowerCase() === "sub") return 25;
+  const match = String(draftNumber).match(/^D(2[0-4]|1[0-9]|[1-9])$/i);
   return match ? Number(match[1]) : 99;
 }
 
@@ -480,6 +480,25 @@ async function ingestSourceDiscoveries(env, year, body) {
     if (result.meta?.changes) applied += 1;
   }
   return { applied };
+}
+
+export function scheduledSeason(years, now = new Date()) {
+  const eligible = years
+    .filter((year) => year >= 2026 && year <= now.getUTCFullYear())
+    .sort((a, b) => b - a)
+    .slice(0, 2);
+  return eligible.length
+    ? eligible[Math.floor(now.getTime() / 21_600_000) % eligible.length]
+    : null;
+}
+async function runActiveSeasonUpdate(env) {
+  const rows = await env.DB.prepare(
+    "SELECT year FROM fantasy_office_seasons WHERE status = 'active' AND year >= 2026 AND year <= ? ORDER BY year DESC LIMIT 2",
+  )
+    .bind(new Date().getUTCFullYear())
+    .all();
+  const year = scheduledSeason((rows.results || []).map((row) => row.year));
+  if (year !== null) await runScheduledUpdate(env, year);
 }
 
 async function runScheduledUpdate(env, year) {
@@ -1047,7 +1066,7 @@ async function updateMovie(env, year, movieId, body, managerId) {
     )
       .bind(year, existing.manager_name, movieId)
       .first();
-    if (Number(activeCount?.count || 0) >= 10) {
+    if (Number(activeCount?.count || 0) >= (year >= 2027 ? 24 : 10)) {
       throw httpError(
         409,
         "Deactivate another movie before activating this pick.",

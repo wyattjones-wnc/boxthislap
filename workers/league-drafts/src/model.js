@@ -281,6 +281,14 @@ export function transition(
     fail(409, "The draft changed. Refresh and try again.");
   if (!["pick", "preferences"].includes(action) && !admin)
     fail(403, "Administrator access is required.");
+  if (
+    original.seasonReady &&
+    ["undo", "associate-pick", "resource-dates"].includes(action)
+  )
+    fail(
+      409,
+      "The roster is prepared. Manage movies and sources in the league settings.",
+    );
   const state = structuredClone(original);
   state.revision += 1;
 
@@ -306,6 +314,13 @@ export function transition(
       if (!state.participants.some((manager) => manager.id === id))
         delete state.preferences[id];
     }
+  } else if (action === "prepare-season") {
+    if (state.league !== "fantasy-office" || state.status !== "completed")
+      fail(
+        409,
+        "Complete the Fantasy Office draft before preparing the league.",
+      );
+    if (state.seasonReady) return original;
   } else if (action === "publish" || action === "start") {
     if (action === "publish" && state.status !== "setup")
       fail(409, "Only unpublished setup can be published.");

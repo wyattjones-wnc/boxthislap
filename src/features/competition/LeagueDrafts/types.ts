@@ -39,6 +39,7 @@ export interface Draft {
   year: number;
   name: string;
   resourceLabel: string;
+  seasonReady?: { year: number; source: string; preparedAt: string };
   revision: number;
   status: DraftStatus;
   reason: string;

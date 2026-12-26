@@ -184,12 +184,12 @@ export function DraftBanner({
             ? `Draft cancelled. ${draft.reason}`
             : draft.status === "paused"
               ? `Draft paused. ${draft.reason}`
-              : `Draft is open. ${current ? managerName(draft, current.managerId) : ""} is on the clock.`;
+              : `Draft is open. ${current ? managerName(draft, current.managerId) : ""} is on the clock${current?.substitute ? " for a sub pick" : ""}.`;
   if (draft.status === "active" && managerId) {
     message += participant
       ? next
         ? next.number === current?.number
-          ? ` Your turn — round ${next.round}, pick #${next.number}.`
+          ? ` Your turn — ${next.substitute ? "sub pick" : `round ${next.round}`}, pick #${next.number}.`
           : ` Your next pick is #${next.number} — ${next.number - (current?.number || 0)} selections before you.`
         : " Your selections are complete."
       : " You are not participating in this draft.";
@@ -205,8 +205,8 @@ export function DraftBanner({
           {draft.status === "active"
             ? drafting
               ? current?.managerId === managerId
-                ? `Your turn · Pick #${current.number}`
-                : `${managerName(draft, current?.managerId || "")} is picking${next ? ` · Your pick #${next.number}` : ""}`
+                ? `Your turn · ${current.substitute ? "Sub pick" : "Pick"} #${current.number}`
+                : `${managerName(draft, current?.managerId || "")} is picking${current?.substitute ? " a sub" : ""}${next ? ` · Your pick #${next.number}` : ""}`
               : `Draft is open · ${participant && current?.managerId === managerId ? "Your turn" : `${managerName(draft, current?.managerId || "")} is picking`}`
             : draft.status === "paused"
               ? "Draft paused"
@@ -244,7 +244,9 @@ export function DraftBanner({
       {participant && (
         <p className={styles.muted}>
           Seed #{draft.participants.indexOf(participant) + 1} · {draft.rounds}{" "}
-          picks per manager ·{" "}
+          regular picks
+          {draft.schedule.some((pick) => pick.substitute) ? " + 1 sub" : ""} per
+          manager ·{" "}
           {draft.participants.length >= 4
             ? "Snake order"
             : "Repeating seed order"}
@@ -857,7 +859,7 @@ function Options({
       {selected && (
         <ContainedDialog
           title="Confirm your selection"
-          description={`${selected.name} · pick #${draft.picks.length + 1}`}
+          description={`${selected.name} · ${draft.schedule[draft.picks.length]?.substitute ? "sub pick" : "pick"} #${draft.picks.length + 1}`}
           close={() => {
             if (!mutation.isPending) setSelected(null);
           }}
@@ -945,6 +947,9 @@ function Rosters({ draft }: { draft: Draft }) {
           const picks = draft.picks.filter(
             (pick) => pick.managerId === manager.id,
           );
+          const turns = draft.schedule.filter(
+            (turn) => turn.managerId === manager.id,
+          );
           return (
             <article
               className={`${styles.panel} ${styles.roster}`}
@@ -955,15 +960,19 @@ function Rosters({ draft }: { draft: Draft }) {
                   <ManagerChip name={manager.name} />
                 </h2>
                 <span>
-                  {picks.length} / {draft.rounds}
+                  {picks.length} / {turns.length}
                 </span>
               </header>
               <ol>
-                {Array.from({ length: draft.rounds }, (_, round) => {
-                  const pick = picks.find((entry) => entry.round === round + 1);
+                {turns.map((turn) => {
+                  const pick = picks.find(
+                    (entry) => entry.number === turn.number,
+                  );
                   return (
-                    <li key={round}>
-                      <span>Round {round + 1}</span>
+                    <li key={turn.number}>
+                      <span>
+                        {turn.substitute ? "Sub" : `Round ${turn.round}`}
+                      </span>
                       <strong className={pick ? "" : styles.muted}>
                         {pick
                           ? draft.options.find(
@@ -1236,7 +1245,8 @@ function Order({ draft }: { draft: Draft }) {
             }
             key={pick.number}
           >
-            Round {pick.round} · {managerName(draft, pick.managerId)}
+            {pick.substitute ? "Sub" : `Round ${pick.round}`} ·{" "}
+            {managerName(draft, pick.managerId)}
             {pick.number <= draft.picks.length
               ? " · Picked"
               : pick.number === draft.picks.length + 1 &&
@@ -1259,7 +1269,8 @@ function History({ draft }: { draft: Draft }) {
           {draft.picks.map((pick) => (
             <li key={pick.number}>
               <strong>{pick.optionName}</strong> ·{" "}
-              {managerName(draft, pick.managerId)} · round {pick.round}
+              {managerName(draft, pick.managerId)} ·{" "}
+              {pick.substitute ? "Sub" : `round ${pick.round}`}
               {pick.adminActor ? " · Admin test pick" : ""}
             </li>
           ))}
@@ -1365,7 +1376,7 @@ function Setup({
   const order = Array.from(
     {
       length:
-        Number.isInteger(rounds) && rounds > 0 && rounds <= 24 ? rounds : 0,
+        Number.isInteger(rounds) && rounds > 0 && rounds <= 24 ? rounds + 1 : 0,
     },
     (_, round) =>
       (participants.length >= 4 && round % 2
@@ -1447,7 +1458,7 @@ function Setup({
         ))}
       </ol>
       <FloatingField>
-        <span>Rounds / picks per manager</span>
+        <span>Regular picks per manager</span>
         <input
           type="number"
           min={1}
@@ -1457,6 +1468,7 @@ function Setup({
           onChange={(event) => setRounds(Number(event.target.value))}
         />
       </FloatingField>
+      <p>Each manager also drafts one sub after the regular rounds.</p>
       <p>
         {participants.length >= 4
           ? "Snake order is required with four or more managers."
@@ -1501,7 +1513,7 @@ function Setup({
         onClick={() =>
           setOptions(
             Array.from(
-              { length: Math.max(12, participants.length * rounds) },
+              { length: Math.max(12, participants.length * (rounds + 1)) },
               (_, index) =>
                 `Test ${league === "fantasy-office" ? "Movie" : "Option"} ${index + 1}`,
             ).join("\n"),
@@ -1515,7 +1527,7 @@ function Setup({
         <ol>
           {order.map((round, index) => (
             <li key={index}>
-              Round {index + 1}: {round}
+              {index === rounds ? "Sub" : `Round ${index + 1}`}: {round}
             </li>
           ))}
         </ol>
@@ -2009,7 +2021,7 @@ export function LeagueDraftHubCard() {
                 <p className={styles.hubTurn}>
                   {draft.status === "active"
                     ? next?.number === draft.picks.length + 1
-                      ? `Your turn · pick #${next.number}`
+                      ? `Your turn · ${next.substitute ? "sub pick" : "pick"} #${next.number}`
                       : next
                         ? `Your next pick is #${next.number} — ${next.number - draft.picks.length - 1} selections before you.`
                         : "No remaining selections for you."

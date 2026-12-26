@@ -16,6 +16,7 @@ export interface DraftOption {
   retired?: boolean;
 }
 export interface ScheduledPick {
+  substitute?: boolean;
   number: number;
   round: number;
   managerId: string;

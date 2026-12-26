@@ -104,18 +104,22 @@ function releaseDate(value) {
   return date;
 }
 
-export function scheduleFor(participants, rounds) {
-  return Array.from({ length: rounds }, (_, round) => {
-    const order =
-      participants.length >= 4 && round % 2 === 1
-        ? [...participants].reverse()
-        : participants;
-    return order.map((manager, position) => ({
-      number: round * participants.length + position + 1,
-      round: round + 1,
-      managerId: manager.id,
-    }));
-  }).flat();
+export function scheduleFor(participants, rounds, includeSubstitute = false) {
+  return Array.from(
+    { length: rounds + Number(includeSubstitute) },
+    (_, round) => {
+      const order =
+        participants.length >= 4 && round % 2 === 1
+          ? [...participants].reverse()
+          : participants;
+      return order.map((manager, position) => ({
+        number: round * participants.length + position + 1,
+        round: round + 1,
+        managerId: manager.id,
+        ...(round === rounds ? { substitute: true } : {}),
+      }));
+    },
+  ).flat();
 }
 
 export function configuration(body) {
@@ -168,7 +172,7 @@ export function configuration(body) {
     participants,
     rounds,
     options,
-    schedule: scheduleFor(participants, rounds),
+    schedule: scheduleFor(participants, rounds, true),
   };
 }
 
@@ -180,6 +184,11 @@ function audit(state, action, actor, reason = "") {
     reason,
     at: new Date().toISOString(),
   });
+}
+
+function turnMessage(state) {
+  const turn = state.schedule[state.picks.length];
+  return `${state.name}: ${turn?.substitute ? "sub pick" : `round ${turn?.round}`}, pick #${state.picks.length + 1}.`;
 }
 
 function notify(state, type, managerId) {
@@ -202,10 +211,7 @@ function notify(state, type, managerId) {
     type,
     managerId,
     title: titles[type],
-    body:
-      type === "turn"
-        ? `${state.name}: round ${state.schedule[state.picks.length]?.round}, pick #${state.picks.length + 1}.`
-        : state.name,
+    body: type === "turn" ? turnMessage(state) : state.name,
     turnToken: state.turnToken,
     createdAt: new Date().toISOString(),
     deliveredAt: null,
@@ -526,7 +532,7 @@ export function visibleDraft(state, managerId, admin = false) {
       id: `current-turn-${state.turnToken}`,
       type: "turn",
       title: "Your turn to draft",
-      body: `${state.name}: round ${state.schedule[state.picks.length].round}, pick #${state.picks.length + 1}.`,
+      body: turnMessage(state),
     });
   return {
     ...draft,

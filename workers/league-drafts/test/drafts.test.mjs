@@ -63,6 +63,117 @@ test("four-manager snake includes consecutive boundary turns; two and three repe
     );
 });
 
+test("each league drafts one sub per manager after all regular rounds", () => {
+  for (const league of ["fantasy-office", "world-cup"]) {
+    for (const size of [2, 3, 4]) {
+      for (const rounds of [1, 2, 3]) {
+        const managers = participants.slice(0, size);
+        let state = apply(
+          apply(
+            newDraft(
+              {
+                ...configuration,
+                league,
+                participants: managers,
+                rounds,
+                options: Array.from({ length: 16 }, (_, index) => ({
+                  id: `option-${index}`,
+                  name: `Option ${index}`,
+                })),
+              },
+              "6",
+            ),
+            "publish",
+          ),
+          "start",
+        );
+        assert.equal(state.schedule.length, size * (rounds + 1));
+        const subs = state.schedule.slice(size * rounds);
+        assert.deepEqual(
+          subs.map((turn) => turn.managerId),
+          (size >= 4 && rounds % 2 ? [...managers].reverse() : managers).map(
+            (manager) => manager.id,
+          ),
+        );
+        assert.ok(
+          subs.every(
+            (turn) => turn.substitute === true && turn.round === rounds + 1,
+          ),
+        );
+        while (state.picks.length < size * rounds) state = pick(state);
+        assert.equal(state.status, "active");
+        assert.ok(state.picks.every((entry) => !entry.substitute));
+        assert.match(
+          visibleDraft(state, subs[0].managerId).notifications.at(-1).body,
+          /sub pick/,
+        );
+        assert.throws(
+          () => pick(state, state.picks[0].optionId),
+          /already been taken/,
+        );
+        assert.match(
+          visibleDraft(
+            { ...state, events: [] },
+            subs[0].managerId,
+          ).notifications.at(-1).body,
+          /sub pick/,
+        );
+        state = pick(state);
+        const firstSub = state.picks.at(-1);
+        assert.equal(firstSub.substitute, true);
+        assert.equal(
+          transition(
+            state,
+            "pick",
+            {
+              revision: state.revision - 1,
+              optionId: firstSub.optionId,
+              requestId: firstSub.requestId,
+            },
+            firstSub.managerId,
+            false,
+          ),
+          state,
+        );
+        while (state.status === "active") state = pick(state);
+        assert.equal(
+          state.picks.filter((entry) => entry.substitute).length,
+          size,
+        );
+        assert.equal(state.status, "completed");
+        state = apply(state, "undo", { reason: "Correct the final sub" });
+        assert.equal(state.status, "paused");
+        assert.equal(state.schedule[state.picks.length].substitute, true);
+        state = pick(apply(state, "resume"));
+        assert.equal(state.status, "completed");
+        assert.equal(state.picks.at(-1).substitute, true);
+      }
+    }
+  }
+});
+
+test("legacy started drafts retain their schedule; saving setup adds a sub round", () => {
+  const legacy = newDraft(configuration, "6");
+  legacy.schedule = scheduleFor(participants, configuration.rounds);
+  const saved = apply(legacy, "configure", configuration);
+  assert.equal(
+    saved.schedule.filter((turn) => turn.substitute).length,
+    participants.length,
+  );
+  let started = apply(apply(legacy, "publish"), "start");
+  started = apply(
+    started,
+    "pick",
+    { optionId: "option-0", requestId: "forged-sub", substitute: true },
+    "1",
+    false,
+  );
+  assert.equal(started.picks[0].substitute, undefined);
+  while (started.status === "active") started = pick(started);
+  assert.equal(started.picks.length, 8);
+  assert.ok(started.picks.every((entry) => !entry.substitute));
+});
+
 test("setup rejects duplicate managers/options, unsupported seasons, and invalid rounds", () => {
   for (const body of [
     { ...configuration, participants: [participants[0], participants[0]] },
@@ -107,8 +218,8 @@ test("wrong manager and taken option cannot pick, and a completed draft cannot a
   let state = first;
   while (state.status === "active") state = pick(state);
   assert.equal(state.status, "completed");
-  assert.equal(state.picks.length, 8);
-  assert.equal(new Set(state.picks.map((entry) => entry.optionId)).size, 8);
+  assert.equal(state.picks.length, 12);
+  assert.equal(new Set(state.picks.map((entry) => entry.optionId)).size, 12);
   assert.throws(() => pick(state, "option-11"));
 });
 
@@ -345,6 +456,8 @@ test("API verifies accounts, hides unpublished drafts, isolates dev, and rejects
     let draft = (
       await (await request("/api/drafts", "6", configuration)).json()
     ).draft;
+    assert.equal(draft.schedule.length, 12);
+    assert.equal(draft.schedule.filter((turn) => turn.substitute).length, 4);
     assert.equal((await request(`/api/drafts/${draft.id}`)).status, 404);
     assert.equal((await request("/api/drafts", "expired")).status, 401);
     assert.equal(

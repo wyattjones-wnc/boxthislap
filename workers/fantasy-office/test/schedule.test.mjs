@@ -68,3 +68,21 @@ test("active seasons share the existing schedule without collecting future seaso
     ["D2", "D11", "D24", "Sub"],
   );
 });
+
+test("mixed batches reserve capacity for the active-season lookup", () => {
+  const movies = [
+    movie(0),
+    movie(1),
+    ...Array.from({ length: 9 }, (_, index) => movie(index + 2, true)),
+  ];
+  const batch = scheduledBatch(movies, 0);
+  assert.equal(batch.movies.length, 10);
+  assert.ok(
+    2 +
+      batch.movies.reduce(
+        (cost, movie) => cost + (movie.letterboxdUrl ? 3 : 8),
+        0,
+      ) <=
+      44,
+  );
+});

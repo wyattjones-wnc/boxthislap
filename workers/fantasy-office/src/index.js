@@ -622,7 +622,8 @@ async function runScheduledUpdate(env, year) {
 
 export function scheduledBatch(movies, cursor) {
   const selected = [];
-  let cost = 1;
+  // Reserve the weekend page and active-season selection within the existing budget.
+  let cost = 2;
   for (let offset = 0; offset < movies.length; offset += 1) {
     const movie = movies[(cursor + offset) % movies.length];
     const needsDiscovery =

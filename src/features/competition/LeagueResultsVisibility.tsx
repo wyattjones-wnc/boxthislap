@@ -1,4 +1,8 @@
-import { type ReactNode } from "react";
+import {
+  canViewLeagueSetting,
+  setLeagueAwardVisibility,
+} from "../../../modules/leagueAwardVisibility.js";
+import { useEffect, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAppState } from "../../app/providers";
 import { RANKINGS_ENDPOINT } from "../../../modules/siteConfig.js";
@@ -14,8 +18,10 @@ export const resultLeagues = {
   "fantasy-office-2026": "Fantasy Office 2026",
 };
 export type League = keyof typeof resultLeagues;
+export type VisibilityKey = League | `${League}-awards`;
+export type VisibilityMode = "public" | "admin" | "hidden";
 export interface Settings {
-  visibility: Partial<Record<League, boolean>>;
+  visibility: Partial<Record<VisibilityKey, boolean | VisibilityMode>>;
   revision: number;
 }
 export const channel = location.pathname.split("/").includes("dev")
@@ -55,13 +61,22 @@ export async function request(body?: Settings): Promise<Settings> {
   return data;
 }
 export function useSettings() {
-  return useQuery({
+  const { session } = useAppState();
+  const admin = Boolean(session?.isAdmin || session?.manager?.isAdmin);
+  const query = useQuery({
     queryKey: ["league-results", channel],
     queryFn: () => request(),
     retry: false,
     staleTime: 0,
     refetchOnWindowFocus: true,
   });
+  useEffect(() => {
+    setLeagueAwardVisibility(
+      query.isSuccess ? query.data.visibility : null,
+      admin,
+    );
+  }, [query.isSuccess, query.data, admin]);
+  return query;
 }
 export function LeagueResultsGate({
   league,
@@ -74,7 +89,8 @@ export function LeagueResultsGate({
   const query = useSettings();
   const admin = Boolean(session?.isAdmin || session?.manager?.isAdmin);
   const shown =
-    admin || (query.isSuccess && query.data.visibility[league] !== false);
+    query.isSuccess &&
+    canViewLeagueSetting(query.data.visibility[league], admin, true, true);
   return (
     <>
       <div hidden={!shown}>{children}</div>

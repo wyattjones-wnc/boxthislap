@@ -14,6 +14,7 @@ void import("./features/images/cache").then((module) =>
 );
 
 const shellRoot = document.querySelector(".site-header");
+const draftNoticeRoot = document.querySelector("#league-draft-notice");
 const loginRoot = document.querySelector('[data-page="login"]');
 const accountRoot = document.querySelector('[data-page="account-settings"]');
 const archiveRoot = document.querySelector('[data-page="archive"]');
@@ -49,6 +50,15 @@ const operationalRoots = {
 const competitionRoots = {
   fantasyOffice2027Draft: document.querySelector(
     '[data-page="fantasy-office-2027-draft"]',
+  ),
+  fantasyOffice2027Movies: document.querySelector(
+    '[data-page="fantasy-office-2027-movies"]',
+  ),
+  fantasyOffice2027Results: document.querySelector(
+    '[data-page="fantasy-office-2027-results"]',
+  ),
+  fantasyOffice2027Awards: document.querySelector(
+    '[data-page="fantasy-office-2027-awards"]',
   ),
   fantasyOffice2027Active: document.querySelector(
     '[data-page="fantasy-office-2027-active"]',
@@ -140,6 +150,8 @@ const competitionRoots = {
   tomorrow: document.querySelector('[data-page="tomorrow"]'),
 };
 const specialistRoots = {
+  profile: document.querySelector('[data-page="profile"]'),
+  photomode: document.querySelector('[data-page="photomode"]'),
   adminHome: document.querySelector('[data-page="the-monster-maniac"]'),
   collectibles: document.querySelector('[data-page="collectibles"]'),
   databaseAdmin: document.querySelector('[data-page="database-admin"]'),
@@ -157,6 +169,7 @@ const hasSpecialistRoots = Object.values(specialistRoots).every(Boolean);
 
 if (
   !shellRoot ||
+  !draftNoticeRoot ||
   !loginRoot ||
   !accountRoot ||
   !archiveRoot ||
@@ -200,6 +213,7 @@ flushSync(() => {
   createRoot(shellRoot).render(
     <App
       accountRoot={accountRoot}
+      draftNoticeRoot={draftNoticeRoot}
       competitionRoots={competitionRoots as CompetitionRoots}
       footerRoot={footerRoot}
       archiveRoot={archiveRoot}

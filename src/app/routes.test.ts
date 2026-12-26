@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { getNavScope, navItems } from "./routes";
+import { describe, expect, it, vi } from "vitest";
+import { getNavScope, navItems, readRoute } from "./routes";
 
 describe("getNavScope", () => {
   it("keeps route families in their existing navigation scopes", () => {
@@ -42,12 +42,19 @@ describe("getNavScope", () => {
         navItems[scope].find((item) => item.route === `${scope}-manage`)
           ?.adminOnly,
       ).toBe(true);
-      expect(navItems[scope].map((item) => item.label)).toEqual([
-        "Draft",
-        "Active",
-        "Manage",
-        "Leagues",
-      ]);
+      expect(navItems[scope].map((item) => item.label)).toEqual(
+        scope === "fantasy-office-2027"
+          ? [
+              "Draft",
+              "Active",
+              "Movies",
+              "Results",
+              "Awards",
+              "Manage",
+              "Leagues",
+            ]
+          : ["Draft", "Active", "Manage", "Leagues"],
+      );
     }
   });
 });
@@ -61,4 +68,16 @@ it("places public Fantasy Office Awards immediately before administrator setting
   expect(tabs[index].adminOnly).not.toBe(true);
   expect(tabs[index + 1].route).toBe("fantasy-office-2026-manage");
   expect(getNavScope("fantasy-office-2026-awards")).toBe("fantasy-office-2026");
+});
+
+it("keeps public photography separate from protected administration and parses query hashes", () => {
+  expect(getNavScope("photomode?photo=test")).toBe("photography");
+  expect(getNavScope("profile")).toBe("photography");
+  expect(navItems.photography.map((i) => i.route)).toEqual([
+    "profile",
+    "photomode",
+  ]);
+  vi.stubGlobal("window", { location: { hash: "#photomode?game=a&photo=b" } });
+  expect(readRoute()).toBe("photomode");
+  vi.unstubAllGlobals();
 });

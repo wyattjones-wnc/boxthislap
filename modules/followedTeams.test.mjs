@@ -4,11 +4,37 @@ import {
   effectiveTeamIds,
   filterPickerTeams,
   followedTeamBadge,
+  loadFollowedTeamsData,
   normalizeLeagues,
   normalizeSelectableLeague,
   partitionPickerTeams,
   personalTeamIds,
 } from "./followedTeams.js";
+
+test("expired manager authorization falls back to the public team catalog", async () => {
+  const catalog = { defaultTeamIds: ["6"], teams: [{ id: "6" }] };
+  const requests = [];
+  const result = await loadFollowedTeamsData(async (path, options) => {
+    requests.push([path, options]);
+    if (path === "/api/teams?includeLeagues=true&active=true") return catalog;
+    throw Object.assign(new Error("Legacy session upgrade has ended."), {
+      status: 401,
+    });
+  }, "manager-1");
+
+  assert.deepEqual(result, [catalog, null]);
+  assert.equal(requests[0][1].auth, false);
+});
+
+test("followed-team preference failures other than authorization still surface", async () => {
+  await assert.rejects(
+    loadFollowedTeamsData(async (path) => {
+      if (path === "/api/teams?includeLeagues=true&active=true") return {};
+      throw Object.assign(new Error("Service unavailable"), { status: 503 });
+    }, "manager-1"),
+    /Service unavailable/,
+  );
+});
 
 test("team picker shows unique canonical domestic leagues", () => {
   const response = {

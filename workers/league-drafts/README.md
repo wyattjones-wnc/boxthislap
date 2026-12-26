@@ -4,11 +4,13 @@ This service owns the 2027 Fantasy Office and World Cup asynchronous drafts. The
 
 The shipped configuration names the Worker `box-this-lap-league-drafts-dev`, uses the `dev` data namespace, and links notifications to `/boxthislap/dev/`. Production frontend pages do not connect to the dev draft service. No drafts are created automatically.
 
+New drafts and saved setups include one sub pick per manager after the configured regular rounds. The sub round continues the same snake order (four or more managers) or repeating seed order. Sub picks reserve their options like regular picks and are labelled in the schedule, rosters, confirmations, and turn notifications. The draft completes only after the sub round. Existing started drafts retain their persisted schedule; no remote backfill or migration is performed.
+
 ## State and authentication
 
 `league_drafts_state` is a new, prefixed table in the existing Formula One D1 database. It does not change Formula One or Fantasy Office tables. Migration history is isolated as `league_drafts_dev_migrations`.
 
-Each draft is a bounded JSON aggregate containing its configuration, scheduled turns, picks, retry receipts, notification preferences, audit history, and outbox. A conditional single-row update checks revision and prior state and saves the entire aggregate atomically. There is no independently editable Taken flag: ownership is derived from accepted picks. This is intentionally simpler than normalized cross-table transactions for small manager leagues. Limits are 16 participants, 24 rounds, and 500 manually configured options per draft. The centrally refreshed TMDB catalog is added separately.
+Each draft is a bounded JSON aggregate containing its configuration, scheduled turns, picks, retry receipts, notification preferences, audit history, and outbox. A conditional single-row update checks revision and prior state and saves the entire aggregate atomically. There is no independently editable Taken flag: ownership is derived from accepted picks. This is intentionally simpler than normalized cross-table transactions for small manager leagues. Limits are 16 participants, 24 regular rounds plus one sub round, and 500 manually configured options per draft. The centrally refreshed TMDB catalog is added separately.
 
 The Rankings service verifies manager access tokens and supplies active manager accounts. Admin ID is configured server-side, initially `6`. Private Draft Lists and 2026 rosters are separate services and are not modified by these drafts.
 
@@ -80,13 +82,25 @@ Core drafting and automatic Manager Hub alerts work without the push secret. Bro
 4. Save setup and inspect the schedule preview. Publish, subscribe from Draft or Manager Hub, and then start with the explicit confirmation.
 5. On Manage, use **Test select** and **Confirm test pick** to simulate the current manager. This action is server-restricted to dev administrators and is labelled in selections and audit history. It does not change your logged-in identity.
 6. Open Active → Resource in another browser or tab. Picks must acquire a Taken by label, and selecting them again must be disabled. The submitting view updates immediately; other views refresh within about ten seconds or on focus. Same-browser invalidation accelerates updates across tabs.
-7. Run through the fourth and fifth picks and confirm that the last seed gets consecutive turns at the snake boundary. Run through all eight picks and confirm completion.
+7. Run through the fourth and fifth picks and confirm that the last seed gets consecutive turns at the snake boundary. Run through all eight regular picks, then confirm each manager gets one labelled sub pick before the draft completes after twelve picks.
 8. Before completing another test draft, pause and confirm picks are blocked; undo with a reason, confirm the option becomes available and the draft stays paused, then resume explicitly.
 9. Test an ordinary participant account: only its current turn can submit. A nonparticipant can observe but cannot select. An unsubscribed participant can still draft. Manage must be hidden and rejected for non-admins.
 10. Subscribe in the banner, verify the same device-alert setting in Manager Hub, and unsubscribe there; Hub alerts must remain visible. The single Enable device alerts action requests browser permission, registers this device, and enables account push preferences together. With the browser closed, verify a turn alert deep-links to the correct draft on dev. Turning draft alerts off must preserve Footy/Formula One subscriptions. Switch account or sign out and verify the previous manager's draft alerts are suppressed.
 11. Repeat with three managers and confirm the seed order repeats every round. Repeat in the other 2027 league. Revisit older leagues and private Draft Lists to confirm their behavior.
 
 Use visibly named test drafts and sample options. Admin test selections are real writes within the dev draft namespace, not scoring updates. Cancellation retains picks and ownership for audit; create another draft for a clean run.
+
+### Prelaunch Fantasy Office test reset
+
+The initial picks-only reset in `scripts/league-drafts/reset-fantasy-office-dev-test.sql` returned dev draft `613474b4-5701-402c-83e6-92ca258d847d` from revision 74 to setup at revision 75. The user then requested a completely fresh start, including removal of managers and draft order. After saving a local backup, `scripts/league-drafts/remove-fantasy-office-dev-test.sql` removed revision 76 after an automatic movie-resource refresh. Verification confirmed no remaining Fantasy Office 2027 dev drafts. Begin at **Manage → Create draft** and configure managers, order, and rounds from scratch. The shared movie catalog remains available for new drafts. These scripts are one-time guarded maintenance operations, not APIs or migrations; reruns cannot affect a new draft. Earlier rosters and scores were untouched.
+
+## Completed Fantasy Office seasons
+
+With `FANTASY_OFFICE_HANDOFF_ENABLED=true`, the last 2027 Fantasy Office pick saves completion and prepares the season in one conditional D1 transaction. It creates the season, bulk-inserts all regular picks and Subs with stable draft/pick IDs, preserves reviewed source links, copies 2026 award and category point rules, and writes one audit row. Subs begin in reserve and the existing automatic substitute rule applies. Nominations, announcement dates, metrics, and completed scores are not copied. The current rule set is 15 award rules plus 180 category rules; the roster is bounded to 16 managers × (24 regular picks + 1 Sub), and the handoff uses six SQL statements in one batch plus an indexed season lookup. No schema change, remote backfill, extra cron, or extra polling is required. Other years remain unchanged.
+
+The Draft, Movies, Results, Awards, and Manage tabs then use the shared Fantasy Office season views and the year-scoped API. Active retains draft history. A prepared draft cannot be undone or have source associations rewritten through the draft API: roster eligibility, movie titles, metrics, and sources are managed through the league's Manage page. An existing season is never replaced, and a failed or stale final pick cannot leave a partial roster. Drafts completed before this feature can use the admin-only **Prepare league** action on Manage.
+
+The League Drafts deployment remains automatic on matching `dev` pushes. Deploy the updated Fantasy Office Worker separately through its existing workflow, with migrations and the 2026 award import disabled, to enable multi-season collection and support up to 24 regular picks. This does not promote the site to main.
 
 ## Notification delivery
 

@@ -70,7 +70,7 @@ export function createRouter({
   tabs,
 }) {
   function showPage(pageName, options = {}) {
-    const routeName = /^(?:(?:fantasy-office|world-cup)-2027-|draft-list(?:\?|$))/.test(pageName) ? pageName.split('?')[0] : pageName;
+    const routeName = /^(?:(?:fantasy-office|world-cup)-2027-|draft-list(?:\?|$)|photomode(?:\?|$)|image-editor(?:\?|$)|profile(?:\?|$))/.test(pageName) ? pageName.split('?')[0] : pageName;
     const allowedPageName = PAGE_ALIASES[routeName] || routeName;
     const renderedPageName = getRenderedPageName(allowedPageName);
     const testRulesBlocked =
@@ -112,7 +112,7 @@ export function createRouter({
     document.body.classList.remove("is-routing");
     window.boxThisLapMarkReady?.();
 
-    if (options.scrollToTop) {
+    if (options.scrollToTop && activePageName !== "photomode") {
       scrollToPageTop();
     }
 
@@ -220,6 +220,7 @@ function getHeaderArtName(pageName) {
 }
 
 function getNavScope(pageName) {
+  if (["profile", "photomode"].includes(pageName)) return "photography";
   if (pageName.startsWith('fantasy-office-2027-')) return 'fantasy-office-2027';
   if (pageName.startsWith('world-cup-2027-')) return 'world-cup-2027';
   const renderedPageName = getRenderedPageName(pageName);

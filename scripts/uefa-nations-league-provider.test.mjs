@@ -1,59 +1,49 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseUefaNationsLeagueFixtures } from "./uefa-nations-league-provider.mjs";
+import { loadUefaNationsLeagueFixtures, parseUefaNationsLeagueMatches } from "./uefa-nations-league-provider.mjs";
+const apiMatch = {
+  id: "2048003",
+  competition: { id: "2014" },
+  homeTeam: { internationalName: "Netherlands" },
+  awayTeam: { internationalName: "Germany" },
+  kickOffTime: { dateTime: "2026-09-24T18:45:00Z" },
+  status: "UPCOMING",
+};
 
-test("parses UEFA's results heading and explicit years after the league phase", () => {
-  const html = `
-    <meta name="description" content="Knockout fixtures and league phase results.">
-    <h2><b>Knockout stage fixtures</b></h2>
-    <h2>League phase results</h2>
-    <h3>Matchday 1</h3>
-    <p><b>Thursday 24 September 2026</b></p>
-    <p>A2 <a href="/uefanationsleague/match/2048003--netherlands-vs-germany/">Netherlands 1-1 Germany</a></p>
-    <p><b>Tuesday 17 November 2026</b></p>
-    <p>A2 <a href="/uefanationsleague/match/2048140--germany-vs-netherlands/">Germany 2-0 Netherlands</a></p>
-    <h2>Other fixtures</h2>
-    <p><b>Thursday 25 March 2027</b></p>
-    <p>A2 <a href="/uefanationsleague/match/2050901--belgium-vs-germany/">Belgium vs Germany</a></p>
-  `;
-
-  const fixtures = parseUefaNationsLeagueFixtures(html, { seasonYear: 2027 });
-
-  assert.deepEqual(fixtures.map(({ date, timestamp, score }) => ({ date, timestamp, score })), [
-    { date: "2026-09-24", timestamp: "2026-09-24T18:45:00.000Z", score: "1-1" },
-    { date: "2026-11-17", timestamp: "2026-11-17T19:45:00.000Z", score: "2-0" },
+test("normalizes official match data without changing UEFA source IDs", () => {
+  const [upcoming, finished] = parseUefaNationsLeagueMatches([
+    apiMatch,
+    { ...apiMatch, id: "2048004", status: "FINISHED", score: { total: { home: 0, away: 0 } } },
+    { ...apiMatch, kickOffTime: { date: "2026-09-24" } },
+    { ...apiMatch, competition: { id: "19" } },
   ]);
+  assert.equal(upcoming.status, "SCHEDULED");
+  assert.equal(upcoming.timestamp, "2026-09-24T18:45:00.000Z");
+  assert.equal(upcoming.score, "");
+  assert.deepEqual(upcoming.sourceIds, { "UEFA.com": "2048003" });
+  assert.equal(finished.score, "0-0");
+  assert.equal(finished.status, "FINISHED");
+  assert.equal(parseUefaNationsLeagueMatches([{ ...apiMatch, kickOffTime: {} }]).length, 0);
 });
 
-test("parses complete and upcoming UEFA Nations League fixtures", () => {
-  const html = `
-    <h2>League phase fixtures and results</h2>
-    <p><b>Thursday 24 September</b></p>
-    <p>
-      A2 <a href="https://www.uefa.com/uefanationsleague/match/2048003--netherlands-vs-germany/">Netherlands 1-1 Germany</a><br/>
-      D2 <a href="https://www.uefa.com/uefanationsleague/match/2048008--liechtenstein-vs-lithuania/">Liechtenstein vs Lithuania</a> (18:00)
-    </p>
-    <h3>Matchday 2</h3>
-  `;
+test("loads every page and selects the biennial ending year", async () => {
+  for (const seasonStartYear of [2026, 2027]) {
+    const urls = [];
+    const fixtures = await loadUefaNationsLeagueFixtures({
+      seasonStartYear,
+      loadJson: async (url) => {
+        urls.push(new URL(url));
+        return urls.length === 1 ? Array.from({ length: 100 }, (_, id) => ({ ...apiMatch, id: String(id) })) : [apiMatch];
+      },
+    });
+    assert.equal(fixtures.length, 101);
+    assert.deepEqual(urls.map((url) => url.searchParams.get("offset")), ["0", "100"]);
+    assert.ok(urls.every((url) => url.searchParams.get("seasonYear") === "2027"));
+    assert.ok(urls.every((url) => url.searchParams.get("competitionId") === "2014"));
+  }
+});
 
-  const fixtures = parseUefaNationsLeagueFixtures(html, { seasonYear: 2026 });
-
-  assert.deepEqual(
-    fixtures.map(({ away, home, id, score, status, timestamp }) => ({ away, home, id, score, status, timestamp })),
-    [{
-      away: "Germany",
-      home: "Netherlands",
-      id: "2048003",
-      score: "1-1",
-      status: "FINISHED",
-      timestamp: "2026-09-24T18:45:00.000Z",
-    }, {
-      away: "Lithuania",
-      home: "Liechtenstein",
-      id: "2048008",
-      score: "",
-      status: "SCHEDULED",
-      timestamp: "2026-09-24T16:00:00.000Z",
-    }],
-  );
+test("invalid responses and request failures remain visible as errors", async () => {
+  await assert.rejects(loadUefaNationsLeagueFixtures({ seasonStartYear: 2026, loadJson: async () => ({}) }), /invalid match response/);
+  await assert.rejects(loadUefaNationsLeagueFixtures({ seasonStartYear: 2026, loadJson: async () => { throw new Error("503"); } }), /503/);
 });

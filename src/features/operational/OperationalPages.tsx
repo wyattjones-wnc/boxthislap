@@ -1,3 +1,5 @@
+import photoLinkStyles from "../photomode/GamePhotoLink.module.css";
+import { usePhotoGames, photoGameLink } from "../photomode/games";
 import { DraftImageControls } from "./DraftImageControls";
 import { NextCard, type NextItemView } from "./NextCard";
 import { NotificationTestButton } from "../notifications/NotificationControls";
@@ -9,6 +11,7 @@ import {
   BookPlus,
   Bell,
   CalendarPlus,
+  Camera,
   Check as CheckIcon,
   ChevronLeft,
   ChevronRight,
@@ -1467,6 +1470,10 @@ function RankingItems({ kind }: { kind: RankingKind }) {
     initial,
     window.__boxThisLapRankingListViews?.[kind],
   );
+  const { route } = useAppState();
+  const photoGames = usePhotoGames(
+    kind === "games" && route === "rankings" && view.rows.length > 0,
+  );
   const sortable = useSortableItems({
     detail: { kind },
     enabled: view.rows.some((item) => item.draggable),
@@ -1511,6 +1518,11 @@ function RankingItems({ kind }: { kind: RankingKind }) {
         <RankingCard
           dragging={sortable.draggingId === item.id}
           item={item}
+          photoHref={
+            kind === "games"
+              ? photoGameLink(item.name, photoGames.data?.games || [])
+              : undefined
+          }
           kind={kind}
           moveWithKeyboard={sortable.moveWithKeyboard}
           rankLabel={String(index + 1)}
@@ -1523,6 +1535,7 @@ function RankingItems({ kind }: { kind: RankingKind }) {
 }
 
 function RankingCard({
+  photoHref,
   dragging,
   item,
   kind,
@@ -1530,6 +1543,7 @@ function RankingCard({
   rankLabel,
   startDrag,
 }: {
+  photoHref?: string;
   dragging: boolean;
   item: RankingItemView;
   kind: RankingKind;
@@ -1540,7 +1554,7 @@ function RankingCard({
   const { session } = useAppState();
   return (
     <article
-      className={`ranking-item${item.archived ? " is-excluded" : ""}${dragging ? " is-dragging" : ""}`}
+      className={`ranking-item ${photoLinkStyles.card}${item.archived ? " is-excluded" : ""}${dragging ? " is-dragging" : ""}`}
       data-ranking-kind={kind}
       data-ranking-id={item.id}
       data-sortable-id={item.id}
@@ -1548,10 +1562,20 @@ function RankingCard({
     >
       <span className="ranking-rank">{rankLabel}</span>
       <span className="ranking-item-main">
-        <span className="guide-linked-heading">
+        <span className={`guide-linked-heading ${photoLinkStyles.heading}`}>
           <strong>{item.name}</strong>
-          {item.guideLinks.length ? (
+          {item.guideLinks.length || photoHref ? (
             <span className="guide-entry-links">
+              {photoHref ? (
+                <a
+                  className={`guide-entry-link ${photoLinkStyles.photoLink}`}
+                  href={photoHref}
+                  aria-label={`Photos for ${item.name}`}
+                  title={`Photos for ${item.name}`}
+                >
+                  <Camera aria-hidden="true" />
+                </a>
+              ) : null}
               {item.guideLinks.map((link) => (
                 <a
                   className="guide-entry-link"

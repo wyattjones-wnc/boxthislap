@@ -1,10 +1,14 @@
+import { LeagueRecordsSettings } from "./LeagueRecordsSettings";
+import { visibilityMode } from "../../../modules/leagueAwardVisibility.js";
+import { FloatingField } from "../../components/FloatingField/FloatingField";
 import styles from "./LeagueResultsSettings.module.css";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAppState } from "../../app/providers";
 import {
   resultLeagues,
-  type League,
+  type VisibilityKey,
+  type VisibilityMode,
   type Settings,
   channel,
   request,
@@ -15,6 +19,7 @@ export function LeagueResultsSettings() {
   const query = useSettings();
   const client = useQueryClient();
   const [draft, setDraft] = useState<Settings>();
+  const [year, setYear] = useState("2026");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   if (!session?.isAdmin && !session?.manager?.isAdmin) return null;
@@ -48,26 +53,68 @@ export function LeagueResultsSettings() {
           }}
         >
           <fieldset disabled={!settings || query.isError || busy || !isOnline}>
-            {Object.entries(resultLeagues).map(([id, label]) => (
-              <label className={`toggle-control ${styles.row}`} key={id}>
-                <span>{label}</span>
-                <input
-                  type="checkbox"
-                  aria-label={`Show ${label} results`}
-                  checked={settings?.visibility[id as League] !== false}
-                  onChange={(event) => {
-                    if (settings)
-                      setDraft({
-                        ...settings,
-                        visibility: {
-                          ...settings.visibility,
-                          [id]: event.target.checked,
-                        },
-                      });
-                  }}
-                />
-              </label>
-            ))}
+            <FloatingField label="Year">
+              <select
+                aria-label="Year"
+                value={year}
+                onChange={(event) => setYear(event.target.value)}
+              >
+                <option value="all">All years</option>
+                {[
+                  ...new Set(
+                    Object.values(resultLeagues).map((label) =>
+                      label.slice(-4),
+                    ),
+                  ),
+                ]
+                  .sort()
+                  .reverse()
+                  .map((value) => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ))}
+              </select>
+            </FloatingField>
+            {Object.entries(resultLeagues)
+              .filter(([, label]) => year === "all" || label.endsWith(year))
+              .map(([id, label]) => (
+                <div key={id} className={styles.league}>
+                  <h3>{label}</h3>
+                  {(["results", "awards"] as const).map((kind) => {
+                    const key = (
+                      kind === "awards" ? `${id}-awards` : id
+                    ) as VisibilityKey;
+                    const labelText =
+                      kind === "awards" ? "Winners and trophies" : "Results";
+                    return (
+                      <FloatingField key={kind} label={labelText}>
+                        <select
+                          aria-label={`${label} ${labelText.toLowerCase()} visibility`}
+                          value={visibilityMode(
+                            settings.visibility[key],
+                            kind === "results" || label.slice(-4) < "2026",
+                            kind === "results",
+                          )}
+                          onChange={(event) =>
+                            setDraft({
+                              ...settings,
+                              visibility: {
+                                ...settings.visibility,
+                                [key]: event.target.value as VisibilityMode,
+                              },
+                            })
+                          }
+                        >
+                          <option value="public">Everyone</option>
+                          <option value="admin">Admin only</option>
+                          <option value="hidden">Hidden</option>
+                        </select>
+                      </FloatingField>
+                    );
+                  })}
+                </div>
+              ))}
           </fieldset>
           <div className={styles.actions}>
             <button
@@ -110,6 +157,7 @@ export function LeagueResultsSettings() {
         </div>
       )}
       {message && <p role="status">{message}</p>}
+      <LeagueRecordsSettings year={year} />
     </section>
   );
 }

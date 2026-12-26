@@ -1,112 +1,47 @@
-const DATE_BLOCK_PATTERN = /<p><b>(?:[A-Za-z]+\s+)?(\d{1,2}\s+[A-Za-z]+(?:\s+\d{4})?)<\/b><\/p>\s*<p>([\s\S]*?)<\/p>/g;
-const MATCH_PATTERN = /([A-D]\d)\s*<a\b[^>]*href="[^"]*\/match\/(\d+)--[^"]*"[^>]*>([\s\S]*?)<\/a>(?:\s*\((\d{1,2}:\d{2})\))?/g;
-
-export function parseUefaNationsLeagueFixtures(html, { seasonYear = new Date().getUTCFullYear() } = {}) {
+// UEFA identifies each biennial Nations League edition by its odd ending year.
+export async function loadUefaNationsLeagueFixtures({ seasonStartYear, loadJson }) {
+  const seasonYear = seasonStartYear % 2 === 0 ? seasonStartYear + 1 : seasonStartYear;
   const fixtures = [];
-  const fixtureSection = (String(html || "").split(/<h2\b[^>]*>\s*(?:<b>)?League phase (?:fixtures(?: and results)?|results)(?:<\/b>)?\s*<\/h2>/i)[1] || "").split(/<h2\b/i)[0];
+  const limit = 100;
 
-  for (const dateMatch of fixtureSection.matchAll(DATE_BLOCK_PATTERN)) {
-    const date = parseUefaDate(dateMatch[1], seasonYear);
-
-    if (!date) continue;
-
-    for (const match of dateMatch[2].matchAll(MATCH_PATTERN)) {
-      const teams = parseUefaMatchLabel(decodeHtml(stripTags(match[3])));
-
-      if (!teams) continue;
-
-      const time = match[4] || "20:45";
-      const timestamp = centralEuropeanTimeToUtc(date, time);
-
-      fixtures.push({
-        away: teams.away,
-        awayBadge: "",
-        date,
-        home: teams.home,
-        homeBadge: "",
-        id: match[2],
-        isCompetitionFixture: true,
-        league: "UEFA Nations League",
-        leagueId: "4490",
-        round: match[1],
-        score: teams.score,
-        source: "UEFA.com",
-        sourceIds: { "UEFA.com": match[2] },
-        sources: ["UEFA.com"],
-        status: teams.score ? "FINISHED" : "SCHEDULED",
-        time: `${time}:00`,
-        timestamp,
-        venue: "",
-      });
-    }
+  for (let offset = 0; ; offset += limit) {
+    const url = `https://match.uefa.com/v5/matches?competitionId=2014&seasonYear=${seasonYear}&limit=${limit}&offset=${offset}`;
+    const matches = await loadJson(url);
+    if (!Array.isArray(matches)) throw new Error("UEFA.com returned an invalid match response.");
+    fixtures.push(...parseUefaNationsLeagueMatches(matches));
+    if (matches.length < limit) break;
   }
 
   return fixtures;
 }
 
-function parseUefaMatchLabel(label) {
-  const normalized = String(label || "").replace(/\s+/g, " ").trim();
-  const upcoming = normalized.match(/^(.*?)\s+vs\s+(.*?)$/i);
-
-  if (upcoming) {
-    return { away: upcoming[2].trim(), home: upcoming[1].trim(), score: "" };
-  }
-
-  const completed = normalized.match(/^(.*?)\s+(\d+)\s*[-–]\s*(\d+)\s+(.*?)$/);
-
-  return completed
-    ? {
-        away: completed[4].trim(),
-        home: completed[1].trim(),
-        score: `${completed[2]}-${completed[3]}`,
-      }
-    : null;
-}
-
-function parseUefaDate(value, year) {
-  const match = String(value || "").trim().match(/^(\d{1,2})\s+([A-Za-z]+)(?:\s+(\d{4}))?$/);
-
-  if (!match) return "";
-
-  const parsed = new Date(`${match[2]} ${match[1]}, ${match[3] || year} 12:00:00 UTC`);
-  return Number.isNaN(parsed.getTime()) ? "" : parsed.toISOString().slice(0, 10);
-}
-
-function centralEuropeanTimeToUtc(date, time) {
-  const [year, month, day] = date.split("-").map(Number);
-  const [hour, minute] = time.split(":").map(Number);
-  let utcTime = Date.UTC(year, month - 1, day, hour, minute);
-
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    utcTime = Date.UTC(year, month - 1, day, hour, minute) - getTimeZoneOffsetMs(new Date(utcTime), "Europe/Paris");
-  }
-
-  return new Date(utcTime).toISOString();
-}
-
-function getTimeZoneOffsetMs(date, timeZone) {
-  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
-    day: "2-digit",
-    hour: "2-digit",
-    hourCycle: "h23",
-    minute: "2-digit",
-    month: "2-digit",
-    second: "2-digit",
-    timeZone,
-    year: "numeric",
-  }).formatToParts(date).filter((part) => part.type !== "literal").map((part) => [part.type, part.value]));
-  const zonedTime = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), Number(parts.hour), Number(parts.minute), Number(parts.second));
-  return zonedTime - date.getTime();
-}
-
-function stripTags(value) {
-  return String(value || "").replace(/<[^>]+>/g, "");
-}
-
-function decodeHtml(value) {
-  return String(value || "")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&nbsp;/g, " ");
+export function parseUefaNationsLeagueMatches(matches) {
+  return matches.flatMap((match) => {
+    const home = match.homeTeam?.internationalName;
+    const away = match.awayTeam?.internationalName;
+    const timestamp = match.kickOffTime?.dateTime;
+    if (String(match.competition?.id) !== "2014" || !match.id || !home || !away || !timestamp || Number.isNaN(Date.parse(timestamp))) return [];
+    const score = match.score?.total;
+    const date = new Date(timestamp).toISOString();
+    return [{
+      away,
+      awayBadge: match.awayTeam.logoUrl || "",
+      date: date.slice(0, 10),
+      home,
+      homeBadge: match.homeTeam.logoUrl || "",
+      id: String(match.id),
+      isCompetitionFixture: true,
+      league: "UEFA Nations League",
+      leagueId: "4490",
+      round: match.group?.metaData?.groupName || match.round?.metaData?.name || "",
+      score: Number.isFinite(score?.home) && Number.isFinite(score?.away) ? `${score.home}-${score.away}` : "",
+      source: "UEFA.com",
+      sourceIds: { "UEFA.com": String(match.id) },
+      sources: ["UEFA.com"],
+      status: { UPCOMING: "SCHEDULED", CANCELED: "CANCELLED" }[match.status] || match.status || "SCHEDULED",
+      time: date.slice(11, 19),
+      timestamp: date,
+      venue: match.stadium?.translations?.name?.EN || "",
+    }];
+  });
 }

@@ -1,0 +1,27 @@
+.photoLink {
+  min-height: 44px;
+  min-width: 44px;
+}
+.photoLink:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.heading {
+  flex-wrap: wrap;
+}
+.heading > strong {
+  flex: 1 1 160px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .card {
+    grid-template-columns: 32px minmax(0, 1fr) 44px;
+    gap: 8px;
+    padding: 10px;
+  }
+  .card > :first-child {
+    min-width: 32px;
+    padding: 0;
+  }
+}

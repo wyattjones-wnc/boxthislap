@@ -33,6 +33,36 @@ export const MERCHANDISE_ENDPOINT =
   "https://box-this-lap-merchandise.boxthislap.workers.dev";
 export const AWARD_DEFINITIONS = [
   {
+    abbreviation: "F1W",
+    competition: "2026 Formula 1",
+    draftName: "2026 Formula 1 Weekly",
+    id: "formula-one-2026-weekly-winner",
+    image: "assets/awards/formula-one-2026-weekly-championship.png",
+    label: "2026 Formula 1 Weekly Championship",
+    standings: "formula-one-weekly",
+    year: "2026",
+  },
+  {
+    abbreviation: "F1",
+    competition: "2026 Formula 1",
+    draftName: "2026 Formula 1 Bets",
+    id: "formula-one-2026-bets-winner",
+    image: "assets/awards/formula-one-2026-bets.png",
+    label: "2026 Formula 1 Drivers' Championship",
+    standings: "formula-one-yearly",
+    year: "2026",
+  },
+  {
+    abbreviation: "FC",
+    competition: "2026 Fantasy Critic",
+    draftName: "2026 Fantasy Critic",
+    id: "fantasy-critic-2026-winner",
+    image: "assets/awards/fantasy-critic-2026.png",
+    label: "2026 Fantasy Critic Winner",
+    standings: "fantasy-critic",
+    year: "2026",
+  },
+  {
     abbreviation: "PC",
     competition: "2026 World Cup",
     draftName: "2026 World Cup Players' Championship",

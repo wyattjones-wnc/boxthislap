@@ -199,7 +199,7 @@ function SavedPick({
   return (
     <ContainedDialog
       title="Confirm your selection"
-      description={`${option.name} · pick #${draft.picks.length + 1}`}
+      description={`${option.name} · ${draft.schedule[draft.picks.length]?.substitute ? "sub pick" : "pick"} #${draft.picks.length + 1}`}
       close={() => {
         if (!mutation.isPending) close();
       }}

@@ -142,6 +142,11 @@ describe("2027 league drafting", () => {
     });
     wrapper(<LeagueDraftPage league="fantasy-office" mode="manage" />);
     await screen.findByRole("checkbox", { name: "Manager 1" });
+    expect(
+      screen.getByText(
+        "Each manager also drafts one sub after the regular rounds.",
+      ),
+    ).toBeTruthy();
     for (const manager of participants)
       await userEvent.click(
         screen.getByRole("checkbox", { name: manager.name }),
@@ -153,6 +158,10 @@ describe("2027 league drafting", () => {
     await userEvent.click(
       screen.getByRole("button", { name: "Fill with sample test options" }),
     );
+    await userEvent.click(screen.getByText("Preview pick schedule"));
+    expect(
+      screen.getByText("Sub: Manager 6 → Manager 1 → Manager 2 → Manager 3"),
+    ).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "Save setup" }));
     await userEvent.click(
       await screen.findByRole("button", { name: "Publish" }),
@@ -259,6 +268,63 @@ describe("2027 league drafting", () => {
     ).toBe(true);
     expect(state.picks.length).toBe(1);
   });
+  it("confirms a sub pick and shows it in the roster after regular picks", async () => {
+    localStorage.setItem(
+      "boxThisLapManagerSession",
+      JSON.stringify({ managerId: "1" }),
+    );
+    let state = activeState();
+    for (let index = 0; index < 8; index += 1) {
+      state = transition(
+        state,
+        "pick",
+        {
+          revision: state.revision,
+          optionId: `option-${index}`,
+          requestId: `regular-${index}`,
+        },
+        state.schedule[index].managerId,
+        false,
+      );
+    }
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input, options) => {
+      if (String(input).endsWith("/picks")) {
+        state = transition(
+          state,
+          "pick",
+          JSON.parse(String(options?.body)),
+          "1",
+          false,
+        );
+        return Response.json({ ok: true, draft: visibleDraft(state, "1") });
+      }
+      return Response.json({ ok: true, drafts: [visibleDraft(state, "1")] });
+    });
+    const view = wrapper(
+      <LeagueDraftPage league="fantasy-office" mode="active" />,
+    );
+    expect((await screen.findByRole("status")).textContent).toContain(
+      "Your turn · Sub pick #9",
+    );
+    await userEvent.click(screen.getByRole("tab", { name: "Resource" }));
+    const movie = screen.getByText("Movie 8").closest("tr")!;
+    await userEvent.click(within(movie).getByRole("button", { name: "Draft" }));
+    expect(screen.getByText("Movie 8 · sub pick #9")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Confirm pick" }));
+    await waitFor(() => expect(state.picks.at(-1)?.substitute).toBe(true));
+    expect(state.status).toBe("active");
+    view.unmount();
+    wrapper(<LeagueDraftPage league="fantasy-office" mode="draft" />);
+    const roster = (
+      await screen.findByRole("heading", { name: "Manager 1" })
+    ).closest("article")!;
+    expect(within(roster).getByText("3 / 3")).toBeTruthy();
+    expect(
+      within(roster).getByText("Sub").closest("li")?.textContent,
+    ).toContain("Movie 8");
+    expect(within(roster).getAllByText(/^Round /)).toHaveLength(2);
+  });
+
   it("shows conflicts without inventing a successful selection", async () => {
     localStorage.setItem(
       "boxThisLapManagerSession",

@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
@@ -23,8 +24,15 @@ afterEach(() => {
   delete window.__boxThisLapRankingListViews;
 });
 
-function renderWithTooltips(component: React.ReactNode) {
-  return render(<Tooltip.Provider>{component}</Tooltip.Provider>);
+function renderWithTooltips(
+  component: React.ReactNode,
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
+  return render(
+    <QueryClientProvider client={client}>
+      <Tooltip.Provider>{component}</Tooltip.Provider>
+    </QueryClientProvider>,
+  );
 }
 
 describe("operational React pages", () => {
@@ -340,3 +348,40 @@ describe("operational React pages", () => {
   });
 });
 // @vitest-environment jsdom
+
+it("links ranked games to public photo collections by title rather than manager-local IDs", () => {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  client.setQueryData(["photomode", "public", "games"], {
+    games: [{ id: "saved-rdr2", name: "Red Dead Redemption II" }],
+  });
+  const row = {
+    archived: false,
+    canEdit: false,
+    canArchive: false,
+    draggable: false,
+    guideLinks: [],
+    id: "same-id",
+    meta: [],
+    movement: "",
+    name: "  RED DEAD  REDEMPTION II ",
+    rankLabel: "1",
+  };
+  const list = {
+    canAdd: false,
+    emptyLabel: "",
+    itemLabel: "game",
+    loading: false,
+    messages: [],
+    rows: [row, { ...row, id: "other", name: "Red Dead Redemption" }],
+  };
+  window.__boxThisLapRankingListViews = {
+    games: list,
+    movies: { ...list, rows: [{ ...row, name: "Red Dead Redemption II" }] },
+  };
+  renderWithTooltips(<RankingsPage />, client);
+  const links = screen.getAllByRole("link", { name: /Photos for/ });
+  expect(links).toHaveLength(1);
+  expect(links[0].getAttribute("href")).toBe("#photomode?game=saved-rdr2");
+});

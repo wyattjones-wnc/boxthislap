@@ -15,6 +15,18 @@ on:
         type: boolean
         default: false
 
+      apply_question_contexts:
+        description: Create the empty isolated Pretesting verdict table (0009 only)
+        required: false
+        type: boolean
+        default: false
+
+      correct_tied_matchups:
+        description: Apply approved tie awards (Question 18 gets 25 each; Question 67 gets zero)
+        required: false
+        type: boolean
+        default: false
+
 permissions:
   contents: read
 
@@ -40,6 +52,12 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Create isolated prediction verdict table
+        if: ${{ inputs.apply_question_contexts }}
+        run: npx wrangler d1 execute formula-one --remote --config workers/formula-one/wrangler.toml --file workers/formula-one/migrations/0009_question_context_verdicts.sql
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Validate approved Question 10 import
         if: ${{ inputs.import_question_10 }}
         run: node scripts/import-formula-one-question-10.mjs --output /tmp/question-10-import.sql
@@ -52,6 +70,18 @@ jobs:
       - name: Verify Question 10 import
         if: ${{ inputs.import_question_10 }}
         run: node scripts/import-formula-one-question-10.mjs --verify
+      - name: Prepare approved tie corrections
+        if: ${{ inputs.correct_tied_matchups }}
+        run: node scripts/correct-formula-one-tied-matchups.mjs --output /tmp/tied-matchups.sql
+      - name: Correct tied matchup scores
+        if: ${{ inputs.correct_tied_matchups }}
+        run: npx wrangler d1 execute formula-one --remote --config workers/formula-one/wrangler.toml --file /tmp/tied-matchups.sql
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Verify tied matchup scores
+        if: ${{ inputs.correct_tied_matchups }}
+        run: node scripts/correct-formula-one-tied-matchups.mjs --verify
       - name: Deploy Formula One Worker
         run: npx wrangler deploy --config workers/formula-one/wrangler.toml
         env:

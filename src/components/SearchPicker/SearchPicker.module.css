@@ -1,0 +1,49 @@
+.picker {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+.picker input {
+  width: 100%;
+  min-width: 0;
+}
+.dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  max-height: 240px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin-top: 6px;
+  padding: 4px;
+}
+.dropdown button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-primary);
+  padding: 8px 10px;
+  font: inherit;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.dropdown button:hover,
+.dropdown button:focus-visible,
+.dropdown button[aria-selected="true"] {
+  background: var(--accent-surface);
+}
+.dropdown > span {
+  display: block;
+  padding: 10px;
+  font-size: 13px;
+  color: var(--text-muted);
+}

@@ -119,7 +119,7 @@ export function applyAutomaticSubstitutes(movies) {
     const main = group.filter((movie) => !movie.substitute);
     if (
       !main.some((movie) => !movie.active) ||
-      main.filter((movie) => movie.active).length >= 10
+      main.filter((movie) => movie.active).length >= main.length
     )
       continue;
     const substitute = group

@@ -1,5 +1,12 @@
 import { useLayoutEffect } from "react";
-import { Boxes, Database, Gamepad2, Images, ShoppingBag } from "lucide-react";
+import {
+  Boxes,
+  Cloud,
+  Database,
+  Gamepad2,
+  Images,
+  ShoppingBag,
+} from "lucide-react";
 
 function Skeletons({ count }: { count: number }) {
   return Array.from({ length: count }, (_, index) => (
@@ -39,6 +46,13 @@ export function AdminHomePage() {
       <section className="admin-tools" aria-labelledby="admin-tools-heading">
         <h2 id="admin-tools-heading">Tools</h2>
         <div className="admin-tools-grid">
+          <a className="admin-tool-card" href="#image-editor?usage=1">
+            <Cloud aria-hidden="true" />
+            <span>
+              <strong>Cloud usage</strong>
+              <small>Account metrics and image safety limits</small>
+            </span>
+          </a>
           <a
             className="admin-tool-card"
             href="#image-editor"
@@ -51,6 +65,16 @@ export function AdminHomePage() {
                 Layered editor, shared images, crop presets, and cloud safety
                 limits
               </small>
+            </span>
+          </a>
+          <a
+            className="admin-tool-card"
+            href="#photomode"
+            data-page-link="photomode"
+          >
+            <Images aria-hidden="true" />
+            <span>
+              <strong>Photomode</strong>
             </span>
           </a>
           <a className="admin-tool-card" href="#psn" data-page-link="psn">

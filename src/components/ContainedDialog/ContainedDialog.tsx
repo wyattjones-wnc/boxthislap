@@ -5,6 +5,7 @@ import styles from "./ContainedDialog.module.css";
 
 export function ContainedDialog({
   bodyClassName = "",
+  presentation = "default",
   children,
   close,
   description,
@@ -12,6 +13,7 @@ export function ContainedDialog({
   title,
 }: {
   bodyClassName?: string;
+  presentation?: "default" | "media";
   children: ReactNode;
   close: () => void;
   description?: ReactNode;
@@ -36,7 +38,7 @@ export function ContainedDialog({
   return (
     <dialog
       aria-label={title}
-      className={styles.dialog}
+      className={`${styles.dialog} ${presentation === "media" ? styles.media : ""}`}
       onCancel={(event) => {
         event.preventDefault();
         close();

@@ -1,3 +1,5 @@
+import { buildLeagueAwardDefinitions, leagueRecordsChannel, loadLeagueRecords } from "./src/features/competition/leagueRecords.ts";
+import { getLeagueAwardPreviews, isLeagueAwardVisible } from "./modules/leagueAwardVisibility.js";
 import { normalizeFantasyOfficeArchive } from "./modules/fantasyOfficeArchive.js";
 import { isAppOnline } from "./modules/connectivity.js";
 import { bundledRankingImages, clearSharedRankingImages, loadSharedRankingImages, sharedRankingImages } from './modules/rankingImages.js';
@@ -538,7 +540,7 @@ const FOOTY_PUSH_SUBSCRIPTION_STORAGE_KEY = "boxthislap-footy-push-subscription"
 const FORMULA_ONE_NOTIFICATION_STORAGE_KEY = "boxthislap-formula-one-deadline-notifications";
 const FOOTY_NOTIFICATION_CHECK_INTERVAL_MS = 60 * 1000;
 const FOOTY_NOTIFICATION_WINDOW_MS = 10 * 60 * 1000;
-const MANAGER_HUB_DRAFTS_CACHE_KEY = "boxthislap-manager-hub-drafts";
+const MANAGER_HUB_DRAFTS_CACHE_KEY = leagueRecordsChannel === "dev" ? "boxthislap-manager-hub-drafts:dev:records-v1" : "boxthislap-manager-hub-drafts";
 const MANAGER_HUB_DRAFTS_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const IMAGE_CACHE_STORAGE_KEY = "boxthislap-image-cache-enabled";
 const FOOTY_NOTIFICATION_OFFSETS = [
@@ -9263,7 +9265,11 @@ async function renewRankingAuthorization(session, auth) {
     });
   }
   const value = await response.json().catch(() => ({}));
-  if (!response.ok || !value.accessToken) throw new Error(value.error || "Unable to authorize manager data.");
+  if (!response.ok || !value.accessToken) {
+    const error = new Error(value.error || "Unable to authorize manager data.");
+    error.status = response.status;
+    throw error;
+  }
   if (String(siteData.managerSession?.managerId || "") !== String(session.managerId)) {
     throw new Error("The active manager changed while authorization was refreshing.");
   }
@@ -11477,10 +11483,13 @@ function renderFantasyCriticStanding(entry, year) {
 }
 
 function getAwardsForFantasyCriticYear(year) {
-  return getResolvedAwards().filter((award) => {
-    return award.standings === "fantasy-critic" &&
-      String(award.year || "") === String(year || "");
-  });
+  const definitions = getLeagueAwardDefinitions().filter((award) =>
+    award.standings === "fantasy-critic" && String(award.year) === String(year)
+  );
+  const awards = getResolvedAwards().filter((award) => definitions.some((definition) => definition.id === award.id));
+  return Array.isArray(siteData.portalDrafts)
+    ? [...awards, ...getLeagueAwardPreviews(definitions, awards)]
+    : awards;
 }
 
 function renderFantasyCriticGame([game, critic, points, details = {}]) {
@@ -17142,8 +17151,13 @@ function getFormulaOneAwardStandingsFilter(year) {
   return ["formula-one-yearly"];
 }
 
+function getLeagueAwardDefinitions() {
+  return buildLeagueAwardDefinitions(siteData.portalDrafts || [], AWARD_DEFINITIONS);
+}
+
 function getResolvedAwards() {
-  return AWARD_DEFINITIONS
+  return getLeagueAwardDefinitions()
+    .filter(isLeagueAwardVisible)
     .map((definition) => resolveAward(definition))
     .filter(Boolean);
 }
@@ -17354,6 +17368,7 @@ function renderAwardCard(award, context = "standings-summary") {
 }
 
 function getAwardSecondaryText(award, context) {
+  if (award.isPreview) return "Winner pending";
   const managerName = award.manager?.displayName || award.manager?.name || "";
 
   if (context === "manager") {
@@ -18177,7 +18192,8 @@ function renderRulesNationBreakdownRow(row) {
   `;
 }
 
-window.addEventListener("boxthislap:formula-one-question-verdict", () => {
+window.addEventListener("boxthislap:formula-one-question-verdict", (event) => {
+  if (event.detail?.context === "pretesting") return;
   formulaOneDataPromises.delete("formula-one:formulaOne2026");
   void ensureFormulaOneData("2026").then(() => {
     renderFormulaOneResults("2026");
@@ -18465,6 +18481,15 @@ function loadPageData(scope) {
     const dataView = view === "results"
       ? (formulaOneResultsMode[year] === "weekly" ? "weekly-results" : "questions")
       : view;
+    if (view === "results") {
+      return Promise.allSettled([
+        ensureFormulaOneData(year, dataView),
+        ensurePortalAwardsData(),
+      ]).then((results) => {
+        refreshFormulaOnePage(year);
+        return results;
+      });
+    }
     return ensureFormulaOneData(year, dataView);
   }
 
@@ -18730,7 +18755,7 @@ function hydrateManagerHubDraftsCache() {
       siteData.portalDrafts = cached.drafts;
     }
   } catch {
-    // A fresh published-sheet request below replaces an unreadable cache.
+    // A fresh league-record request below replaces an unreadable cache.
   }
 }
 
@@ -18749,7 +18774,9 @@ function ensurePortalAwardsData() {
   return ensureSharedData("portal-awards", async () => {
     const managersPromise = ensurePortalManagersData();
     try {
-      siteData.portalDrafts = await loadSheet("portalDrafts");
+      siteData.portalDrafts = leagueRecordsChannel === "dev"
+        ? (await loadLeagueRecords()).records
+        : await loadSheet("portalDrafts");
       cacheManagerHubDrafts(siteData.portalDrafts);
     } catch (error) {
       siteData.portalDrafts = [];
@@ -18766,6 +18793,9 @@ function ensurePortalAwardsData() {
 
     await managersPromise;
     siteData.portalManagers ||= [...DEFAULT_PORTAL_MANAGERS];
+    for (const year of ["2025", "2026"]) {
+      runPortalRender("Fantasy Critic trophy banner", () => renderFantasyCriticPage(year));
+    }
     if (siteData.managerSession?.managerId) renderManagerAwards(siteData.managerSession.managerId);
     runPortalRender("league awards", renderLeagueAwards);
     runPortalRender("standings awards", renderStandingsAwards);
@@ -22323,3 +22353,27 @@ function escapeHtml(value) {
 function formatDataName(value) {
   return escapeHtml(value).replaceAll("\n", "<br>");
 }
+
+window.addEventListener("league-awards-visibility", () => {
+  runPortalRender("league awards visibility", renderLeagueAwards);
+  runPortalRender("manager awards visibility", () => renderManagerAwards(siteData.managerSession?.managerId));
+  runPortalRender("standings awards visibility", renderFilteredStandings);
+  runPortalRender("manager summary awards visibility", () => renderManagerSummary(siteData.managerSession?.managerId));
+  for (const year of ["2025", "2026"]) {
+    runPortalRender("Fantasy Critic awards visibility", () => renderFantasyCriticPage(year));
+  }
+  for (const year of ["2024", "2025", "2026"]) {
+    runPortalRender("Formula 1 awards visibility", () => renderFormulaOneResults(year));
+  }
+  for (const year of [2025, 2026]) {
+    runPortalRender("Fantasy Office awards visibility", () => renderFantasyOfficeResults(year, siteData[`fantasyOffice${year}`]?.results || []));
+  }
+});
+
+window.addEventListener("league-records-changed", (event) => {
+  if (leagueRecordsChannel !== "dev") return;
+  siteData.portalDrafts = event.detail.records;
+  cacheManagerHubDrafts(siteData.portalDrafts);
+  runPortalRender("league metadata manager hub", renderManagerHub);
+  window.dispatchEvent(new Event("league-awards-visibility"));
+});

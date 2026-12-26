@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { attachCanonicalFootyTeams } from "./footy-team-catalog.mjs";
 import { isSameFootballClubName, normalizeFootballClubName } from "./footy-club-names.mjs";
 import { buildRosterProviderIndex, getRosterProviderIds } from "./footy-roster-providers.mjs";
-import { parseUefaNationsLeagueFixtures } from "./uefa-nations-league-provider.mjs";
+import { loadUefaNationsLeagueFixtures } from "./uefa-nations-league-provider.mjs";
 import { loadUsSoccerSchedule } from "./ussoccer-schedule-provider.mjs";
 import { reconcileFootyStatuses } from "./footy-status-reconciliation.mjs";
 
@@ -26,7 +26,6 @@ const ICALENDAR_PROVIDER_NAME = "iCalendar";
 const US_SOCCER_PROVIDER_NAME = "U.S. Soccer";
 const UEFA_PROVIDER_NAME = "UEFA.com";
 const FULL_MLS_CALENDAR_URL = "https://raw.githubusercontent.com/jbaranski/majorleaguesoccer-ical/refs/heads/main/calendars/mls.ics";
-const UEFA_NATIONS_LEAGUE_FIXTURES_URL = "https://www.uefa.com/uefanationsleague/news/02a2-1fea18abbcbc-456e846509e7-1000--2026-27-uefa-nations-league-all-the-league-phase-fixtures/";
 const SPORTDB_COMPETITION_FALLBACKS = [
   { code: "FACS", id: "4571", key: "community shield", name: "FA Community Shield", seasonType: "calendar", type: "SUPER_CUP" },
   { code: "ELC", id: "4570", key: "efl cup", name: "EFL Cup", seasonType: "split", type: "CUP" },
@@ -971,8 +970,10 @@ async function loadUefaNationsLeagueCompetitionSchedule({ teams = [] } = {}) {
   };
 
   try {
-    const html = await loadText(UEFA_NATIONS_LEAGUE_FIXTURES_URL, { extension: "html" });
-    const fixtures = parseUefaNationsLeagueFixtures(html, { seasonYear: Number(season.slice(0, 4)) });
+    const fixtures = await loadUefaNationsLeagueFixtures({
+      seasonStartYear: Number(season.slice(0, 4)),
+      loadJson: async (url) => JSON.parse(await loadText(url, { extension: "json" })),
+    });
 
     return {
       attemptedAt,

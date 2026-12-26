@@ -184,7 +184,7 @@ test("shared budget starts closed, reserves atomically, retains failed attempts,
   assert.equal(state.storage, 10);
   assert.equal(state.writes, 2);
 });
-test("storage limits stop reads and writes but permit deletion; disabled budgets permit safe cleanup", () => {
+test("storage limits stop new bytes but preserve reads and cleanup", () => {
   const state = {
     config: { ...defaults, initialized: true, storageLimit: 10 },
     storage: 20,
@@ -194,7 +194,11 @@ test("storage limits stop reads and writes but permit deletion; disabled budgets
     period: "",
     day: "",
   };
-  assert.throws(() => reserve(state, { operation: "read" }), /safety limit/);
+  reserve(state, { operation: "read" });
+  assert.throws(
+    () => reserve(state, { operation: "write", bytes: 1 }),
+    /R2 reserved storage safety limit/,
+  );
   reserve(state, { operation: "delete" });
   state.config.enabled = false;
   reserve(state, { operation: "delete" });
@@ -503,4 +507,74 @@ test("editing replaces only the selected title association and keeps immutable o
   assert.equal(unchanged.status, 201);
   assert.equal((await list(content.id)).length, 1);
   assert.equal(f.counts().puts, 2);
+});
+
+test("retiring a legacy daily cap preserves counters and independent R2 ceilings", async () => {
+  const f = budgetFixture();
+  await f.call(
+    "/configure",
+    { ...defaults, dailyLimit: 1, readLimit: 3 },
+    "PUT",
+  );
+  assert.equal((await f.call("/reserve", { operation: "read" })).status, 200);
+  assert.equal((await f.call("/reserve", { operation: "read" })).status, 200);
+  assert.equal((await f.call("/reserve", { operation: "read" })).status, 200);
+  const denied = await f.call("/reserve", { operation: "read" });
+  assert.equal(denied.status, 429);
+  assert.match((await denied.json()).error, /R2 Class B/);
+  assert.equal(
+    (await f.call("/reserve", { operation: "write", bytes: 1 })).status,
+    200,
+  );
+  assert.equal((await f.call("/reserve", { operation: "list" })).status, 200);
+  const writeDenied = await f.call("/reserve", {
+    operation: "write",
+    bytes: 1,
+  });
+  assert.equal(writeDenied.status, 429);
+  assert.match((await writeDenied.json()).error, /R2 Class A/);
+  assert.equal((await f.call("/reserve", { operation: "delete" })).status, 200);
+  const state = await (await f.call("/status", undefined, "GET")).json();
+  assert.equal(state.reads, 3);
+  assert.equal(state.writes, 2);
+  assert.equal(state.storage, 1);
+  assert.equal(state.daily, 6);
+  assert.equal(state.config.readLimit, 3);
+  assert.equal(state.config.dailyLimit, undefined);
+});
+test("R2 configuration accepts separate headroom ceilings and rejects higher values", async () => {
+  const f = budgetFixture();
+  const caps = {
+    ...defaults,
+    storageLimit: 9_000_000_000,
+    readLimit: 9_000_000,
+    writeLimit: 900_000,
+  };
+  assert.equal((await f.call("/configure", caps, "PUT")).status, 200);
+  for (const key of ["storageLimit", "readLimit", "writeLimit"]) {
+    assert.equal(
+      (await f.call("/configure", { ...caps, [key]: caps[key] + 1 }, "PUT"))
+        .status,
+      400,
+    );
+  }
+});
+
+test("stored legacy state loses only the daily cutoff, not prior usage", () => {
+  const now = Date.UTC(2026, 11, 20, 12);
+  const state = {
+    config: { ...defaults, initialized: true, dailyLimit: 1 },
+    storage: 10,
+    reads: 1,
+    writes: 1,
+    daily: 2000,
+    period: billingPeriod(now, defaults.billingDay),
+    day: "2026-12-20",
+  };
+  reserve(state, { operation: "read" }, now);
+  assert.equal(state.daily, 2001);
+  assert.equal(state.reads, 2);
+  assert.equal(state.writes, 1);
+  assert.equal(state.storage, 10);
+  assert.equal(state.config.dailyLimit, undefined);
 });

@@ -1,3 +1,4 @@
+import { setQuestionDataset } from "./formulaOneQuestionDataset";
 import { scoreQuestionVerdict } from "../../../modules/formulaOneQuestions.js";
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -24,6 +25,7 @@ const state = vi.hoisted(() => ({
 vi.mock("../../app/providers", () => ({ useAppState: () => state }));
 afterEach(() => {
   cleanup();
+  setQuestionDataset("main");
   vi.restoreAllMocks();
   state.route = "formula-1-2026-questions";
   state.session = null;
@@ -85,6 +87,7 @@ function setup({
   emptyPodiumBets = false,
   failProgress = false,
   reviewFixture = false,
+  evidenceFixture = false,
 } = {}) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
@@ -97,6 +100,13 @@ function setup({
       skipReviewAvailable: true,
       skipped: false,
     }));
+  if (evidenceFixture)
+    current = current
+      .filter((q) => q.number === 13)
+      .map((q) => ({
+        ...q,
+        answer: "Monaco Grand Prix, Barcelona Grand Prix, Dutch Grand Prix",
+      }));
   if (reviewFixture)
     current = current
       .filter((q) => [1, 24, 25].includes(q.number))
@@ -142,7 +152,35 @@ function setup({
       if (String(input).includes("/questions/progress"))
         return failProgress
           ? new Response("{}", { status: 503 })
-          : Response.json({ ok: true, ...season });
+          : Response.json({
+              ok: true,
+              ...season,
+              ...(evidenceFixture
+                ? {
+                    completedRounds: 5,
+                    rounds: [6, 5, 5, 0, null].map((dnfCount, index) => ({
+                      id: index + 1,
+                      name: [
+                        "Monaco Grand Prix",
+                        "Barcelona Grand Prix",
+                        "Dutch Grand Prix",
+                        "Italian Grand Prix",
+                        "Spanish Grand Prix",
+                      ][index],
+                      complete: true,
+                      dnfCount,
+                      race: [],
+                      sprint: [],
+                    })),
+                  }
+                : {}),
+            });
+      if (String(input).includes("context=pretesting"))
+        return Response.json({
+          ok: true,
+          context: "pretesting",
+          questions: current,
+        });
       if (String(input).endsWith("/api/seasons/2026/questions"))
         return Response.json({ ok: true, questions: current });
       return new Response(csv(emptyPodiumBets));
@@ -198,7 +236,10 @@ describe("2026 Formula 1 Questions React page", () => {
     expect(
       screen.queryByRole("heading", { name: questions[1].question }),
     ).toBeNull();
-    await user.selectOptions(screen.getByRole("combobox"), "question-2");
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Question" }),
+      "question-2",
+    );
     expect(
       screen.getByRole("heading", { name: questions[1].question }),
     ).toBeTruthy();
@@ -210,7 +251,10 @@ describe("2026 Formula 1 Questions React page", () => {
     await screen.findByText(
       "Provisional results are unavailable. Select All questions to view bets.",
     );
-    await user.selectOptions(screen.getByRole("combobox"), "");
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Question" }),
+      "",
+    );
     expect(
       screen.getByRole("heading", { name: questions[0].question }),
     ).toBeTruthy();
@@ -490,4 +534,71 @@ describe("2026 Formula 1 Questions React page", () => {
     expect(parsed[9].bets[0].bet).toBe("");
     expect(parsed[0].bets[0].points).toBe(0);
   });
+});
+
+it.each(["main", "pretesting"] as const)(
+  "lets a non-admin inspect saved Question 13 race counts in %s",
+  async (dataset) => {
+    const { user } = setup({ evidenceFixture: true });
+    if (dataset === "pretesting") {
+      await user.selectOptions(
+        screen.getByRole("combobox", { name: "Predictions" }),
+        "pretesting",
+      );
+    }
+    await waitFor(() =>
+      expect(
+        document.querySelector('option[value="question-13"]'),
+      ).toBeTruthy(),
+    );
+    await user.selectOptions(
+      await screen.findByRole("combobox", { name: "Question" }),
+      "question-13",
+    );
+    expect(screen.queryByRole("button", { name: /verdict/i })).toBeNull();
+    expect(
+      screen.queryByRole("table", { name: "Classified DNFs by Grand Prix" }),
+    ).toBeNull();
+    await user.click(
+      screen.getByText("Supporting data", { selector: "summary" }),
+    );
+    const table = await screen.findByRole("table", {
+      name: "Classified DNFs by Grand Prix",
+    });
+    expect(
+      within(table).getByRole("row", { name: "Monaco Grand Prix 6" }),
+    ).toBeTruthy();
+    expect(
+      within(table).getByRole("row", { name: "Italian Grand Prix 0" }),
+    ).toBeTruthy();
+    await user.click(
+      screen.getByText("Supporting data", { selector: "summary" }),
+    );
+    await waitFor(() => expect(screen.queryByRole("table")).toBeNull());
+  },
+);
+
+it("can retry supporting data after a failed season read without losing the saved answer", async () => {
+  const { user, fetch } = setup({ evidenceFixture: true, failProgress: true });
+  await waitFor(() =>
+    expect(document.querySelector('option[value="question-13"]')).toBeTruthy(),
+  );
+  await user.selectOptions(
+    await screen.findByRole("combobox", { name: "Question" }),
+    "question-13",
+  );
+  await user.click(
+    screen.getByText("Supporting data", { selector: "summary" }),
+  );
+  await screen.findByText("Supporting data could not be loaded.");
+  const before = fetch.mock.calls.length;
+  await user.click(
+    screen.getByRole("button", { name: "Retry supporting data" }),
+  );
+  await waitFor(() => expect(fetch.mock.calls.length).toBeGreaterThan(before));
+  expect(
+    screen.getByText(
+      "Monaco Grand Prix, Barcelona Grand Prix, Dutch Grand Prix",
+    ),
+  ).toBeTruthy();
 });

@@ -10,11 +10,14 @@
 - Current-year league selection and cards: [src/features/competition/LeaguesFeature.tsx](../src/features/competition/LeaguesFeature.tsx) and [src/features/competition/leagueYears.ts](../src/features/competition/leagueYears.ts).
 - 2027 asynchronous league drafts: [src/features/competition/LeagueDrafts](../src/features/competition/LeagueDrafts) and [workers/league-drafts/README.md](../workers/league-drafts/README.md). Dev state uses a separate environment namespace and migration history. Admin test picks are dev-only; these drafts do not update earlier rosters or scoring.
 
+- Completed 2027 Fantasy Office handoff: [workers/league-drafts/src/season.js](../workers/league-drafts/src/season.js) atomically prepares the roster and inherited award rules; [FantasyOffice2027Page.tsx](../src/features/competition/LeagueDrafts/FantasyOffice2027Page.tsx) switches completed drafts to the shared year-scoped season pages. The existing Fantasy Office collector rotates active seasons within its unchanged per-run budget.
+
 ## Invariants
 
 - Year is part of route, metadata, source selection, and awards identity; never silently mix seasons.
 - Fantasy Critic data is normalized from the proxy/API response before rendering; manager mapping is centralized in site configuration.
 - Fantasy Office draft and results inputs have different row shapes and views.
+- Dev completion, winner, and trophy metadata is owned by the Rankings `league_records` table and edited through Account Settings. Main retains the portal Sheet until production migration. See [league awards](../docs/league-awards.md).
 - Manager Hub summaries consume the same loaded league state as public league pages rather than maintaining separate results.
 - Private draft lists remain manager-scoped and revision-protected through the Rankings Worker.
 

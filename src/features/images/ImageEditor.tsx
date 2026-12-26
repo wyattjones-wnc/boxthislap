@@ -415,21 +415,7 @@ export function ImageEditor({
     if (busy || gesture.current) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     const p = point(event);
-    const selectedLayer =
-      tool === "move" || tool === "resize"
-        ? [...project.layers].reverse().find((l) => {
-            const local = toLayerPoint(l, p);
-            return (
-              l.visible &&
-              local.x >= 0 &&
-              local.y >= 0 &&
-              local.x <= l.width &&
-              local.y <= l.height
-            );
-          }) || current
-        : current;
-    if (selectedLayer && (tool === "move" || tool === "resize"))
-      setActive(selectedLayer.id);
+    const selectedLayer = current;
     const token = ++gestureToken.current;
     const g = {
       point: p,

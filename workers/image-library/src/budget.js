@@ -5,13 +5,11 @@ const DEFAULTS = {
   storageLimit: 512_000_000,
   readLimit: 100_000,
   writeLimit: 2_500,
-  dailyLimit: 2_000,
 };
 const HARD_MAX = {
-  storageLimit: 4_000_000_000,
-  readLimit: 500_000,
-  writeLimit: 20_000,
-  dailyLimit: 4_000,
+  storageLimit: 9_000_000_000,
+  readLimit: 9_000_000,
+  writeLimit: 900_000,
 };
 export function billingPeriod(now, billingDay) {
   const date = new Date(now),
@@ -23,6 +21,8 @@ export function billingPeriod(now, billingDay) {
   return start.toISOString().slice(0, 10);
 }
 function refreshPeriod(state, now = Date.now()) {
+  // Retire the mixed daily cap without resetting any usage or saved R2 ceilings.
+  delete state.config.dailyLimit;
   const period = billingPeriod(now, state.config.billingDay),
     day = new Date(now).toISOString().slice(0, 10);
   if (state.period !== period) {
@@ -60,16 +60,18 @@ export function reserve(state, input, now = Date.now()) {
     throw Object.assign(new Error("Invalid usage reservation."), {
       status: 400,
     });
-  if (
-    (input.operation !== "delete" &&
-      (state.storage + bytes > state.config.storageLimit ||
-        state.reads + reads > state.config.readLimit ||
-        state.writes + writes > state.config.writeLimit)) ||
-    state.daily + 1 > state.config.dailyLimit
-  )
+  const exceeded =
+    reads && state.reads + reads > state.config.readLimit
+      ? "R2 Class B read"
+      : writes && state.writes + writes > state.config.writeLimit
+        ? "R2 Class A write/list"
+        : bytes && state.storage + bytes > state.config.storageLimit
+          ? "R2 reserved storage"
+          : null;
+  if (exceeded)
     throw Object.assign(
       new Error(
-        "Cloud image safety limit reached. Cached images remain available.",
+        `${exceeded} safety limit reached. Cached images remain available.`,
       ),
       { status: 429 },
     );
@@ -154,7 +156,51 @@ export class MediaBudget {
           state.config = config;
           refreshPeriod(state);
         } else if (path === "/reserve" && request.method === "POST") {
-          reserve(state, await request.json());
+          const input = await request.json();
+          if (input.key !== undefined) {
+            if (
+              typeof input.key !== "string" ||
+              !/^photomode:[a-f0-9-]+:(thumb|display)$/.test(input.key) ||
+              input.operation !== "write"
+            )
+              throw Object.assign(new Error("Invalid reservation key."), {
+                status: 400,
+              });
+            const previous = await storage.get(`reservation:${input.key}`);
+            if (previous !== undefined) {
+              if (previous !== input.bytes)
+                throw Object.assign(new Error("Reservation changed."), {
+                  status: 409,
+                });
+              return Response.json({ ok: true, reused: true, ...state });
+            }
+            if (await storage.get(`released:${input.key}`))
+              throw Object.assign(new Error("Reservation already released."), {
+                status: 409,
+              });
+            reserve(state, input);
+            await storage.put(`reservation:${input.key}`, input.bytes);
+          } else reserve(state, input);
+        } else if (
+          path === "/release-reservation" &&
+          request.method === "POST"
+        ) {
+          const input = await request.json();
+          if (
+            typeof input.key !== "string" ||
+            !/^photomode:[a-f0-9-]+:(thumb|display)$/.test(input.key)
+          )
+            throw Object.assign(new Error("Invalid reservation key."), {
+              status: 400,
+            });
+          const bytes = await storage.get(`reservation:${input.key}`);
+          if (
+            bytes !== undefined &&
+            !(await storage.get(`released:${input.key}`))
+          ) {
+            state.storage = Math.max(0, state.storage - bytes);
+            await storage.put(`released:${input.key}`, true);
+          }
         } else if (path === "/release" && request.method === "POST") {
           const input = await request.json();
           if (

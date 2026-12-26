@@ -1,3 +1,4 @@
+import { saveCompletedSeason } from "./season.js";
 import {
   MOVIE_CRON,
   MOVIE_POLICY,
@@ -15,6 +16,16 @@ import {
 } from "./model.js";
 
 export async function saveState(env, previous, next) {
+  if (
+    env.FANTASY_OFFICE_HANDOFF_ENABLED === "true" &&
+    next.league === "fantasy-office" &&
+    next.status === "completed" &&
+    !previous.seasonReady &&
+    (previous.status !== "completed" ||
+      next.audit.at(-1)?.action === "prepare-season")
+  ) {
+    return saveCompletedSeason(env, previous, next);
+  }
   // The entire draft (claims, turn, audit, and notification outbox) is one aggregate.
   // A single conditional UPDATE is atomic; a losing writer cannot leave partial state.
   const result = await env.DB.prepare(

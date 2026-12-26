@@ -30,7 +30,7 @@ const METRIC_FIELDS = {
 
 export default {
   async scheduled(_controller, env, context) {
-    context.waitUntil(runScheduledUpdate(env, 2026));
+    context.waitUntil(runActiveSeasonUpdate(env));
   },
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -166,7 +166,9 @@ export default {
           {
             ok: true,
             ...(await readSeason(env, year, { admin: true })),
-            runs: runs.results || [],
+            runs: (runs.results || []).filter(
+              (run) => (parseJson(run.summary_json, {}).year ?? 2026) === year,
+            ),
           },
           200,
           cors,
@@ -380,8 +382,8 @@ function buildDraft(movies) {
 }
 
 export function draftSlotOrder(draftNumber, substitute = false) {
-  if (substitute || String(draftNumber).toLowerCase() === "sub") return 11;
-  const match = String(draftNumber).match(/^D(10|[1-9])$/i);
+  if (substitute || String(draftNumber).toLowerCase() === "sub") return 25;
+  const match = String(draftNumber).match(/^D(2[0-4]|1[0-9]|[1-9])$/i);
   return match ? Number(match[1]) : 99;
 }
 
@@ -480,6 +482,25 @@ async function ingestSourceDiscoveries(env, year, body) {
     if (result.meta?.changes) applied += 1;
   }
   return { applied };
+}
+
+export function scheduledSeason(years, now = new Date()) {
+  const eligible = years
+    .filter((year) => year >= 2026 && year <= now.getUTCFullYear())
+    .sort((a, b) => b - a)
+    .slice(0, 2);
+  return eligible.length
+    ? eligible[Math.floor(now.getTime() / 21_600_000) % eligible.length]
+    : null;
+}
+async function runActiveSeasonUpdate(env) {
+  const rows = await env.DB.prepare(
+    "SELECT year FROM fantasy_office_seasons WHERE status = 'active' AND year >= 2026 AND year <= ? ORDER BY year DESC LIMIT 2",
+  )
+    .bind(new Date().getUTCFullYear())
+    .all();
+  const year = scheduledSeason((rows.results || []).map((row) => row.year));
+  if (year !== null) await runScheduledUpdate(env, year);
 }
 
 async function runScheduledUpdate(env, year) {
@@ -603,7 +624,8 @@ async function runScheduledUpdate(env, year) {
 
 export function scheduledBatch(movies, cursor) {
   const selected = [];
-  let cost = 1;
+  // Reserve the weekend page and active-season selection within the existing budget.
+  let cost = 2;
   for (let offset = 0; offset < movies.length; offset += 1) {
     const movie = movies[(cursor + offset) % movies.length];
     const needsDiscovery =
@@ -778,7 +800,7 @@ async function ingestObservations(env, year, body) {
       observations.length,
       succeeded,
       failed,
-      JSON.stringify({ outcomes }),
+      JSON.stringify({ year, outcomes }),
     )
     .run();
   return {
@@ -1047,7 +1069,7 @@ async function updateMovie(env, year, movieId, body, managerId) {
     )
       .bind(year, existing.manager_name, movieId)
       .first();
-    if (Number(activeCount?.count || 0) >= 10) {
+    if (Number(activeCount?.count || 0) >= (year >= 2027 ? 24 : 10)) {
       throw httpError(
         409,
         "Deactivate another movie before activating this pick.",

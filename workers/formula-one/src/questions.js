@@ -1,3 +1,8 @@
+import {
+  pretestingQuestions,
+  buildPretestingResults,
+  parseQuestionContext,
+} from "../../../modules/formulaOneQuestionContexts.js";
 import { DATA_SOURCES } from "../../../dataLoader.js";
 import {
   parseFormulaOneQuestions,
@@ -21,7 +26,8 @@ async function readQuestions(env, year) {
   if (!response.ok) throw error(502, "The questions workbook is unavailable.");
   return parseFormulaOneQuestions(await response.text(), year);
 }
-export async function readQuestionResults(env, year) {
+export async function readQuestionResults(env, year, context = "main") {
+  context = parseQuestionContext(context);
   const [questions, records] = await Promise.all([
     readQuestions(env, year),
     env.DB.prepare(
@@ -30,9 +36,42 @@ export async function readQuestionResults(env, year) {
       .bind(year)
       .all(),
   ]);
-  return { year, ...buildQuestionResults(questions, records.results || []) };
+  if (context === "pretesting") {
+    const local = await env.DB.prepare(
+      "SELECT * FROM f1_question_context_verdicts WHERE year = ? AND context = ? ORDER BY question_number",
+    )
+      .bind(year, context)
+      .all();
+    return {
+      year,
+      context,
+      ...buildPretestingResults(
+        questions,
+        records.results || [],
+        local.results || [],
+      ),
+    };
+  }
+  return {
+    year,
+    context,
+    ...buildQuestionResults(questions, records.results || []),
+  };
 }
-export async function saveQuestionVerdict(env, year, number, actor, body) {
+export async function saveQuestionVerdict(
+  env,
+  year,
+  number,
+  actor,
+  body,
+  context = "main",
+) {
+  context = parseQuestionContext(context);
+  const table =
+    context === "main"
+      ? "f1_question_verdicts"
+      : "f1_question_context_verdicts";
+  const scope = context === "main" ? "" : " AND context = 'pretesting'";
   if (!Number.isInteger(number) || number < 1 || number > 500)
     throw error(400, "Invalid question number.");
   if (!Number.isInteger(body.revision) || body.revision < 0)
@@ -43,14 +82,16 @@ export async function saveQuestionVerdict(env, year, number, actor, body) {
     throw error(400, "Invalid skip action.");
   if (body.skip && body.reopen)
     throw error(400, "Choose either skip or reopen.");
-  const questions = await readQuestions(env, year);
+  const mainQuestions = await readQuestions(env, year);
+  const questions =
+    context === "main" ? mainQuestions : pretestingQuestions(mainQuestions);
   const question = questions.find((question) => question.number === number);
   if (!question) throw error(404, "Question not found.");
   const source = questionSource(question);
   if (body.source !== source) {
     // Older clients signed displayed choices rather than their preserved originals.
     const record = await env.DB.prepare(
-      "SELECT source_json, verdict_json, revision FROM f1_question_verdicts WHERE year = ? AND question_number = ?",
+      `SELECT source_json, verdict_json, revision FROM ${table} WHERE year = ? AND question_number = ?${scope}`,
     )
       .bind(year, number)
       .first();
@@ -87,16 +128,16 @@ export async function saveQuestionVerdict(env, year, number, actor, body) {
     }
   }
   const write = env.DB.prepare(
-    `INSERT INTO f1_question_verdicts
-    (year, question_number, source_json, verdict_json, revision, updated_by)
-    SELECT ?, ?, ?, ?, 1, ? WHERE ? = 0 OR EXISTS (
-      SELECT 1 FROM f1_question_verdicts WHERE year = ? AND question_number = ? AND revision = ?
+    `INSERT INTO ${table}
+    (year, ${context === "main" ? "" : "context,"} question_number, source_json, verdict_json, revision, updated_by)
+    SELECT ?, ${context === "main" ? "" : "'pretesting',"} ?, ?, ?, 1, ? WHERE ? = 0 OR EXISTS (
+      SELECT 1 FROM ${table} WHERE year = ? AND question_number = ? AND revision = ?${scope}
     )
-    ON CONFLICT(year, question_number) DO UPDATE SET source_json = excluded.source_json,
-      verdict_json = excluded.verdict_json, revision = f1_question_verdicts.revision + 1,
+    ON CONFLICT(year, ${context === "main" ? "" : "context,"} question_number) DO UPDATE SET source_json = excluded.source_json,
+      verdict_json = excluded.verdict_json, revision = ${table}.revision + 1,
       updated_by = excluded.updated_by, updated_at = CURRENT_TIMESTAMP
-    WHERE f1_question_verdicts.revision = ? AND (? = 0 OR f1_question_verdicts.verdict_json IS NULL
-      OR json_extract(f1_question_verdicts.verdict_json, '$.skipped') = 1 OR f1_question_verdicts.source_json <> ?)`,
+    WHERE ${table}.revision = ? AND (? = 0 OR ${table}.verdict_json IS NULL
+      OR json_extract(${table}.verdict_json, '$.skipped') = 1 OR ${table}.source_json <> ?)`,
   ).bind(
     year,
     number,
@@ -124,6 +165,7 @@ export async function saveQuestionVerdict(env, year, number, actor, body) {
         : "question_finalized",
     JSON.stringify({
       questionNumber: number,
+      context,
       source: JSON.parse(source),
       verdict,
       revision: body.revision + 1,

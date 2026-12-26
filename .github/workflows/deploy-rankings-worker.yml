@@ -21,6 +21,12 @@ on:
         type: boolean
         default: false
 
+      apply_league_records:
+        description: Import only the 12 legacy league metadata records into dev (0023)
+        required: true
+        type: boolean
+        default: false
+
 permissions:
   contents: read
 
@@ -42,7 +48,7 @@ jobs:
       - run: npm ci
 
       - name: Test shared league settings
-        run: node --test workers/rankings/test/site-features.test.mjs workers/rankings/test/league-results.test.mjs
+        run: node --test workers/rankings/test/site-features.test.mjs workers/rankings/test/league-results.test.mjs workers/rankings/test/league-records.test.mjs
 
       - name: Apply Rankings migrations
         if: ${{ inputs.apply_migrations }}
@@ -61,6 +67,13 @@ jobs:
       - name: Create empty league results visibility table
         if: ${{ inputs.apply_league_results && !inputs.apply_migrations }}
         run: npx wrangler d1 execute rankings --remote --config workers/rankings/wrangler.toml --file workers/rankings/migrations/0022_league_results_visibility.sql
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Import dev league metadata
+        if: ${{ inputs.apply_league_records && !inputs.apply_migrations }}
+        run: npx wrangler d1 execute rankings --remote --config workers/rankings/wrangler.toml --file workers/rankings/migrations/0023_league_records.sql
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

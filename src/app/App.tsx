@@ -12,6 +12,7 @@ import { AppProviders, useAppState } from "./providers";
 import { SiteShell } from "./Shell";
 import {
   LeagueDraftEntry,
+  LeagueDraftNoticeEntry,
   LeaguesEntry,
 } from "../features/competition/LeagueDrafts/LeagueDraftEntry";
 import {
@@ -60,6 +61,19 @@ import {
   TrophyStatsPage,
   YouTubePage,
 } from "../features/specialist/SpecialistPages";
+
+const PhotomodeFeature = lazy(
+  () => import("../features/photomode/PhotomodeFeature"),
+);
+function DeferredPhotomode({ page }: { page: "profile" | "photomode" }) {
+  const { route } = useAppState();
+  if (route !== page) return null;
+  return (
+    <Suspense fallback={<p className="table-message">Loading photos…</p>}>
+      <PhotomodeFeature />
+    </Suspense>
+  );
+}
 
 const DatabaseAdminPage = lazy(() =>
   import("../features/specialist/DatabaseAdminPage").then((module) => ({
@@ -220,6 +234,8 @@ function DeferredMatchImagesFeature() {
 }
 
 export interface SpecialistRoots {
+  profile?: Element;
+  photomode?: Element;
   adminHome: Element;
   collectibles: Element;
   databaseAdmin: Element;
@@ -235,6 +251,9 @@ export interface SpecialistRoots {
 export interface CompetitionRoots {
   fantasyOffice2027Draft: Element;
   fantasyOffice2027Active: Element;
+  fantasyOffice2027Movies: Element;
+  fantasyOffice2027Results: Element;
+  fantasyOffice2027Awards: Element;
   fantasyOffice2027Manage: Element;
   worldCup2027Draft: Element;
   worldCup2027Active: Element;
@@ -295,6 +314,7 @@ export interface OperationalRoots {
 
 interface AppProps {
   accountRoot: Element;
+  draftNoticeRoot: Element;
   competitionRoots: CompetitionRoots;
   footerRoot: Element;
   archiveRoot: Element;
@@ -306,6 +326,7 @@ interface AppProps {
 
 export function App({
   accountRoot,
+  draftNoticeRoot,
   competitionRoots,
   footerRoot,
   archiveRoot,
@@ -318,6 +339,19 @@ export function App({
     <AppProviders>
       <AppErrorBoundary>
         <SiteShell />
+        {createPortal(<LeagueDraftNoticeEntry />, draftNoticeRoot)}
+        {specialistRoots.profile
+          ? createPortal(
+              <DeferredPhotomode page="profile" />,
+              specialistRoots.profile,
+            )
+          : null}
+        {specialistRoots.photomode
+          ? createPortal(
+              <DeferredPhotomode page="photomode" />,
+              specialistRoots.photomode,
+            )
+          : null}
         <Suspense fallback={null}>
           <ImageBridge root={specialistRoots.imageEditor} />
         </Suspense>
@@ -426,6 +460,21 @@ export function App({
               "fantasy-office",
               "manage",
               competitionRoots.fantasyOffice2027Manage,
+            ],
+            [
+              "fantasy-office",
+              "movies",
+              competitionRoots.fantasyOffice2027Movies,
+            ],
+            [
+              "fantasy-office",
+              "results",
+              competitionRoots.fantasyOffice2027Results,
+            ],
+            [
+              "fantasy-office",
+              "awards",
+              competitionRoots.fantasyOffice2027Awards,
             ],
             ["world-cup", "draft", competitionRoots.worldCup2027Draft],
             ["world-cup", "active", competitionRoots.worldCup2027Active],

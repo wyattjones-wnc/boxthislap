@@ -5,6 +5,10 @@ compatibility_date = "2026-10-08"
 [vars]
 ALLOWED_ORIGINS = "https://wyattjones-wnc.github.io,http://localhost:8000,http://127.0.0.1:8000,http://localhost:5173"
 ADMIN_MANAGER_IDS = "6"
+PHOTOMODE_OWNER_ID = "6"
+# Enabled after the reviewed, bounded Photomode rollout; shared limits still apply.
+PHOTOMODE_PUBLIC_ENABLED = "true"
+PHOTOMODE_UPLOADS_ENABLED = "true"
 
 [[services]]
 binding = "MANAGER_AUTH"

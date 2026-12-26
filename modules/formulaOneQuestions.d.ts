@@ -35,6 +35,9 @@ export interface Question {
   betEditingAvailable?: boolean;
   skipReviewAvailable?: boolean;
   skipped?: boolean;
+  inheritedVerdict?: boolean;
+  sharedVerdictAvailable?: boolean;
+  scoringIssue?: string;
 }
 export interface VerdictRecord {
   question_number: number;

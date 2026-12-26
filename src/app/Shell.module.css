@@ -129,32 +129,53 @@
   width: 16px;
 }
 
-.footerActions {
-  align-items: center;
+.footerInner {
   display: flex;
-  gap: var(--space-3);
-}
-
-.footerHelpLink {
   align-items: center;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--ink);
-  display: inline-flex;
-  height: var(--control-touch);
-  justify-content: center;
-  width: var(--control-touch);
+  justify-content: space-between;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 12px 24px;
 }
-
+.footerActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  min-width: 0;
+  gap: 8px;
+}
+.footerHelpLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+}
 .footerHelpLink:hover,
-.footerHelpLink:focus-visible {
+.footerHelpLink:focus-visible,
+.footerProfileLink:hover,
+.footerProfileLink:focus-visible {
   border-color: var(--accent);
   color: var(--accent);
 }
-
 .footerHelpLink svg {
-  height: 21px;
-  width: 21px;
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.5;
+}
+.footerInner :global(.view-counter) {
+  margin: 0;
+  opacity: 0.75;
+}
+.footerInner :global(.view-counter img) {
+  display: block;
+  height: 18px;
+  width: auto;
 }
 
 @media (max-width: 760px) {
@@ -201,4 +222,67 @@
   min-height: var(--control-touch);
   justify-content: center;
   box-sizing: border-box;
+}
+
+:global(.photomode-entry) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 13px;
+}
+:global(.photomode-entry) svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.5;
+}
+@media (max-width: 600px) {
+  :global(.photomode-entry) span {
+    display: none;
+  }
+}
+
+.footerProfileLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px 0 0;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+@media (max-width: 600px) {
+  .footerInner {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .footerActions {
+    width: 100%;
+  }
+  .footerProfileLink {
+    margin-right: auto;
+  }
+}
+
+.footerMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.footerMeta :global(.footer-copy-link) {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
 }

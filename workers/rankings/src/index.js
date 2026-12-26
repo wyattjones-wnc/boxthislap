@@ -1,3 +1,4 @@
+import { handleLeagueRecordsRequest } from "./league-records.js";
 import { handleSiteFeaturesRequest } from "./site-features.js";
 import { buildRosterProviderIndex, getRosterProviderIds } from "../../../scripts/footy-roster-providers.mjs";
 import { loadLiveSenateResults } from "./election-results.js";
@@ -50,6 +51,9 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/auth/verify") {
         return json(await verifyAuth(request, env), 200, cors);
       }
+
+      const leagueRecords = await handleLeagueRecordsRequest({ request, url, env, requireManager, readManagerCatalog, readBody });
+      if (leagueRecords) return json({ ok: true, ...leagueRecords }, 200, { ...cors, "Cache-Control": "no-store" });
 
       const siteFeatures = await handleSiteFeaturesRequest({ request, url, env, requireManager, readManagerCatalog, readBody });
       if (siteFeatures) return json({ ok: true, ...siteFeatures }, 200, { ...cors, "Cache-Control": "no-store" });
@@ -125,6 +129,14 @@ export default {
         const sheetId = parseId(draftOrderMatch[2], "sheet ID");
         await requireOwner(request, env, managerId);
         return json({ ok: true, ...(await saveDraftOrder(env, managerId, sheetId, await readBody(request))) }, 200, cors);
+      }
+
+      const gameCatalogMatch = url.pathname.match(/^\/api\/managers\/([^/]+)\/games-catalog$/);
+      if (gameCatalogMatch && request.method === "GET") {
+        const managerId = parseId(gameCatalogMatch[1], "manager ID");
+        await requireOwner(request, env, managerId);
+        const games = await readGameCatalog(env, managerId);
+        return json({ ok: true, games }, 200, { ...cors, "Cache-Control": "private, no-store" });
       }
 
       const setMatch = url.pathname.match(/^\/api\/managers\/([^/]+)\/rankings\/([^/]+)$/);
@@ -764,6 +776,11 @@ function cleanOptionalUrl(value, label) {
   try { parsed = new URL(url); } catch { throw httpError(400, `${label} must be a valid web URL.`); }
   if (!["http:", "https:"].includes(parsed.protocol)) throw httpError(400, `${label} must use HTTP or HTTPS.`);
   return parsed.href;
+}
+
+// A bounded names-only read; do not load Elo, comparisons, or snapshots for a picker.
+export async function readGameCatalog(env, managerId) {
+  return (await env.DB.prepare("SELECT item_id AS id,name FROM ranking_items WHERE manager_id=? AND ranking_type='games' ORDER BY item_id LIMIT 500").bind(managerId).all()).results || [];
 }
 
 async function readRankingSet(env, managerId, type) {

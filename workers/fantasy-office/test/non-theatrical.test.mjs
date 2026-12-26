@@ -255,3 +255,21 @@ test("inactive main picks automatically substitute across movies, draft, and res
   assert.equal(season.movies.find((movie) => movie.id === "sub").active, false);
   assert.equal(season.standings[0].movies.length, 10);
 });
+
+test("update history stays scoped to its season while preserving legacy 2026 runs", async (t) => {
+  const { sqlite, request } = await setup(t);
+  sqlite.exec(`INSERT INTO fantasy_office_sync_runs (id, started_at, summary_json) VALUES
+    ('legacy-2026','2026-12-25T01:00:00Z','{}'),
+    ('tagged-2026','2026-12-26T01:00:00Z','{"year":2026}'),
+    ('tagged-2027','2027-01-01T01:00:00Z','{"year":2027}');`);
+  const next = await request("/api/admin/seasons/2027");
+  assert.deepEqual(
+    next.runs.map((run) => run.id),
+    ["tagged-2027"],
+  );
+  const previous = await request("/api/admin/seasons/2026");
+  assert.deepEqual(
+    previous.runs.map((run) => run.id),
+    ["tagged-2026", "legacy-2026"],
+  );
+});

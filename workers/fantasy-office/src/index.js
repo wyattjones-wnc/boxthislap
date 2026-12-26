@@ -166,7 +166,9 @@ export default {
           {
             ok: true,
             ...(await readSeason(env, year, { admin: true })),
-            runs: runs.results || [],
+            runs: (runs.results || []).filter(
+              (run) => (parseJson(run.summary_json, {}).year ?? 2026) === year,
+            ),
           },
           200,
           cors,
@@ -798,7 +800,7 @@ async function ingestObservations(env, year, body) {
       observations.length,
       succeeded,
       failed,
-      JSON.stringify({ outcomes }),
+      JSON.stringify({ year, outcomes }),
     )
     .run();
   return {

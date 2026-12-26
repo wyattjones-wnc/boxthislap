@@ -5,6 +5,12 @@ on:
     - cron: "17 9 * * *"
   workflow_dispatch:
     inputs:
+      season_year:
+        description: Season to update
+        required: true
+        default: "2026"
+        type: choice
+        options: ["2026", "2027"]
       movie_limit:
         description: "Maximum movies to update (0 updates the whole season)"
         required: false
@@ -36,6 +42,7 @@ jobs:
         continue-on-error: true
         env:
           FANTASY_OFFICE_SYNC_SECRET: ${{ secrets.FANTASY_OFFICE_SYNC_SECRET }}
+          FANTASY_OFFICE_YEAR: ${{ inputs.season_year || '2026' }}
           FANTASY_OFFICE_MOVIE_LIMIT: ${{ inputs.movie_limit || '0' }}
         run: node scripts/update-fantasy-office-data.mjs
       - name: Retain failed source responses

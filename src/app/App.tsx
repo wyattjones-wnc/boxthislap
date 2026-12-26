@@ -12,6 +12,7 @@ import { AppProviders, useAppState } from "./providers";
 import { SiteShell } from "./Shell";
 import {
   LeagueDraftEntry,
+  LeagueDraftNoticeEntry,
   LeaguesEntry,
 } from "../features/competition/LeagueDrafts/LeagueDraftEntry";
 import {
@@ -310,6 +311,7 @@ export interface OperationalRoots {
 
 interface AppProps {
   accountRoot: Element;
+  draftNoticeRoot: Element;
   competitionRoots: CompetitionRoots;
   footerRoot: Element;
   archiveRoot: Element;
@@ -321,6 +323,7 @@ interface AppProps {
 
 export function App({
   accountRoot,
+  draftNoticeRoot,
   competitionRoots,
   footerRoot,
   archiveRoot,
@@ -333,6 +336,7 @@ export function App({
     <AppProviders>
       <AppErrorBoundary>
         <SiteShell />
+        {createPortal(<LeagueDraftNoticeEntry />, draftNoticeRoot)}
         {specialistRoots.profile
           ? createPortal(
               <DeferredPhotomode page="profile" />,

@@ -709,3 +709,74 @@ test("admin Hub draft summary stays compact with separated controls and unique c
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
 });
+
+test("Sean sees his first draft turn from Footy and can open the exact draft", async ({
+  page,
+}, testInfo) => {
+  const state = fixture();
+  state.name = "Fantasy Office 2027";
+  state.participants[0] = { id: "5", name: "Sean" };
+  state.schedule = state.schedule.map((turn) => ({
+    ...turn,
+    managerId: turn.managerId === "1" ? "5" : turn.managerId,
+  }));
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "boxThisLapManagerSession",
+      JSON.stringify({
+        managerId: "5",
+        manager: { id: "5", displayName: "Sean" },
+        rankingAuth: {
+          accessExpiresAt: "2099-01-01T00:00:00Z",
+          accessToken: "sean-test-token",
+        },
+      }),
+    ),
+  );
+  await page.route(
+    "https://box-this-lap-rankings.boxthislap.workers.dev/**",
+    (route) =>
+      route.fulfill({
+        json: {
+          ok: true,
+          managers: state.participants.map((manager) => ({
+            ...manager,
+            active: true,
+          })),
+          sheets: [],
+          teams: [],
+          matchIds: [],
+        },
+      }),
+  );
+  await page.route(
+    "https://box-this-lap-league-drafts-dev.boxthislap.workers.dev/**",
+    (route) => route.fulfill({ json: { ok: true, drafts: [state] } }),
+  );
+  await page.goto("/#footy", { waitUntil: "domcontentloaded" });
+  const notice = page.getByRole("region", { name: "Live league drafts" });
+  await expect(notice.getByRole("status")).toContainText(
+    "Fantasy Office 2027 has started",
+  );
+  await expect(notice.getByRole("status")).toContainText("Your turn · Pick #1");
+  await expect(
+    notice.getByRole("link", { name: "Make your pick" }),
+  ).toHaveAttribute("href", "#fantasy-office-2027-active?draft=dev-test");
+  for (const width of [320, 375, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(notice).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: testInfo.outputPath(`sean-footy-${width}.png`),
+    });
+  }
+  await notice.getByRole("link", { name: "Make your pick" }).click();
+  await expect(
+    page.locator('[data-page="fantasy-office-2027-active"]'),
+  ).toHaveClass(/is-active/);
+  await expect(notice).toHaveCount(0);
+});

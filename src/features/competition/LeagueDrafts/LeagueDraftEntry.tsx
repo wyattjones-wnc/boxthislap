@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { useAppState } from "../../../app/providers";
 import type { League } from "./types";
+import { draftEndpoint } from "./api";
 
 const Page = lazy(() =>
   import("./LeagueDraftFeature").then((module) => ({
@@ -50,6 +51,24 @@ export function LeaguesEntry() {
   return (
     <Suspense fallback={<p>Loading…</p>}>
       <Leagues />
+    </Suspense>
+  );
+}
+
+const Notice = lazy(() => import("./LeagueDraftNotice"));
+export function LeagueDraftNoticeEntry() {
+  const { route, session } = useAppState();
+  const page = route.split("?")[0];
+  if (
+    !session?.managerId ||
+    !draftEndpoint() ||
+    page === "manager-hub" ||
+    /^(fantasy-office|world-cup)-2027-(draft|active|manage)$/.test(page)
+  )
+    return null;
+  return (
+    <Suspense fallback={null}>
+      <Notice key={route} />
     </Suspense>
   );
 }

@@ -14,6 +14,7 @@ void import("./features/images/cache").then((module) =>
 );
 
 const shellRoot = document.querySelector(".site-header");
+const draftNoticeRoot = document.querySelector("#league-draft-notice");
 const loginRoot = document.querySelector('[data-page="login"]');
 const accountRoot = document.querySelector('[data-page="account-settings"]');
 const archiveRoot = document.querySelector('[data-page="archive"]');
@@ -159,6 +160,7 @@ const hasSpecialistRoots = Object.values(specialistRoots).every(Boolean);
 
 if (
   !shellRoot ||
+  !draftNoticeRoot ||
   !loginRoot ||
   !accountRoot ||
   !archiveRoot ||
@@ -202,6 +204,7 @@ flushSync(() => {
   createRoot(shellRoot).render(
     <App
       accountRoot={accountRoot}
+      draftNoticeRoot={draftNoticeRoot}
       competitionRoots={competitionRoots as CompetitionRoots}
       footerRoot={footerRoot}
       archiveRoot={archiveRoot}

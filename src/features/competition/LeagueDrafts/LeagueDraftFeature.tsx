@@ -1462,6 +1462,14 @@ function Setup({
           ? "Snake order is required with four or more managers."
           : "The seed order repeats each round for fewer than four managers."}
       </p>
+      {league === "fantasy-office" && (
+        <p>
+          The 2027 movies resource (TMDB) is attached automatically when you
+          save setup. Choose managers, seed order, and rounds, then save,
+          publish, and start the draft. Movies are available in Active →
+          Resource.
+        </p>
+      )}
       <FloatingField>
         <span>Resource label</span>
         <input
@@ -1472,7 +1480,11 @@ function Setup({
         />
       </FloatingField>
       <FloatingField>
-        <span>Options — name | YYYY-MM-DD, one per line</span>
+        <span>
+          {league === "fantasy-office"
+            ? "Additional movies (optional)"
+            : "Options — name | YYYY-MM-DD, one per line"}
+        </span>
         <textarea
           rows={10}
           value={options}
@@ -1480,8 +1492,9 @@ function Setup({
         />
       </FloatingField>
       <p className={styles.muted}>
-        Resource suggestions are optional. Managers can also draft names outside
-        the resource.
+        {league === "fantasy-office"
+          ? "Leave blank to use the 2027 movies resource. For additions, enter one movie per line: name | YYYY-MM-DD. The resource label only changes its display name."
+          : "Resource suggestions are optional. Managers can also draft names outside the resource."}
       </p>
       <button
         type="button"

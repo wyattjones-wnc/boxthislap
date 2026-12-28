@@ -1,6 +1,10 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { readFile } from "node:fs/promises";
 import { preparePhoto } from "./prepare";
+
+const fixtures = import.meta.glob<string>(
+  "../../../tests/fixtures/photomode/*.jpg",
+  { eager: true, query: "?inline", import: "default" },
+);
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -28,8 +32,10 @@ it("passes the selected file date through preparation without replacing embedded
     ["embedded-srgb.jpg", "2018-09-10"],
     ["capture-date.jpg", "2018-11-20"],
   ]) {
-    const bytes = await readFile(
-      new URL(`../../../tests/fixtures/photomode/${fixture}`, import.meta.url),
+    const data = fixtures[`../../../tests/fixtures/photomode/${fixture}`];
+    const bytes = Uint8Array.from(
+      atob(data.slice(data.indexOf(",") + 1)),
+      (char) => char.charCodeAt(0),
     );
     const file = new File([bytes], fixture, {
       type: "image/jpeg",

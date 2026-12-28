@@ -11,6 +11,43 @@ const fixture = (name: string) => {
   ).buffer;
 };
 describe("capture-date metadata", () => {
+  it("falls back to the selected file's local date when embedded dates are missing", async () => {
+    for (const hour of [0, 23]) {
+      const modified = new Date(2018, 8, 10, hour, 47, 55).getTime();
+      expect(
+        await readCaptureDate(
+          fixture("embedded-srgb.jpg"),
+          "image/jpeg",
+          modified,
+        ),
+      ).toBe("2018-09-10");
+    }
+  });
+  it("keeps embedded capture dates ahead of file modification dates", async () => {
+    expect(
+      await readCaptureDate(
+        fixture("capture-date.jpg"),
+        "image/jpeg",
+        new Date(2026, 11, 25).getTime(),
+      ),
+    ).toBe("2018-11-20");
+  });
+  it("still uses a valid file date when optional embedded metadata is damaged", async () => {
+    expect(
+      await readCaptureDate(
+        new ArrayBuffer(0),
+        "image/jpeg",
+        new Date(2018, 8, 10).getTime(),
+      ),
+    ).toBe("2018-09-10");
+  });
+  it("ignores missing, invalid, and unset file timestamps", async () => {
+    for (const modified of [undefined, 0, -1, NaN, Infinity, 9e15]) {
+      expect(
+        await readCaptureDate(new ArrayBuffer(0), "image/jpeg", modified),
+      ).toBeUndefined();
+    }
+  });
   for (const [ext, mime] of [
     ["jpg", "image/jpeg"],
     ["png", "image/png"],

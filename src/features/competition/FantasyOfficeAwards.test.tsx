@@ -37,6 +37,13 @@ function renderAwards(
   awards = catalog,
   events: import("./FantasyOfficeAwardDates").AwardAnnouncement[] = [],
   undrafted = false,
+  comparisonMovies: {
+    id: string;
+    movie: string;
+    manager: string;
+    undrafted?: boolean;
+  }[] = [],
+  year = 2027,
 ) {
   const writes: {
     path: string;
@@ -44,6 +51,10 @@ function renderAwards(
     body: Record<string, unknown>;
   }[] = [];
   vi.spyOn(globalThis, "fetch").mockImplementation(async (url, options) => {
+    if (String(url).includes("/undrafted-movies"))
+      return new Response(
+        JSON.stringify({ ok: true, movies: comparisonMovies }),
+      );
     if (options?.method !== "GET")
       writes.push({
         path: String(url),
@@ -73,7 +84,7 @@ function renderAwards(
   render(
     <QueryClientProvider client={client}>
       <FantasyOfficeAwards
-        year={2027}
+        year={year}
         movies={
           undrafted
             ? [{ id: "comparison", movie: "Comparison Film", manager: "" }]
@@ -749,4 +760,118 @@ it("keeps comparison award editing disabled until the backend supports isolated 
       }) as HTMLButtonElement
     ).disabled,
   ).toBe(true);
+});
+
+it("finds Josephine from the year-scoped undrafted list in the regular nomination dialog", async () => {
+  const user = userEvent.setup();
+  const writes = renderAwards(
+    [],
+    true,
+    catalog,
+    [],
+    false,
+    [
+      {
+        id: "josephine-2026",
+        movie: "Josephine",
+        manager: "",
+        undrafted: true,
+      },
+    ],
+    2026,
+  );
+  await user.click(
+    await screen.findByRole("button", { name: "Add nomination" }),
+  );
+  await user.type(screen.getByRole("combobox", { name: "Movie" }), "josephine");
+  await user.click(
+    await screen.findByRole("option", { name: "Josephine · Undrafted" }),
+  );
+  await user.type(screen.getByRole("combobox", { name: "Award" }), "Acad");
+  await user.click(screen.getByRole("option", { name: "Academy Awards" }));
+  await user.type(screen.getByRole("textbox", { name: "Category" }), "Picture");
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(writes).toHaveLength(1));
+  expect(writes[0].body.movieId).toBe("josephine-2026");
+  expect(
+    vi
+      .mocked(fetch)
+      .mock.calls.some(([url]) =>
+        String(url).endsWith("/api/seasons/2026/undrafted-movies"),
+      ),
+  ).toBe(true);
+  expect(
+    await screen.findByText("Award saved for Josephine · Undrafted."),
+  ).toBeTruthy();
+});
+it("refreshes comparison choices when the nomination dialog is reopened", async () => {
+  const user = userEvent.setup();
+  const additions: {
+    id: string;
+    movie: string;
+    manager: string;
+    undrafted?: boolean;
+  }[] = [];
+  renderAwards([], true, catalog, [], false, additions, 2026);
+  await user.click(
+    await screen.findByRole("button", { name: "Add nomination" }),
+  );
+  await user.type(screen.getByRole("combobox", { name: "Movie" }), "Josephine");
+  await screen.findByText("No matches");
+  await user.click(screen.getByRole("button", { name: "Close Nomination" }));
+  additions.push({
+    id: "josephine",
+    movie: "Josephine",
+    manager: "",
+    undrafted: true,
+  });
+  await user.click(screen.getByRole("button", { name: "Add nomination" }));
+  await user.type(screen.getByRole("combobox", { name: "Movie" }), "Josephine");
+  expect(
+    await screen.findByRole("option", { name: "Josephine · Undrafted" }),
+  ).toBeTruthy();
+});
+it("reports undrafted lookup failures instead of claiming no movie matches", async () => {
+  const user = userEvent.setup();
+  let attempts = 0;
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+    if (String(url).includes("/undrafted-movies")) {
+      attempts++;
+      return new Response(
+        JSON.stringify(
+          attempts === 1
+            ? { ok: false, error: "Unavailable" }
+            : {
+                ok: true,
+                movies: [{ id: "j", movie: "Josephine", manager: "" }],
+              },
+        ),
+        { status: attempts === 1 ? 503 : 200 },
+      );
+    }
+    return new Response(
+      JSON.stringify({ ok: true, catalog, entries: [], events: [] }),
+    );
+  });
+  render(
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
+      <FantasyOfficeAwards year={2026} movies={movies} canEdit />
+    </QueryClientProvider>,
+  );
+  await user.click(
+    await screen.findByRole("button", { name: "Add nomination" }),
+  );
+  await user.type(screen.getByRole("combobox", { name: "Movie" }), "Josephine");
+  expect(
+    await screen.findByText("Undrafted movies could not be loaded."),
+  ).toBeTruthy();
+  expect(screen.queryByText("No matches")).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Retry" }));
+  expect(
+    await screen.findByRole("option", { name: "Josephine · Undrafted" }),
+  ).toBeTruthy();
 });

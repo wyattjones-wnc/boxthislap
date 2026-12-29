@@ -284,3 +284,31 @@ test("a discovered movie without a domestic release page remains a source gap", 
   assert.equal(classifyFantasyOfficeRun(report).exitCode, 0);
   assert.equal(classifyFantasyOfficeRun(report).gaps.length, 4);
 });
+
+test("exact movie IDs update only selected movies and remain a partial health check", async () => {
+  const selected = fixture({ movies: [movie(1), movie(2), movie(3)] });
+  selected.options.env.FANTASY_OFFICE_MOVIE_IDS = "movie-3, movie-3";
+  const report = await runFantasyOfficeUpdate(selected.options);
+  assert.equal(report.completedMovies, 1);
+  assert.equal(report.partial, true);
+  const observations = selected.requests.filter((request) =>
+    request.url.endsWith("/observations"),
+  );
+  assert.ok(observations.length);
+  assert.ok(
+    observations.every((request) =>
+      request.body.observations.every(
+        (observation) => observation.movieId === "movie-3",
+      ),
+    ),
+  );
+});
+test("unknown or wrong-season IDs stop before collection or writes", async () => {
+  const selected = fixture();
+  selected.options.env.FANTASY_OFFICE_MOVIE_IDS = "unknown";
+  const report = await runFantasyOfficeUpdate(selected.options);
+  assert.equal(report.status, "failed");
+  assert.match(report.error, /does not belong/);
+  assert.equal(selected.discoveryCalls.length, 0);
+  assert.equal(selected.requests.filter((request) => request.body).length, 0);
+});

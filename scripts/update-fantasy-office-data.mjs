@@ -174,11 +174,28 @@ export async function runFantasyOfficeUpdate({
     log("Loading Fantasy Office configuration.");
     await saveReport(report);
     const config = await api(`/api/sync/seasons/${year}/config`);
-    const movies = movieLimit
-      ? config.movies.slice(0, movieLimit)
+    const movieIds = [
+      ...new Set(
+        String(env.FANTASY_OFFICE_MOVIE_IDS || "")
+          .split(",")
+          .map((id) => id.trim())
+          .filter(Boolean),
+      ),
+    ];
+    if (movieIds.length > 50)
+      throw new Error("Select at most 50 movie IDs per update.");
+    const knownIds = new Set(config.movies.map((movie) => movie.id));
+    if (movieIds.some((id) => !knownIds.has(id)))
+      throw new Error(
+        "A selected movie ID does not belong to this season's sync configuration.",
+      );
+    const selected = movieIds.length
+      ? config.movies.filter((movie) => movieIds.includes(movie.id))
       : config.movies;
+    const movies = movieLimit ? selected.slice(0, movieLimit) : selected;
     report.totalMovies = movies.length;
-    report.partial = movies.length < config.movies.length;
+    report.partial =
+      movieIds.length > 0 || movies.length < config.movies.length;
     if (!movies.length)
       throw new Error("No movies are configured; no data was updated.");
     report.phase = "weekend source";
@@ -200,7 +217,10 @@ export async function runFantasyOfficeUpdate({
       ) {
         const discovery = {
           movieId: movie.id,
-          sources: await discoverSources(movie, year),
+          sources: await discoverSources(
+            movie,
+            Number(movie.releaseDate?.slice(0, 4)) || year,
+          ),
         };
         for (const [provider, source] of Object.entries(
           discovery.sources || {},

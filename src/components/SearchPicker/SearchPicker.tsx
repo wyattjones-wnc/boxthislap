@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { FloatingField } from "../FloatingField/FloatingField";
 import styles from "./SearchPicker.module.css";
 export interface SearchOption {
@@ -17,7 +17,11 @@ export function SearchPicker({
   retry,
   disabled = false,
   maxLength = 180,
+  filterOptions = true,
+  renderOption,
 }: {
+  filterOptions?: boolean;
+  renderOption?: (option: SearchOption) => ReactNode;
   label: string;
   value: string;
   options: SearchOption[];
@@ -41,7 +45,9 @@ export function SearchPicker({
   const matches = options
     .filter(
       (o) =>
-        (!searching && exact) || normalize(o.label).includes(normalize(value)),
+        !filterOptions ||
+        (!searching && exact) ||
+        normalize(o.label).includes(normalize(value)),
     )
     .slice(0, 40);
   const canCreate = Boolean(
@@ -132,7 +138,7 @@ export function SearchPicker({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => select(i)}
               >
-                {option.label}
+                {renderOption ? renderOption(option) : option.label}
               </button>
             ))}
             {canCreate ? (

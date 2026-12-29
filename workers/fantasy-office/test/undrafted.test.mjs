@@ -170,3 +170,66 @@ test("creation requires admin and rejects duplicate, empty, wrong-year and over-
   for (let i = 0; i < 49; i++) insert.run(`u${i}`, `u${i}`, `Undrafted ${i}`);
   assert.equal((await call(2026, { title: "One Too Many" })).status, 400);
 });
+
+test("year-scoped TMDB search and server-verified identity keep comparisons distinct", async (t) => {
+  const { env, request, sqlite } = await setup(t);
+  env.TMDB_READ_ACCESS_TOKEN = "tmdb-test";
+  const calls = [];
+  const film = {
+    id: 42,
+    title: "Canonical Title",
+    release_date: "2026-05-01",
+    poster_path: "/poster.jpg",
+    adult: false,
+  };
+  t.mock.method(globalThis, "fetch", async (url) => {
+    calls.push(new URL(url));
+    return Response.json(
+      String(url).includes("/search/movie")
+        ? {
+            results: [
+              film,
+              { ...film, id: 43, release_date: "2025-05-01" },
+              { ...film, id: 44, adult: true },
+            ],
+          }
+        : film,
+    );
+  });
+  const scoped = await request("/api/admin/seasons/2026/movie-search?q=Canon");
+  assert.deepEqual(
+    scoped.movies.map((m) => m.tmdbId),
+    [42],
+  );
+  assert.equal(calls[0].searchParams.get("primary_release_year"), "2026");
+  assert.equal(calls[0].searchParams.get("include_adult"), "false");
+  const broad = await request(
+    "/api/admin/seasons/2026/movie-search?q=Canon&allYears=1",
+  );
+  assert.deepEqual(
+    broad.movies.map((m) => m.tmdbId),
+    [42, 43],
+  );
+  assert.equal(calls[1].searchParams.has("primary_release_year"), false);
+  const added = await request(
+    "/api/admin/seasons/2026/undrafted-movies",
+    "POST",
+    { tmdbId: 42, title: "Forged Title" },
+  );
+  const saved = sqlite
+    .prepare(
+      "SELECT tmdb_id,title,movie_identity_json FROM fantasy_office_movies WHERE id = ?",
+    )
+    .get(added.movie.id);
+  assert.equal(saved.title, "Canonical Title");
+  assert.equal(saved.tmdb_id, 42);
+  assert.equal(JSON.parse(saved.movie_identity_json).releaseDate, "2026-05-01");
+  const sync = await request("/api/sync/seasons/2026/config");
+  assert.equal(
+    sync.movies.find((m) => m.id === added.movie.id).releaseDate,
+    "2026-05-01",
+  );
+  const short = await request("/api/admin/seasons/2026/movie-search?q=C");
+  assert.deepEqual(short.movies, []);
+  assert.equal(calls.length, 3);
+});

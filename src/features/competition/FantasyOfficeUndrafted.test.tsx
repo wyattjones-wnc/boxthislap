@@ -59,7 +59,19 @@ it("lets admins add a movie to the selected year's comparison list", async () =>
       Response.json(
         options?.method === "POST"
           ? { ok: true, movie: { id: "new" } }
-          : { ok: true, movies: [] },
+          : {
+              ok: true,
+              movies: String(_url).includes("movie-search")
+                ? [
+                    {
+                      tmdbId: 42,
+                      title: "An Undrafted Movie",
+                      releaseDate: "2026-06-01",
+                      posterPath: "",
+                    },
+                  ]
+                : [],
+            },
       ),
     );
   setup();
@@ -67,6 +79,9 @@ it("lets admins add a movie to the selected year's comparison list", async () =>
   await user.click(screen.getByRole("switch", { name: "Undrafted movies" }));
   await screen.findByText("No undrafted movies have been added.");
   await user.type(screen.getByLabelText("Movie title"), "An Undrafted Movie");
+  await user.click(
+    await screen.findByRole("option", { name: /An Undrafted Movie/ }),
+  );
   await user.click(screen.getByRole("button", { name: "Add movie" }));
   await waitFor(() =>
     expect(
@@ -78,7 +93,8 @@ it("lets admins add a movie to the selected year's comparison list", async () =>
   )!;
   expect(String(url)).toContain("/api/admin/seasons/2026/undrafted-movies");
   expect(JSON.parse(String(options?.body))).toEqual({
-    title: "An Undrafted Movie",
+    tmdbId: 42,
+    allYears: false,
     nonTheatrical: false,
   });
   await waitFor(() =>

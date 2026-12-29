@@ -1,3 +1,7 @@
+import {
+  FantasyOfficeMoviePicker,
+  type MovieIdentity,
+} from "./FantasyOfficeMoviePicker";
 import { FantasyOfficeMovieFilters } from "./FantasyOfficeMovieFilters";
 import { LeaguePresentButton } from "../presentations/LeaguePresentationControls";
 import { FantasyOfficeExport } from "./FantasyOfficeExport";
@@ -298,6 +302,10 @@ export function FantasyOfficeMovies({
   const [simplified, setSimplified] = useState(false);
   const [undrafted, setUndrafted] = useState(false);
   const [title, setTitle] = useState("");
+  const [selectedMovie, setSelectedMovie] = useState<MovieIdentity | null>(
+    null,
+  );
+  const [allYears, setAllYears] = useState(false);
   const [nonTheatrical, setNonTheatrical] = useState(false);
   const client = useQueryClient();
   const key = ["fantasy-office-undrafted", year, admin ? "admin" : "public"];
@@ -315,10 +323,16 @@ export function FantasyOfficeMovies({
     mutationFn: () =>
       request(`/api/admin/seasons/${year}/undrafted-movies`, true, {
         method: "POST",
-        body: JSON.stringify({ title, nonTheatrical }),
+        body: JSON.stringify({
+          tmdbId: selectedMovie?.tmdbId,
+          allYears,
+          nonTheatrical,
+        }),
       }),
     onSuccess: async () => {
       setTitle("");
+      setSelectedMovie(null);
+      setAllYears(false);
       setNonTheatrical(false);
       await client.invalidateQueries({
         queryKey: ["fantasy-office-undrafted", year],
@@ -349,14 +363,31 @@ export function FantasyOfficeMovies({
                 add.mutate();
               }}
             >
-              <FloatingField label="Movie title">
-                <input
-                  required
-                  maxLength={200}
-                  value={title}
-                  onChange={(event) => setTitle(event.target.value)}
-                />
-              </FloatingField>
+              <FantasyOfficeMoviePicker
+                year={year}
+                value={title}
+                selected={selectedMovie}
+                allYears={allYears}
+                input={(text) => {
+                  setTitle(text);
+                  setSelectedMovie(null);
+                }}
+                change={(movie) => {
+                  setTitle(movie.title);
+                  setSelectedMovie(movie);
+                }}
+                broaden={(value) => {
+                  setAllYears(value);
+                  setSelectedMovie(null);
+                }}
+                search={(text, broad, signal) =>
+                  request(
+                    `/api/admin/seasons/${year}/movie-search?q=${encodeURIComponent(text)}${broad ? "&allYears=1" : ""}`,
+                    true,
+                    { signal },
+                  )
+                }
+              />
               <label className={styles.filterRow}>
                 <span>Non-theatrical — no box office</span>
                 <input
@@ -369,7 +400,7 @@ export function FantasyOfficeMovies({
                 className="action-button"
                 type="submit"
                 disabled={
-                  !isOnline || add.isPending || !title.trim() || query.isError
+                  !isOnline || add.isPending || !selectedMovie || query.isError
                 }
               >
                 {add.isPending ? "Adding…" : "Add movie"}

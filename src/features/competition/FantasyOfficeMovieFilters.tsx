@@ -5,7 +5,11 @@ import styles from "./FantasyOffice2026Feature.module.css";
 export function FantasyOfficeMovieFilters({
   simplified,
   onSimplifiedChange,
+  undrafted = false,
+  onUndraftedChange,
 }: {
+  undrafted?: boolean;
+  onUndraftedChange?: (value: boolean) => void;
   simplified: boolean;
   onSimplifiedChange: (value: boolean) => void;
 }) {
@@ -25,6 +29,17 @@ export function FantasyOfficeMovieFilters({
         <Filter aria-hidden="true" />
       </button>
       <div id={id} hidden={!open}>
+        {onUndraftedChange && (
+          <label className={styles.filterRow}>
+            <span>Undrafted movies</span>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={undrafted}
+              onChange={(event) => onUndraftedChange(event.target.checked)}
+            />
+          </label>
+        )}
         <label className={styles.filterRow}>
           <span>Simplify columns</span>
           <input

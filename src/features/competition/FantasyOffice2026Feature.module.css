@@ -80,8 +80,8 @@
 .filterRow input {
   flex: 0 0 auto;
 }
-.simpleTable {
-  min-width: 560px;
+.table.simpleTable {
+  min-width: 640px;
   table-layout: fixed;
 }
 .simpleTable th:first-child {
@@ -92,10 +92,6 @@
 }
 .simpleTable td:first-child {
   overflow-wrap: anywhere;
-}
-.simpleArchive th:last-child,
-.simpleArchive td:last-child {
-  display: none;
 }
 .table {
   border-collapse: collapse;
@@ -320,4 +316,47 @@
 }
 .resultCard li[data-counted="false"] {
   color: var(--text-muted);
+}
+.comparisonForm {
+  display: grid;
+  gap: var(--space-3);
+  width: min(100%, 32rem);
+}
+.comparisonForm > button {
+  min-height: 44px;
+  justify-self: start;
+}
+.movieFilters > div:not([hidden]) {
+  display: grid;
+  gap: var(--space-2);
+}
+.movieOption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  text-align: left;
+}
+.movieOption img {
+  width: 40px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.movieOption > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.movieOption small {
+  display: block;
+  color: var(--text-muted);
+}
+.movieAttribution {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+.comparisonForm > button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

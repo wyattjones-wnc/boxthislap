@@ -34,6 +34,7 @@ type Item = {
   preview?: string;
   alt: string;
   captured?: string;
+  spoiler: boolean;
   originalUrl: string;
   status: string;
   id?: string;
@@ -53,13 +54,13 @@ export function UploadDialog({
       key,
       file,
       alt: "",
+      spoiler: false,
       originalUrl: "",
       status: "Preparing",
     })),
   );
   const [game, setGame] = useState<GameChoice>({ name: "", confirmed: false }),
     [tags, setTags] = useState(""),
-    [spoiler, setSpoiler] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const cancelled = useRef(false),
@@ -163,7 +164,7 @@ export function UploadDialog({
               .split(",")
               .map((t) => t.trim())
               .filter(Boolean),
-            spoiler,
+            spoiler: item.spoiler,
             hash: p.hash,
             width: p.width,
             height: p.height,
@@ -242,14 +243,6 @@ export function UploadDialog({
             maxLength={300}
           />
         </FloatingField>
-        <label>
-          <input
-            type="checkbox"
-            checked={spoiler}
-            onChange={(e) => setSpoiler(e.target.checked)}
-          />{" "}
-          Spoiler
-        </label>
       </div>
       <p className={styles.muted}>
         {items.length} photos · {(bytes / 1_000_000).toFixed(1)} MB · Private
@@ -335,6 +328,28 @@ export function UploadDialog({
                   />
                 </FloatingField>
               ) : null}
+              <label className={styles.importSpoiler}>
+                <input
+                  type="checkbox"
+                  aria-label={
+                    items.length === 1
+                      ? "Spoiler"
+                      : `Spoiler for ${item.file.name}`
+                  }
+                  checked={item.spoiler}
+                  disabled={busy || item.done}
+                  onChange={(e) =>
+                    setItems((rows) =>
+                      rows.map((row) =>
+                        row.key === item.key
+                          ? { ...row, spoiler: e.target.checked }
+                          : row,
+                      ),
+                    )
+                  }
+                />{" "}
+                Spoiler
+              </label>
               <small role="status">{item.status}</small>
               {item.prepared ? (
                 <>

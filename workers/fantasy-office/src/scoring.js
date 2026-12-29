@@ -71,7 +71,9 @@ export function scoreFantasyOfficeMovie(movie) {
 
 export function buildFantasyOfficeStandings(movies) {
   const managers = new Map();
-  for (const movie of movies.filter((entry) => entry.active)) {
+  for (const movie of movies.filter(
+    (entry) => entry.active && !entry.undrafted,
+  )) {
     const score = scoreFantasyOfficeMovie(movie);
     const row = managers.get(movie.manager) ?? {
       awardPoints: 0,
@@ -109,7 +111,7 @@ export function buildFantasyOfficeStandings(movies) {
 // Derive substitute eligibility without rewriting the draft or stored activity flags.
 export function applyAutomaticSubstitutes(movies) {
   const managers = new Map();
-  for (const movie of movies) {
+  for (const movie of movies.filter((entry) => !entry.undrafted)) {
     const group = managers.get(movie.manager) || [];
     group.push(movie);
     managers.set(movie.manager, group);

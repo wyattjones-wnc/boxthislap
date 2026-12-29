@@ -1,10 +1,19 @@
+import {
+  FantasyOfficeMoviePicker,
+  type MovieIdentity,
+} from "./FantasyOfficeMoviePicker";
 import { FantasyOfficeMovieFilters } from "./FantasyOfficeMovieFilters";
 import { LeaguePresentButton } from "../presentations/LeaguePresentationControls";
 import { FantasyOfficeExport } from "./FantasyOfficeExport";
 import { FantasyOfficeAwards } from "./FantasyOfficeAwards";
 import { FloatingField } from "../../components/FloatingField/FloatingField";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type CSSProperties, type FormEvent } from "react";
+import {
+  useState,
+  type ReactNode,
+  type CSSProperties,
+  type FormEvent,
+} from "react";
 import { useAppState } from "../../app/providers";
 import {
   FANTASY_OFFICE_ENDPOINT,
@@ -46,6 +55,7 @@ interface MovieScore {
 }
 
 interface FantasyOfficeMovie {
+  undrafted?: boolean;
   manualAwardPoints?: number;
   active: boolean;
   nonTheatrical?: boolean;
@@ -227,7 +237,9 @@ export function FantasyOfficeSeasonPage({
     <>
       {mode !== "awards" && heading(`${year} ${titleCase(mode)}`)}
       {mode === "draft" ? <DraftView draft={data.draft} /> : null}
-      {mode === "movies" ? <MoviesView movies={data.movies} /> : null}
+      {mode === "movies" ? (
+        <FantasyOfficeMovies year={year} movies={data.movies} />
+      ) : null}
       {mode === "results" ? (
         <>
           {year === 2026 && (
@@ -276,7 +288,195 @@ function DraftView({ draft }: { draft: DraftManager[] }) {
   );
 }
 
-function MoviesView({ movies }: { movies: FantasyOfficeMovie[] }) {
+export function FantasyOfficeMovies({
+  year,
+  movies,
+  children,
+}: {
+  year: number;
+  movies?: FantasyOfficeMovie[];
+  children?: ReactNode;
+}) {
+  const { session, isOnline } = useAppState();
+  const admin = Boolean(session?.isAdmin || session?.manager?.isAdmin);
+  const [simplified, setSimplified] = useState(false);
+  const [undrafted, setUndrafted] = useState(false);
+  const [awardsOpen, setAwardsOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [selectedMovie, setSelectedMovie] = useState<MovieIdentity | null>(
+    null,
+  );
+  const [allYears, setAllYears] = useState(false);
+  const [nonTheatrical, setNonTheatrical] = useState(false);
+  const client = useQueryClient();
+  const key = ["fantasy-office-undrafted", year, admin ? "admin" : "public"];
+  const query = useQuery({
+    queryKey: key,
+    enabled: undrafted,
+    queryFn: () =>
+      request<{ movies: FantasyOfficeMovie[] }>(
+        `/api/${admin ? "admin/" : ""}seasons/${year}/undrafted-movies`,
+        admin,
+      ),
+    retry: false,
+  });
+  const add = useMutation({
+    mutationFn: () =>
+      request(`/api/admin/seasons/${year}/undrafted-movies`, true, {
+        method: "POST",
+        body: JSON.stringify({
+          tmdbId: selectedMovie?.tmdbId,
+          allYears,
+          nonTheatrical,
+        }),
+      }),
+    onSuccess: async () => {
+      setTitle("");
+      setSelectedMovie(null);
+      setAllYears(false);
+      setNonTheatrical(false);
+      await client.invalidateQueries({
+        queryKey: ["fantasy-office-undrafted", year],
+      });
+    },
+  });
+  return (
+    <div className={styles.movies}>
+      <FantasyOfficeMovieFilters
+        simplified={simplified}
+        onSimplifiedChange={setSimplified}
+        undrafted={undrafted}
+        onUndraftedChange={setUndrafted}
+      />
+      {undrafted ? (
+        <>
+          <h3>Undrafted movies</h3>
+          {year < new Date().getUTCFullYear() && (
+            <p className={styles.notice}>
+              Current data; archived league results stay unchanged.
+            </p>
+          )}
+          {admin && (
+            <form
+              className={styles.comparisonForm}
+              onSubmit={(event) => {
+                event.preventDefault();
+                add.mutate();
+              }}
+            >
+              <FantasyOfficeMoviePicker
+                year={year}
+                value={title}
+                selected={selectedMovie}
+                allYears={allYears}
+                input={(text) => {
+                  setTitle(text);
+                  setSelectedMovie(null);
+                }}
+                change={(movie) => {
+                  setTitle(movie.title);
+                  setSelectedMovie(movie);
+                }}
+                broaden={(value) => {
+                  setAllYears(value);
+                  setSelectedMovie(null);
+                }}
+                search={(text, broad, signal) =>
+                  request(
+                    `/api/admin/seasons/${year}/movie-search?q=${encodeURIComponent(text)}${broad ? "&allYears=1" : ""}`,
+                    true,
+                    { signal },
+                  )
+                }
+              />
+              <label className={styles.filterRow}>
+                <span>Non-theatrical — no box office</span>
+                <input
+                  type="checkbox"
+                  checked={nonTheatrical}
+                  onChange={(event) => setNonTheatrical(event.target.checked)}
+                />
+              </label>
+              <button
+                className="action-button"
+                type="submit"
+                disabled={
+                  !isOnline || add.isPending || !selectedMovie || query.isError
+                }
+              >
+                {add.isPending ? "Adding…" : "Add movie"}
+              </button>
+              {add.isError && <p role="alert">{add.error.message}</p>}
+            </form>
+          )}
+          {query.isLoading ? (
+            <Loading text="Loading undrafted movies…" />
+          ) : query.isError ? (
+            <div>
+              <p role="alert">Undrafted movies are unavailable.</p>
+              <button type="button" onClick={() => void query.refetch()}>
+                Retry
+              </button>
+            </div>
+          ) : (
+            <>
+              <MoviesView
+                key={`undrafted-${simplified}`}
+                movies={query.data?.movies || []}
+                simplified={simplified}
+                undrafted
+              />
+              <details
+                onToggle={(event) => setAwardsOpen(event.currentTarget.open)}
+              >
+                <summary>Awards</summary>
+                {awardsOpen && (
+                  <FantasyOfficeAwards
+                    year={year}
+                    movies={query.data?.movies || []}
+                    canEdit={admin}
+                    undrafted
+                  />
+                )}
+              </details>
+              {admin &&
+                query.data?.movies.map((movie) => {
+                  const diagnostic = movieDiagnostic(movie);
+                  return (
+                    <details key={movie.id}>
+                      <summary>Edit {movie.movie}</summary>
+                      <MovieAdminForm
+                        year={year}
+                        movie={movie}
+                        {...diagnostic}
+                      />
+                    </details>
+                  );
+                })}
+            </>
+          )}
+        </>
+      ) : movies ? (
+        <MoviesView
+          key={`drafted-${simplified}`}
+          movies={movies}
+          simplified={simplified}
+        />
+      ) : null}
+      {!movies && <div hidden={undrafted}>{children}</div>}
+    </div>
+  );
+}
+
+function MoviesView({
+  movies,
+  simplified,
+  undrafted = false,
+}: {
+  movies: FantasyOfficeMovie[];
+  simplified: boolean;
+  undrafted?: boolean;
+}) {
   type SortColumn =
     | "movie"
     | "manager"
@@ -293,10 +493,17 @@ function MoviesView({ movies }: { movies: FantasyOfficeMovie[] }) {
     column: SortColumn;
     direction: "asc" | "desc";
   }>({ column: "movie", direction: "asc" });
-  const [simplified, setSimplified] = useState(false);
   const active = movies.filter((movie) => movie.active);
   if (!active.length)
-    return <Loading text="No active Fantasy Office movies are available." />;
+    return (
+      <Loading
+        text={
+          undrafted
+            ? "No undrafted movies have been added."
+            : "No active Fantasy Office movies are available."
+        }
+      />
+    );
   const sorted = [...active].sort((left, right) => {
     const value = (movie: FantasyOfficeMovie) =>
       sort.column === "points"
@@ -343,13 +550,6 @@ function MoviesView({ movies }: { movies: FantasyOfficeMovie[] }) {
   );
   return (
     <div className={styles.movies}>
-      <FantasyOfficeMovieFilters
-        simplified={simplified}
-        onSimplifiedChange={(value) => {
-          setSimplified(value);
-          setSort({ column: "movie", direction: "asc" });
-        }}
-      />
       <div className={styles.tableWrap}>
         <table
           className={`${styles.table} ${simplified ? styles.simpleTable : ""}`}
@@ -371,9 +571,9 @@ function MoviesView({ movies }: { movies: FantasyOfficeMovie[] }) {
                   <th>{header("Letterboxd", "letterboxdRating")}</th>
                   <th>{header("RT", "tomatometer")}</th>
                   <th>{header("Awards", "awardPoints")}</th>
-                  <th>{header("Total", "points")}</th>
                 </>
               )}
+              <th>{header("Total", "points")}</th>
             </tr>
           </thead>
           <tbody>
@@ -382,12 +582,16 @@ function MoviesView({ movies }: { movies: FantasyOfficeMovie[] }) {
                 <td>
                   <strong>{movie.movie}</strong>
                   <small>
-                    {movie.draftNumber}
+                    {undrafted ? "Undrafted" : movie.draftNumber}
                     {movie.nonTheatrical ? " · Non-theatrical" : ""}
                   </small>
                 </td>
                 <td>
-                  <ManagerChip name={movie.manager} />
+                  {undrafted ? (
+                    "Undrafted"
+                  ) : (
+                    <ManagerChip name={movie.manager} />
+                  )}
                 </td>
                 {simplified ? (
                   <>
@@ -410,14 +614,12 @@ function MoviesView({ movies }: { movies: FantasyOfficeMovie[] }) {
                     <td>{movie.letterboxdRating?.toFixed(1) ?? "N/A"}</td>
                     <td>{movie.tomatometer ?? "N/A"}</td>
                     <td>{movie.awardPoints}</td>
-                    <td>
-                      <strong>{movie.score.points}</strong>
-                      {movie.score.provisional ? (
-                        <small>Provisional</small>
-                      ) : null}
-                    </td>
                   </>
                 )}
+                <td>
+                  <strong>{movie.score.points}</strong>
+                  {movie.score.provisional ? <small>Provisional</small> : null}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -720,6 +922,9 @@ function MovieAdminForm({
       await queryClient.invalidateQueries({
         queryKey: ["fantasy-office", year],
       });
+      await queryClient.invalidateQueries({
+        queryKey: ["fantasy-office-undrafted", year],
+      });
     },
   });
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -787,7 +992,13 @@ function MovieAdminForm({
             <small>Non-theatrical · no box office</small>
           ) : null}
           <p>
-            <ManagerChip name={movie.manager} /> · {movie.draftNumber}
+            {movie.undrafted ? (
+              "Undrafted"
+            ) : (
+              <>
+                <ManagerChip name={movie.manager} /> · {movie.draftNumber}
+              </>
+            )}
           </p>
         </div>
         <strong className={styles[category]}>
@@ -812,19 +1023,27 @@ function MovieAdminForm({
                 <small>Non-theatrical · no box office</small>
               ) : null}
               <p>
-                <ManagerChip name={movie.manager} /> · {movie.draftNumber}
+                {movie.undrafted ? (
+                  "Undrafted"
+                ) : (
+                  <>
+                    <ManagerChip name={movie.manager} /> · {movie.draftNumber}
+                  </>
+                )}
               </p>
             </div>
-            <label>
-              <input
-                key={`${movie.id}:${movie.active}`}
-                defaultChecked={movie.active}
-                disabled={movie.substitute}
-                name="active"
-                type="checkbox"
-              />{" "}
-              {movie.substitute ? "Active automatically" : "Active"}
-            </label>
+            {!movie.undrafted && (
+              <label>
+                <input
+                  key={`${movie.id}:${movie.active}`}
+                  defaultChecked={movie.active}
+                  disabled={movie.substitute}
+                  name="active"
+                  type="checkbox"
+                />{" "}
+                {movie.substitute ? "Active automatically" : "Active"}
+              </label>
+            )}
           </header>
           {movie.nonTheatrical !== undefined ? (
             <label className={styles.releaseType}>

@@ -140,3 +140,7 @@ Thumbnail and viewer fetches now preserve HTTP failure meaning in both public an
 Manage Photos uses its existing status response to show the actual daily or billing-period read cap when reached. A daily cap resets at 00:00 UTC; the billing-period read cap follows the existing configured period. Status feedback does not make extra status, D1, or media requests. This is a frontend-only rollout; there is no Worker deployment, quota increase, counter reset, migration, or paid usage authorization.
 
 Photo browsing defaults to capture date, earliest first, with Earliest first / Newest first options. The client explicitly sends the chosen order to the existing API for lists, pagination and viewer neighbors; local edit ordering follows it. Finishing an upload returns to the default order. No Worker deployment, migration or additional requests are needed.
+
+## Per-photo upload spoilers
+
+Each photo in the upload queue has its own Spoiler checkbox, initially unchecked. Upload reservations send that photo’s flag independently, so batches can mix spoiler and safe images. Flags stay attached to their photo when other queued images are removed or uploads are retried. Spoiler controls are disabled during upload and for completed rows. Existing photos keep the individual Spoiler setting in Edit photo. This uses the existing API and adds no migrations, media requests, or usage-limit changes.

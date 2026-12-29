@@ -359,7 +359,7 @@ describe("FantasyOffice2026Page", () => {
       </AppProviders>,
     );
 
-    const table = await screen.findByRole("table");
+    let table = await screen.findByRole("table");
     await user.click(screen.getByRole("button", { name: "Sort by Total" }));
     await user.click(
       screen.getByRole("button", {
@@ -374,11 +374,12 @@ describe("FantasyOffice2026Page", () => {
     await user.click(filters);
     expect(filters.getAttribute("aria-expanded")).toBe("true");
     await user.click(screen.getByRole("switch", { name: "Simplify columns" }));
-    expect(screen.getAllByRole("columnheader")).toHaveLength(5);
+    table = screen.getByRole("table");
+    expect(screen.getAllByRole("columnheader")).toHaveLength(6);
     expect(
       screen.queryByRole("button", { name: "Sort by Domestic" }),
     ).toBeNull();
-    expect(screen.queryByRole("button", { name: "Sort by Total" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Sort by Total" })).toBeTruthy();
     expect(within(table).getAllByRole("row")[1].textContent).toContain(
       "Jonathan",
     );
@@ -387,12 +388,20 @@ describe("FantasyOffice2026Page", () => {
         .getAllByRole("cell")
         .slice(2)
         .map((cell) => cell.textContent),
-    ).toEqual(["2", "7", "1"]);
+    ).toEqual(["2", "7", "1", "10"]);
     await user.click(screen.getByRole("button", { name: "Sort by Critical" }));
+    expect(within(table).getAllByRole("row")[1].textContent).toContain("Zulu");
+    await user.click(screen.getByRole("button", { name: "Sort by Total" }));
+    expect(within(table).getAllByRole("row")[1].textContent).toContain("Alpha");
+    await user.click(
+      screen.getByRole("button", {
+        name: "Sort by Total, currently ascending",
+      }),
+    );
     expect(within(table).getAllByRole("row")[1].textContent).toContain("Zulu");
     await user.click(filters);
     expect(screen.queryByRole("switch")).toBeNull();
-    expect(screen.getAllByRole("columnheader")).toHaveLength(5);
+    expect(screen.getAllByRole("columnheader")).toHaveLength(6);
     await user.click(filters);
     await user.click(screen.getByRole("switch", { name: "Simplify columns" }));
     expect(screen.getAllByRole("columnheader")).toHaveLength(8);
@@ -446,7 +455,9 @@ it.each(["visitor", "manager", "admin"])(
     );
     render(
       <AppProviders>
-        <FantasyOffice2026Page mode="awards" />
+        <QueryClientProvider client={new QueryClient()}>
+          <FantasyOffice2026Page mode="awards" />
+        </QueryClientProvider>
       </AppProviders>,
     );
     await userEvent

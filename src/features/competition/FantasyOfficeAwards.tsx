@@ -30,6 +30,7 @@ interface Movie {
   id: string;
   movie: string;
   manager: string;
+  undrafted?: boolean;
 }
 interface AwardCategory {
   id: string;
@@ -56,6 +57,7 @@ interface Entry {
   points: number;
 }
 interface AwardsData {
+  scope?: "drafted" | "undrafted";
   catalog: Award[];
   entries: Entry[];
   events?: AwardAnnouncement[];
@@ -91,7 +93,9 @@ async function request<T>(
     throw new Error(value.error || "Awards could not be saved.");
   if (
     method === "GET" &&
-    (!Array.isArray(value.catalog) || !Array.isArray(value.entries))
+    (path === "undrafted-movies"
+      ? !Array.isArray(value.movies)
+      : !Array.isArray(value.catalog) || !Array.isArray(value.entries))
   ) {
     throw new Error("Awards could not be loaded.");
   }
@@ -102,10 +106,12 @@ export function FantasyOfficeAwards({
   year,
   movies,
   canEdit = false,
+  undrafted = false,
 }: {
   year: number;
   movies: Movie[];
   canEdit?: boolean;
+  undrafted?: boolean;
 }) {
   const [dateView, setDateView] = useState(false);
   const [announcementEditor, setAnnouncementEditor] = useState<
@@ -125,10 +131,42 @@ export function FantasyOfficeAwards({
   const [statusFilter, setStatusFilter] = useState("");
   const [search, setSearch] = useState("");
   const [editor, setEditor] = useState<Editor | null>(null);
+  const [savedComparison, setSavedComparison] = useState("");
+  const comparisonMovies = useQuery({
+    queryKey: ["fantasy-office-nomination-movies", year],
+    enabled: canEdit && editor?.kind === "entry",
+    queryFn: () => request<{ movies: Movie[] }>(year, "undrafted-movies"),
+    staleTime: 0,
+    retry: false,
+  });
+  const nominationMovies = [
+    ...new Map(
+      [
+        ...movies,
+        ...(comparisonMovies.data?.movies || []).map((movie) => ({
+          ...movie,
+          undrafted: true,
+        })),
+      ].map((movie) => [movie.id, movie]),
+    ).values(),
+  ];
   const queryClient = useQueryClient();
+  const queryKey = [
+    "fantasy-office-awards",
+    year,
+    ...(undrafted ? ["undrafted"] : []),
+  ];
   const query = useQuery({
-    queryKey: ["fantasy-office-awards", year],
-    queryFn: () => request<AwardsData>(year),
+    queryKey,
+    queryFn: async () => {
+      const data = await request<AwardsData>(
+        year,
+        undrafted ? "awards?undrafted=1" : "awards",
+      );
+      if (undrafted && data.scope !== "undrafted")
+        throw new Error("Undrafted awards are not available yet.");
+      return data;
+    },
   });
   const refresh = async () => {
     await Promise.all([
@@ -136,6 +174,9 @@ export function FantasyOfficeAwards({
         queryKey: ["fantasy-office-awards", year],
       }),
       queryClient.invalidateQueries({ queryKey: ["fantasy-office", year] }),
+      queryClient.invalidateQueries({
+        queryKey: ["fantasy-office-undrafted", year],
+      }),
     ]);
     setEditor(null);
   };
@@ -157,7 +198,7 @@ export function FantasyOfficeAwards({
         typeof variables.body.completed !== "boolean"
       )
         return;
-      const key = ["fantasy-office-awards", year];
+      const key = queryKey;
       void queryClient.cancelQueries({ queryKey: key });
       const previous = queryClient.getQueryData<AwardsData>(key);
       const completed = variables.body.completed;
@@ -186,7 +227,16 @@ export function FantasyOfficeAwards({
           queryKey: ["fantasy-office-awards", year],
         });
         setAnnouncementEditor(undefined);
-      } else await refresh();
+      } else {
+        await refresh();
+        const movieId =
+          variables.body && "movieId" in variables.body
+            ? String(variables.body.movieId)
+            : "";
+        const movie = nominationMovies.find((movie) => movie.id === movieId);
+        if (!undrafted && movie?.undrafted)
+          setSavedComparison(`Award saved for ${movie.movie} · Undrafted.`);
+      }
     },
   });
   const importMutation = useMutation({
@@ -207,6 +257,7 @@ export function FantasyOfficeAwards({
     onSettled: refresh,
   });
   const open = (next: Editor) => {
+    setSavedComparison("");
     mutation.reset();
     setEditor(next);
   };
@@ -218,6 +269,7 @@ export function FantasyOfficeAwards({
   const filteredEntries = (data?.entries || []).filter((entry) => {
     const movie = moviesById.get(entry.movieId);
     return (
+      moviesById.has(entry.movieId) &&
       (!awardFilter || entry.awardId === awardFilter) &&
       (!movieFilter || entry.movieId === movieFilter) &&
       (!categoryFilter || entry.category === categoryFilter) &&
@@ -284,7 +336,9 @@ export function FantasyOfficeAwards({
               ? "Awards Settings"
               : dateView
                 ? "Award dates"
-                : "Awards"}
+                : undrafted
+                  ? "Undrafted awards"
+                  : "Awards"}
           </p>
         </div>
         <div className={styles.headerActions}>
@@ -322,20 +376,24 @@ export function FantasyOfficeAwards({
               >
                 <ListFilter aria-hidden="true" />
               </button>
-              <button
-                type="button"
-                className={`icon-action-button${dateView ? " is-active" : ""}`}
-                aria-label="Announcement dates"
-                title="Announcement dates"
-                aria-pressed={dateView}
-                onClick={() => {
-                  mutation.reset();
-                  setDateView(!dateView);
-                  setFiltersOpen(false);
-                }}
-              >
-                <List aria-hidden="true" />
-              </button>
+              {!undrafted && (
+                <>
+                  <button
+                    type="button"
+                    className={`icon-action-button${dateView ? " is-active" : ""}`}
+                    aria-label="Announcement dates"
+                    title="Announcement dates"
+                    aria-pressed={dateView}
+                    onClick={() => {
+                      mutation.reset();
+                      setDateView(!dateView);
+                      setFiltersOpen(false);
+                    }}
+                  >
+                    <List aria-hidden="true" />
+                  </button>
+                </>
+              )}
               {canEdit && (
                 <>
                   <button
@@ -356,22 +414,27 @@ export function FantasyOfficeAwards({
                   >
                     <Plus aria-hidden="true" />
                   </button>
-                  <button
-                    type="button"
-                    className="icon-action-button"
-                    aria-label="Award settings"
-                    title="Award settings"
-                    onClick={() => setSettingsOpen(true)}
-                    disabled={!data}
-                  >
-                    <Settings aria-hidden="true" />
-                  </button>
+                  {!undrafted && (
+                    <>
+                      <button
+                        type="button"
+                        className="icon-action-button"
+                        aria-label="Award settings"
+                        title="Award settings"
+                        onClick={() => setSettingsOpen(true)}
+                        disabled={!data}
+                      >
+                        <Settings aria-hidden="true" />
+                      </button>
+                    </>
+                  )}
                 </>
               )}
             </>
           )}
         </div>
       </header>
+      {savedComparison && <p role="status">{savedComparison}</p>}
       {filtersOpen && !inSettings && (
         <div id={filterId} role="group" aria-label="Award filters">
           <div className={styles.filters}>
@@ -577,7 +640,8 @@ export function FantasyOfficeAwards({
                               )?.movie || "Movie unavailable"}
                             </strong>
                             <span>
-                              {moviesById.get(entry.movieId)?.manager}
+                              {moviesById.get(entry.movieId)?.manager ||
+                                (undrafted ? "Undrafted" : "")}
                             </span>
                           </div>
                           <span className={styles.nominationCategory}>
@@ -762,10 +826,17 @@ export function FantasyOfficeAwards({
                     : editor.award?.id || "new-award"
               }
               editor={editor}
-              movies={movies}
+              movies={nominationMovies}
+              moviesLoading={comparisonMovies.isFetching}
+              moviesError={
+                comparisonMovies.isError
+                  ? "Undrafted movies could not be loaded."
+                  : undefined
+              }
+              retryMovies={() => void comparisonMovies.refetch()}
               data={data}
               close={() => setEditor(null)}
-              addAward={() => open({ kind: "award" })}
+              addAward={undrafted ? undefined : () => open({ kind: "award" })}
               pending={mutation.isPending}
               error={mutation.error?.message}
               save={(body) => {
@@ -807,6 +878,9 @@ export function FantasyOfficeAwards({
 function AwardEditor({
   editor,
   movies,
+  moviesLoading,
+  moviesError,
+  retryMovies,
   data,
   close,
   addAward,
@@ -817,9 +891,12 @@ function AwardEditor({
 }: {
   editor: Editor;
   movies: Movie[];
+  moviesLoading?: boolean;
+  moviesError?: string;
+  retryMovies?: () => void;
   data: AwardsData;
   close: () => void;
-  addAward: () => void;
+  addAward?: () => void;
   save: (body: object) => void;
   remove?: () => void;
   pending: boolean;
@@ -876,7 +953,7 @@ function AwardEditor({
       });
     } else {
       if (!movieId || !awardId) {
-        setMessage("Select a drafted movie and an award from the options.");
+        setMessage("Select a movie and an award from the options.");
         return;
       }
       if (selectedAward?.categories?.length && !selectedCategory) {
@@ -1083,20 +1160,25 @@ function AwardEditor({
                   Add an award and its point values before recording a
                   nomination.
                 </p>
-                <button
-                  type="button"
-                  className="action-button"
-                  onClick={addAward}
-                >
-                  Add organization
-                </button>
+                {addAward && (
+                  <button
+                    type="button"
+                    className="action-button"
+                    onClick={addAward}
+                  >
+                    Add organization
+                  </button>
+                )}
               </div>
             )}
             <SearchPicker
               label="Movie"
+              loading={moviesLoading}
+              error={moviesError}
+              retry={retryMovies}
               options={movies.map((movie) => ({
                 id: movie.id,
-                label: `${movie.movie} · ${movie.manager}`,
+                label: `${movie.movie} · ${movie.undrafted || !movie.manager ? "Undrafted" : movie.manager}`,
                 searchText: movie.movie,
               }))}
               value={movieId}
@@ -1186,11 +1268,17 @@ function SearchPicker({
   options,
   value,
   change,
+  loading = false,
+  error,
+  retry,
 }: {
   label: string;
   options: { id: string; label: string; searchText?: string }[];
   value: string;
   change: (id: string) => void;
+  loading?: boolean;
+  error?: string;
+  retry?: () => void;
 }) {
   const listId = useId();
   const [search, setSearch] = useState(
@@ -1286,7 +1374,18 @@ function SearchPicker({
               {option.label}
             </button>
           ))}
-          {!matches.length && <span>No matches</span>}
+          {loading && <span role="status">Loading movies…</span>}
+          {error && (
+            <span role="status">
+              {error}{" "}
+              {retry && (
+                <button type="button" onClick={retry}>
+                  Retry
+                </button>
+              )}
+            </span>
+          )}
+          {!matches.length && !loading && !error && <span>No matches</span>}
         </div>
       )}
     </div>

@@ -332,6 +332,20 @@
   overflow-wrap: anywhere;
   line-height: 1.4;
 }
+.importSpoiler {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.importSpoiler input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: 0;
+  flex: 0 0 auto;
+}
 .importItem > img {
   width: 80px;
   height: 60px;

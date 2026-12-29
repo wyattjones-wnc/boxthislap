@@ -1,3 +1,4 @@
+import { searchMovies, resolveMovie } from "./movie-search.js";
 import { readAwards, saveAward } from "./awards.js";
 import {
   applyAutomaticSubstitutes,
@@ -63,7 +64,12 @@ export default {
         const year = parseYear(yearValue);
         if (resource === "awards" && request.method === "GET") {
           return json(
-            { ok: true, ...(await readAwards(env, year)) },
+            {
+              ok: true,
+              ...(await readAwards(env, year, {
+                undrafted: url.searchParams.get("undrafted") === "1",
+              })),
+            },
             200,
             cors,
           );
@@ -195,6 +201,46 @@ export default {
         );
       }
 
+      const searchMatch = url.pathname.match(
+        /^\/api\/admin\/seasons\/(\d{4})\/movie-search$/,
+      );
+      if (searchMatch && request.method === "GET") {
+        await requireAdmin(request, env);
+        const movies = await searchMovies(
+          env,
+          parseYear(searchMatch[1]),
+          url.searchParams.get("q"),
+          url.searchParams.get("allYears") === "1",
+        );
+        return json({ ok: true, movies }, 200, cors);
+      }
+
+      const comparisonMatch = url.pathname.match(
+        /^\/api\/(admin\/)?seasons\/(\d{4})\/undrafted-movies$/,
+      );
+      if (comparisonMatch) {
+        const year = parseYear(comparisonMatch[2]);
+        const isAdmin = Boolean(comparisonMatch[1]);
+        const actor = isAdmin ? await requireAdmin(request, env) : null;
+        if (request.method === "GET") {
+          const data = await readSeason(env, year, {
+            admin: isAdmin,
+            comparisons: true,
+          });
+          return json({ ok: true, movies: data.comparisonMovies }, 200, cors);
+        }
+        if (isAdmin && request.method === "POST") {
+          const movie = await addUndraftedMovie(
+            env,
+            year,
+            await readBody(request),
+            actor.managerId,
+          );
+          return json({ ok: true, movie }, 200, cors);
+        }
+        throw httpError(405, "Method not allowed.");
+      }
+
       const adminMovieMatch = url.pathname.match(
         /^\/api\/admin\/seasons\/(\d{4})\/movies\/([^/]+)$/,
       );
@@ -243,16 +289,16 @@ async function readSeason(env, year, options = {}) {
       .bind(year)
       .first(),
     env.DB.prepare(
-      "SELECT id, year, manager_name, draft_number, title, active, non_theatrical, substitute, letterboxd_url, letterboxd_verified, rotten_tomatoes_url, rotten_tomatoes_verified, box_office_mojo_url, box_office_mojo_release_id, box_office_mojo_verified, source_discovery_json, source_discovered_at, award_points, final_score_json, updated_at FROM fantasy_office_movies WHERE year = ? ORDER BY manager_name, substitute, draft_number",
+      "SELECT id, year, manager_name, draft_number, title, tmdb_id, movie_identity_json, active, undrafted, non_theatrical, substitute, letterboxd_url, letterboxd_verified, rotten_tomatoes_url, rotten_tomatoes_verified, box_office_mojo_url, box_office_mojo_release_id, box_office_mojo_verified, source_discovery_json, source_discovered_at, award_points, final_score_json, updated_at FROM fantasy_office_movies WHERE year = ? AND undrafted = ? ORDER BY manager_name, substitute, draft_number",
     )
-      .bind(year)
+      .bind(year, options.comparisons ? 1 : 0)
       .all(),
     env.DB.prepare(
-      "SELECT m.movie_id, m.metric, m.automatic_value, m.manual_override, m.frozen_value, m.status, m.last_attempt_at, m.last_success_at, m.last_changed_at, m.consecutive_failures, m.source_url, m.last_error_type, m.last_error_message FROM fantasy_office_metrics m JOIN fantasy_office_movies f ON f.id = m.movie_id WHERE f.year = ?",
+      "SELECT m.movie_id, m.metric, m.automatic_value, m.manual_override, m.frozen_value, m.status, m.last_attempt_at, m.last_success_at, m.last_changed_at, m.consecutive_failures, m.source_url, m.last_error_type, m.last_error_message FROM fantasy_office_metrics m JOIN fantasy_office_movies f ON f.id = m.movie_id WHERE f.year = ? AND f.undrafted = ?",
     )
-      .bind(year)
+      .bind(year, options.comparisons ? 1 : 0)
       .all(),
-    readAwards(env, year),
+    readAwards(env, year, { undrafted: Boolean(options.comparisons) }),
   ]);
 
   const metricsByMovie = new Map();
@@ -282,6 +328,9 @@ async function readSeason(env, year, options = {}) {
       }
     }
     const movie = {
+      tmdbId: record.tmdb_id,
+      movieIdentity: parseJson(record.movie_identity_json, {}),
+      undrafted: Boolean(record.undrafted),
       active: Boolean(record.active),
       nonTheatrical: Boolean(record.non_theatrical),
       manualAwardPoints: record.award_points,
@@ -314,6 +363,8 @@ async function readSeason(env, year, options = {}) {
       score: scoreFantasyOfficeMovie(movie),
     };
   });
+  const comparisonMovies = movies.filter((movie) => movie.undrafted);
+  movies = movies.filter((movie) => !movie.undrafted);
   if (year >= 2026) movies = applyAutomaticSubstitutes(movies);
   movies.sort(
     (left, right) =>
@@ -333,12 +384,14 @@ async function readSeason(env, year, options = {}) {
 
   if (!options.admin) {
     movies.forEach(sanitizePublicMovie);
+    comparisonMovies.forEach(sanitizePublicMovie);
     standings
       .flatMap((standing) => standing.movies)
       .forEach(sanitizePublicMovie);
   }
 
   return {
+    ...(options.comparisons ? { comparisonMovies } : {}),
     draft,
     generatedAt: new Date().toISOString(),
     latestVerification,
@@ -421,7 +474,7 @@ function normalizeMetricHealth(metric) {
 
 async function readSyncConfig(env, year) {
   const query = await env.DB.prepare(
-    "SELECT id, title, non_theatrical, letterboxd_url, letterboxd_verified, rotten_tomatoes_url, rotten_tomatoes_verified, box_office_mojo_url, box_office_mojo_release_id, box_office_mojo_verified FROM fantasy_office_movies WHERE year = ? ORDER BY id",
+    "SELECT id, title, movie_identity_json, non_theatrical, letterboxd_url, letterboxd_verified, rotten_tomatoes_url, rotten_tomatoes_verified, box_office_mojo_url, box_office_mojo_release_id, box_office_mojo_verified FROM fantasy_office_movies WHERE year = ? AND (undrafted = 1 OR (year >= 2026 AND EXISTS (SELECT 1 FROM fantasy_office_seasons s WHERE s.year = fantasy_office_movies.year AND s.status = 'active'))) ORDER BY id",
   )
     .bind(year)
     .all();
@@ -437,6 +490,7 @@ async function readSyncConfig(env, year) {
       rottenTomatoesUrl: movie.rotten_tomatoes_url,
       rottenTomatoesVerified: Boolean(movie.rotten_tomatoes_verified),
       title: movie.title,
+      releaseDate: parseJson(movie.movie_identity_json, {}).releaseDate || "",
     })),
     year,
   };
@@ -486,16 +540,16 @@ async function ingestSourceDiscoveries(env, year, body) {
 
 export function scheduledSeason(years, now = new Date()) {
   const eligible = years
-    .filter((year) => year >= 2026 && year <= now.getUTCFullYear())
+    .filter((year) => year >= 2025 && year <= now.getUTCFullYear())
     .sort((a, b) => b - a)
-    .slice(0, 2);
+    .slice(0, 76);
   return eligible.length
     ? eligible[Math.floor(now.getTime() / 21_600_000) % eligible.length]
     : null;
 }
 async function runActiveSeasonUpdate(env) {
   const rows = await env.DB.prepare(
-    "SELECT year FROM fantasy_office_seasons WHERE status = 'active' AND year >= 2026 AND year <= ? ORDER BY year DESC LIMIT 2",
+    "SELECT year FROM fantasy_office_seasons s WHERE year <= ? AND ((status = 'active' AND year >= 2026) OR EXISTS (SELECT 1 FROM fantasy_office_movies m WHERE m.year = s.year AND m.undrafted = 1)) ORDER BY year DESC LIMIT 76",
   )
     .bind(new Date().getUTCFullYear())
     .all();
@@ -522,7 +576,10 @@ async function runScheduledUpdate(env, year) {
       !movie.rottenTomatoesUrl ||
       (!movie.nonTheatrical && !movie.boxOfficeMojoUrl)
     ) {
-      const sources = await discoverMovieSources(movie, year);
+      const sources = await discoverMovieSources(
+        movie,
+        Number(movie.releaseDate?.slice(0, 4)) || year,
+      );
       discoveries.push({ movieId: movie.id, sources });
       applyDiscoveredSources(movie, sources);
     }
@@ -991,6 +1048,68 @@ function normalizeImportedMovie(movie, year) {
   };
 }
 
+async function addUndraftedMovie(env, year, body, managerId) {
+  const identity =
+    body?.tmdbId !== undefined
+      ? await resolveMovie(env, body.tmdbId, year, body.allYears === true)
+      : null;
+  const title =
+    identity?.title ||
+    (typeof body?.title === "string" ? body.title.trim() : "");
+  if (!title || title.length > 200)
+    throw httpError(400, "Enter a movie title of up to 200 characters.");
+  const season = await env.DB.prepare(
+    "SELECT year FROM fantasy_office_seasons WHERE year = ?",
+  )
+    .bind(year)
+    .first();
+  if (!season)
+    throw httpError(404, "This Fantasy Office season is not available yet.");
+  const existing = await env.DB.prepare(
+    "SELECT title, tmdb_id, undrafted FROM fantasy_office_movies WHERE year = ?",
+  )
+    .bind(year)
+    .all();
+  if (
+    (existing.results || []).some(
+      (movie) =>
+        movie.title.trim().toLowerCase() === title.toLowerCase() ||
+        (identity && movie.tmdb_id === identity.tmdbId),
+    )
+  )
+    throw httpError(409, "This movie is already in this season.");
+  if ((existing.results || []).filter((movie) => movie.undrafted).length >= 50)
+    throw httpError(400, "This season already has 50 undrafted movies.");
+  const id = `${year}-undrafted-${crypto.randomUUID()}`;
+  const added = await env.DB.prepare(
+    "INSERT INTO fantasy_office_movies (id, year, manager_name, draft_number, title, active, undrafted, non_theatrical, tmdb_id, movie_identity_json) SELECT ?, ?, '', ?, ?, 1, 1, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM fantasy_office_movies WHERE year = ? AND (lower(trim(title)) = lower(?) OR tmdb_id = ?)) AND (SELECT count(*) FROM fantasy_office_movies WHERE year = ? AND undrafted = 1) < 50",
+  )
+    .bind(
+      id,
+      year,
+      id,
+      title,
+      body.nonTheatrical === true ? 1 : 0,
+      identity?.tmdbId ?? null,
+      JSON.stringify(identity || {}),
+      year,
+      title,
+      identity?.tmdbId ?? null,
+      year,
+    )
+    .run();
+  if (added.meta.changes !== 1)
+    throw httpError(
+      409,
+      "This movie already exists or the undrafted list is full.",
+    );
+  await writeAudit(env, year, managerId, "add_undrafted_movie", {
+    movieId: id,
+    title,
+  });
+  return { id };
+}
+
 async function updateMovie(env, year, movieId, body, managerId) {
   const existing = await env.DB.prepare(
     "SELECT * FROM fantasy_office_movies WHERE id = ? AND year = ?",
@@ -1000,7 +1119,7 @@ async function updateMovie(env, year, movieId, body, managerId) {
   if (!existing) throw httpError(404, "Movie was not found.");
   const next = {
     active:
-      existing.substitute && year >= 2026
+      existing.undrafted || (existing.substitute && year >= 2026)
         ? existing.active
         : body.active === undefined
           ? existing.active

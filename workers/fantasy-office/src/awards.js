@@ -25,7 +25,7 @@ function points(value) {
     fail(400, "Points must be a nonnegative number.");
   return number;
 }
-export async function readAwards(env, year) {
+export async function readAwards(env, year, { undrafted = false } = {}) {
   const [types, rules, entries, categoryQuery, eventQuery] = await Promise.all([
     env.DB.prepare(
       "SELECT id, name FROM fantasy_office_award_types ORDER BY name, id",
@@ -36,9 +36,9 @@ export async function readAwards(env, year) {
       .bind(year)
       .all(),
     env.DB.prepare(
-      "SELECT id, movie_id AS movieId, award_id AS awardId, category_id AS categoryId, category, nominee, winner FROM fantasy_office_award_entries WHERE year = ? ORDER BY created_at, id",
+      "SELECT e.id, e.movie_id AS movieId, e.award_id AS awardId, e.category_id AS categoryId, e.category, e.nominee, e.winner FROM fantasy_office_award_entries e JOIN fantasy_office_movies m ON m.id = e.movie_id AND m.year = e.year WHERE e.year = ? AND m.undrafted = ? ORDER BY e.created_at, e.id",
     )
-      .bind(year)
+      .bind(year, undrafted ? 1 : 0)
       .all(),
     env.DB.prepare(
       "SELECT c.id, c.award_id AS awardId, c.name, r.point_class AS pointClass, r.nomination_points AS nominationPoints, r.winner_points AS winnerPoints FROM fantasy_office_award_categories c JOIN fantasy_office_award_category_rules r ON r.category_id = c.id WHERE r.year = ? ORDER BY c.name, c.id",
@@ -59,6 +59,7 @@ export async function readAwards(env, year) {
     ...(rules.results || []).find((rule) => rule.awardId === type.id),
   }));
   return {
+    scope: undrafted ? "undrafted" : "drafted",
     catalog,
     events: (eventQuery.results || []).map((event) => ({
       ...event,
@@ -94,8 +95,25 @@ export async function saveAward(
     .bind(year)
     .first();
   if (!season) fail(404, "Season was not found.");
-  if (["complete", "frozen"].includes(season.status))
-    fail(409, "This season is locked.");
+  if (["complete", "frozen"].includes(season.status)) {
+    if (resource !== "award-entries") fail(409, "This season is locked.");
+    if (id) {
+      const existing = await env.DB.prepare(
+        "SELECT m.undrafted FROM fantasy_office_award_entries e JOIN fantasy_office_movies m ON m.id = e.movie_id WHERE e.id = ? AND e.year = ?",
+      )
+        .bind(id, year)
+        .first();
+      if (!existing?.undrafted) fail(409, "This season is locked.");
+    }
+    if (!remove) {
+      const movie = await env.DB.prepare(
+        "SELECT undrafted FROM fantasy_office_movies WHERE id = ? AND year = ?",
+      )
+        .bind(String(body?.movieId || ""), year)
+        .first();
+      if (!movie?.undrafted) fail(409, "This season is locked.");
+    }
+  }
   if (resource === "award-events")
     return saveAnnouncement(env, year, id, body, actor);
   if (resource === "award-categories") {
@@ -240,7 +258,7 @@ export async function saveAward(
         .bind(movieId, year)
         .first())
     )
-      fail(400, "Select a drafted movie from this season.");
+      fail(400, "Select a movie from this season.");
     if (
       !(await env.DB.prepare(
         "SELECT award_id FROM fantasy_office_award_rules WHERE year = ? AND award_id = ?",

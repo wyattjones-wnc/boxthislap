@@ -64,7 +64,12 @@ export default {
         const year = parseYear(yearValue);
         if (resource === "awards" && request.method === "GET") {
           return json(
-            { ok: true, ...(await readAwards(env, year)) },
+            {
+              ok: true,
+              ...(await readAwards(env, year, {
+                undrafted: url.searchParams.get("undrafted") === "1",
+              })),
+            },
             200,
             cors,
           );
@@ -293,7 +298,7 @@ async function readSeason(env, year, options = {}) {
     )
       .bind(year, options.comparisons ? 1 : 0)
       .all(),
-    readAwards(env, year),
+    readAwards(env, year, { undrafted: Boolean(options.comparisons) }),
   ]);
 
   const metricsByMovie = new Map();

@@ -688,3 +688,99 @@ test("announcement dates are season scoped, audited, editable, and reject duplic
       .get().count >= 2,
   );
 });
+
+test("undrafted nominations, winners, edits and deletion remain isolated even in locked seasons", async (t) => {
+  const { request, sqlite } = await setup(t);
+  sqlite.exec(
+    "INSERT INTO fantasy_office_movies (id,year,manager_name,draft_number,title,undrafted) VALUES ('comparison',2026,'','comparison','Comparison Film',1)",
+  );
+  const award = await request("admin/seasons/2026/award-types", "POST", {
+    name: "Comparison Award",
+    nominationPoints: 5,
+    winnerPoints: 25,
+  });
+  const official = await request("admin/seasons/2026/award-entries", "POST", {
+    movieId: "movie-1",
+    awardId: award.id,
+    category: "Official",
+    nominee: "",
+    winner: false,
+  });
+  const before = await request("seasons/2026");
+  const body = {
+    movieId: "comparison",
+    awardId: award.id,
+    category: "Picture",
+    nominee: "",
+    winner: false,
+  };
+  await request(
+    "admin/seasons/2026/award-entries",
+    "POST",
+    body,
+    "invalid",
+    401,
+  );
+  const entry = await request("admin/seasons/2026/award-entries", "POST", body);
+  assert.deepEqual(
+    (await request("seasons/2026/awards")).entries.map((e) => e.id),
+    [official.id],
+  );
+  assert.deepEqual(
+    (await request("seasons/2026/awards?undrafted=1")).entries.map((e) => e.id),
+    [entry.id],
+  );
+  assert.equal(
+    (await request("seasons/2026/undrafted-movies")).movies[0].score
+      .awardPoints,
+    5,
+  );
+  assert.deepEqual((await request("seasons/2026")).standings, before.standings);
+  sqlite.exec(
+    "UPDATE fantasy_office_seasons SET status = 'complete' WHERE year = 2026",
+  );
+  await request(`admin/seasons/2026/award-entries/${entry.id}`, "PUT", {
+    ...body,
+    winner: true,
+  });
+  assert.equal(
+    (await request("seasons/2026/undrafted-movies")).movies[0].score
+      .awardPoints,
+    25,
+  );
+  await request(
+    `admin/seasons/2026/award-entries/${entry.id}`,
+    "PUT",
+    { ...body, movieId: "movie-1" },
+    "admin",
+    409,
+  );
+  await request(
+    `admin/seasons/2026/award-entries/${official.id}`,
+    "PUT",
+    body,
+    "admin",
+    409,
+  );
+  await request(
+    `admin/seasons/2026/award-entries/${official.id}`,
+    "DELETE",
+    undefined,
+    "admin",
+    409,
+  );
+  await request(
+    `admin/seasons/2026/award-types/${award.id}`,
+    "PUT",
+    { name: "Changed", nominationPoints: 1, winnerPoints: 2 },
+    "admin",
+    409,
+  );
+  await request(`admin/seasons/2026/award-entries/${entry.id}`, "DELETE");
+  assert.equal(
+    (await request("seasons/2026/undrafted-movies")).movies[0].score
+      .awardPoints,
+    0,
+  );
+  assert.deepEqual((await request("seasons/2026")).standings, before.standings);
+});

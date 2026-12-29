@@ -301,6 +301,7 @@ export function FantasyOfficeMovies({
   const admin = Boolean(session?.isAdmin || session?.manager?.isAdmin);
   const [simplified, setSimplified] = useState(false);
   const [undrafted, setUndrafted] = useState(false);
+  const [awardsOpen, setAwardsOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [selectedMovie, setSelectedMovie] = useState<MovieIdentity | null>(
     null,
@@ -425,6 +426,19 @@ export function FantasyOfficeMovies({
                 simplified={simplified}
                 undrafted
               />
+              <details
+                onToggle={(event) => setAwardsOpen(event.currentTarget.open)}
+              >
+                <summary>Awards</summary>
+                {awardsOpen && (
+                  <FantasyOfficeAwards
+                    year={year}
+                    movies={query.data?.movies || []}
+                    canEdit={admin}
+                    undrafted
+                  />
+                )}
+              </details>
               {admin &&
                 query.data?.movies.map((movie) => {
                   const diagnostic = movieDiagnostic(movie);

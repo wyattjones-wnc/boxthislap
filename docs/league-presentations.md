@@ -8,6 +8,14 @@ Present opens the direct file in a new browser context. Mobile operating systems
 
 `GET /api/site-features?channel=dev|main` returns the publication flag and links only when published. `GET` and `PUT /api/admin/site-features?channel=dev|main` require a verified access token and the existing authoritative administrator check against the manager catalog. PUT accepts `leaguePresentationsPublic`, a `presentations` map keyed by `fantasy-critic-2026`/`fantasy-office-2026`, and `expectedRevision`. HTTPS credentials, non-file links, unsupported IDs and invalid flags are rejected. Conditional revision writes reject stale saves. Private and public query caches are separate; service failures hide public controls. Account Settings is admin-only in the UI and the server independently rejects non-admin writes/reads.
 
+## Present works on dev but not main
+
+Open **Account Settings → League presentations on the main site** as an administrator. Enter and save each finished deck's direct HTTPS file URL. Administrators can then open Present with public access off. Enable **Show Present buttons to everyone** and save when the decks are ready for visitors. Publishing or merging dev does not configure main's presentation links or enable its publication flag.
+
+A disabled Present button means the administrator's settings request is still loading, failed, or returned no valid file URL for that league. Check Account Settings for the actual error or missing URL. For visitors, unpublished or unavailable presentations are hidden.
+
+The public settings response deliberately omits unpublished links: `leaguePresentationsPublic: false` with `presentations: {}` confirms publication is off, but does not establish whether an administrator has saved private links. Inspect the authenticated Account Settings view to distinguish these cases. Avoid copying dev settings automatically, since that could publish unfinished decks.
+
 ## Rollout
 
 The prepared `0020_site_features.sql` migration creates one empty table and its primary key. It does not scan or update existing tables, seed URLs, or enable publication. The manual Rankings deployment workflow has a dedicated `apply_site_features` option that executes only this idempotent SQL when `apply_migrations=false`.

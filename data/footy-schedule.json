@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-28T20:53:52.896Z",
+  "generatedAt": "2026-12-29T18:08:45.409Z",
   "schemaVersion": 4,
   "source": "football-data.org + TheSportsDB + Arsenal.com + U.S. Soccer + UEFA.com + iCalendar",
   "updateTracker": {
-    "generatedAt": "2026-12-28T20:53:52.896Z",
-    "attemptedAt": "2026-12-28T20:53:52.896Z",
-    "updatedAt": "2026-12-28T20:53:52.896Z",
-    "oldestTeamUpdatedAt": "2026-12-28T20:53:52.896Z",
+    "generatedAt": "2026-12-29T18:08:45.409Z",
+    "attemptedAt": "2026-12-29T18:08:45.409Z",
+    "updatedAt": "2026-12-29T18:08:45.409Z",
+    "oldestTeamUpdatedAt": "2026-12-29T18:08:45.409Z",
     "competitionCount": 9,
     "competitionFixtureCount": 1873,
     "teamCount": 7,
@@ -44,14 +44,14 @@
     "sync": {
       "status": "synced",
       "rows": 324,
-      "syncedAt": "2026-12-28T20:53:52.896Z",
+      "syncedAt": "2026-12-29T18:08:45.409Z",
       "appended": 0,
       "updated": 324
     }
   },
   "competitionSchedules": [
     {
-      "attemptedAt": "2026-12-28T20:59:25.487Z",
+      "attemptedAt": "2026-12-29T18:14:18.011Z",
       "competition": {
         "code": "PL",
         "followedTeamNames": [
@@ -16737,15 +16737,15 @@
       "notes": [
         "Loaded the full Premier League 2026 schedule (380 matches)."
       ],
-      "previousUpdatedAt": "2026-12-27T16:59:53.505Z",
+      "previousUpdatedAt": "2026-12-28T20:53:52.896Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-28T20:53:52.896Z"
+      "updatedAt": "2026-12-29T18:08:45.409Z"
     },
     {
-      "attemptedAt": "2026-12-28T20:59:57.152Z",
+      "attemptedAt": "2026-12-29T18:14:49.676Z",
       "competition": {
         "category": "",
         "code": "ELC",
@@ -17532,15 +17532,15 @@
       "notes": [
         "Loaded all 15 currently published EFL Cup matches from TheSportsDB."
       ],
-      "previousUpdatedAt": "2026-12-27T16:59:53.505Z",
+      "previousUpdatedAt": "2026-12-28T20:53:52.896Z",
       "sources": [
         "TheSportsDB"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-28T20:53:52.896Z"
+      "updatedAt": "2026-12-29T18:08:45.409Z"
     },
     {
-      "attemptedAt": "2026-12-28T20:59:38.080Z",
+      "attemptedAt": "2026-12-29T18:14:30.802Z",
       "competition": {
         "code": "CL",
         "followedTeamNames": [
@@ -24409,15 +24409,15 @@
       "notes": [
         "Loaded the full UEFA Champions League 2026 schedule (144 matches)."
       ],
-      "previousUpdatedAt": "2026-12-27T16:59:53.505Z",
+      "previousUpdatedAt": "2026-12-28T20:53:52.896Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-28T20:53:52.896Z"
+      "updatedAt": "2026-12-29T18:08:45.409Z"
     },
     {
-      "attemptedAt": "2026-12-28T20:59:45.027Z",
+      "attemptedAt": "2026-12-29T18:14:37.601Z",
       "competition": {
         "code": "PD",
         "followedTeamNames": [
@@ -33785,10 +33785,160 @@
           "awayTeamId": "team:rc-celta-de-vigo"
         },
         {
+          "away": "RCD Espanyol de Barcelona",
+          "awayBadge": "https://crests.football-data.org/80.png",
+          "awayProviderTeamId": "80",
+          "date": "2027-01-15",
+          "home": "Levante UD",
+          "homeBadge": "https://crests.football-data.org/88.png",
+          "homeProviderTeamId": "88",
+          "id": "564822",
+          "isCompetitionFixture": true,
+          "leagueId": "2014",
+          "league": "Primera Division",
+          "round": "20",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "564822"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "20:00:00",
+          "timestamp": "2027-01-15T20:00:00Z",
+          "venue": "",
+          "matchId": "footy_comp_football_data_org_564822",
+          "followedTeamNames": [
+            "Barcelona"
+          ],
+          "isHome": false,
+          "opponent": "Levante UD",
+          "priority": "2",
+          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
+          "teamId": "2",
+          "teamName": "Barcelona",
+          "homeTeamId": "team:levante-ud",
+          "awayTeamId": "team:rcd-espanyol-de-barcelona"
+        },
+        {
+          "away": "Deportivo Alavés",
+          "awayBadge": "https://crests.football-data.org/263.png",
+          "awayProviderTeamId": "263",
+          "date": "2027-01-16",
+          "home": "Villarreal CF",
+          "homeBadge": "https://crests.football-data.org/94.png",
+          "homeProviderTeamId": "94",
+          "id": "564820",
+          "isCompetitionFixture": true,
+          "leagueId": "2014",
+          "league": "Primera Division",
+          "round": "20",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "564820"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "13:00:00",
+          "timestamp": "2027-01-16T13:00:00Z",
+          "venue": "",
+          "matchId": "footy_comp_football_data_org_564820",
+          "followedTeamNames": [],
+          "isHome": null,
+          "opponent": "",
+          "priority": "",
+          "teamBadge": "",
+          "teamId": "",
+          "teamName": "",
+          "homeTeamId": "team:villarreal-cf",
+          "awayTeamId": "team:deportivo-alaves"
+        },
+        {
+          "away": "Real Sociedad de Fútbol",
+          "awayBadge": "https://crests.football-data.org/92.png",
+          "awayProviderTeamId": "92",
+          "date": "2027-01-16",
+          "home": "Club Atlético de Madrid",
+          "homeBadge": "https://crests.football-data.org/78.png",
+          "homeProviderTeamId": "78",
+          "id": "564827",
+          "isCompetitionFixture": true,
+          "leagueId": "2014",
+          "league": "Primera Division",
+          "round": "20",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "564827"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "15:15:00",
+          "timestamp": "2027-01-16T15:15:00Z",
+          "venue": "",
+          "matchId": "footy_comp_football_data_org_564827",
+          "followedTeamNames": [],
+          "isHome": null,
+          "opponent": "",
+          "priority": "",
+          "teamBadge": "",
+          "teamId": "",
+          "teamName": "",
+          "homeTeamId": "team:club-atletico-de-madrid",
+          "awayTeamId": "team:real-sociedad-de-futbol"
+        },
+        {
+          "away": "RC Deportivo La Coruña",
+          "awayBadge": "https://crests.football-data.org/560.png",
+          "awayProviderTeamId": "560",
+          "date": "2027-01-16",
+          "home": "Real Betis Balompié",
+          "homeBadge": "https://crests.football-data.org/90.png",
+          "homeProviderTeamId": "90",
+          "id": "564826",
+          "isCompetitionFixture": true,
+          "leagueId": "2014",
+          "league": "Primera Division",
+          "round": "20",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "564826"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "17:30:00",
+          "timestamp": "2027-01-16T17:30:00Z",
+          "venue": "",
+          "matchId": "footy_comp_football_data_org_564826",
+          "followedTeamNames": [],
+          "isHome": null,
+          "opponent": "",
+          "priority": "",
+          "teamBadge": "",
+          "teamId": "",
+          "teamName": "",
+          "homeTeamId": "team:real-betis-balompie",
+          "awayTeamId": "team:rc-deportivo-la-coruna"
+        },
+        {
           "away": "Real Madrid CF",
           "awayBadge": "https://crests.football-data.org/86.png",
           "awayProviderTeamId": "86",
-          "date": "2027-01-17",
+          "date": "2027-01-16",
           "home": "Málaga CF",
           "homeBadge": "https://crests.football-data.org/84.png",
           "homeProviderTeamId": "84",
@@ -33805,10 +33955,10 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "SCHEDULED",
+          "status": "TIMED",
           "finalResult": null,
-          "time": "00:00:00",
-          "timestamp": "2027-01-17T00:00:00Z",
+          "time": "20:00:00",
+          "timestamp": "2027-01-16T20:00:00Z",
           "venue": "",
           "matchId": "footy_comp_football_data_org_564818",
           "followedTeamNames": [],
@@ -33820,6 +33970,43 @@
           "teamName": "",
           "homeTeamId": "team:malaga-cf",
           "awayTeamId": "team:real-madrid-cf"
+        },
+        {
+          "away": "Athletic Club",
+          "awayBadge": "https://crests.football-data.org/77.png",
+          "awayProviderTeamId": "77",
+          "date": "2027-01-17",
+          "home": "Getafe CF",
+          "homeBadge": "https://crests.football-data.org/82.png",
+          "homeProviderTeamId": "82",
+          "id": "564824",
+          "isCompetitionFixture": true,
+          "leagueId": "2014",
+          "league": "Primera Division",
+          "round": "20",
+          "season": "2026",
+          "source": "football-data.org",
+          "sourceIds": {
+            "football-data.org": "564824"
+          },
+          "sources": [
+            "football-data.org"
+          ],
+          "status": "TIMED",
+          "finalResult": null,
+          "time": "13:00:00",
+          "timestamp": "2027-01-17T13:00:00Z",
+          "venue": "",
+          "matchId": "footy_comp_football_data_org_564824",
+          "followedTeamNames": [],
+          "isHome": null,
+          "opponent": "",
+          "priority": "",
+          "teamBadge": "",
+          "teamId": "",
+          "teamName": "",
+          "homeTeamId": "team:getafe-cf",
+          "awayTeamId": "team:athletic-club"
         },
         {
           "away": "Elche CF",
@@ -33843,10 +34030,10 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "SCHEDULED",
+          "status": "TIMED",
           "finalResult": null,
-          "time": "00:00:00",
-          "timestamp": "2027-01-17T00:00:00Z",
+          "time": "15:15:00",
+          "timestamp": "2027-01-17T15:15:00Z",
           "venue": "",
           "matchId": "footy_e914faac49f7",
           "followedTeamNames": [
@@ -33860,193 +34047,6 @@
           "teamName": "Barcelona",
           "homeTeamId": "2",
           "awayTeamId": "team:elche-cf"
-        },
-        {
-          "away": "Deportivo Alavés",
-          "awayBadge": "https://crests.football-data.org/263.png",
-          "awayProviderTeamId": "263",
-          "date": "2027-01-17",
-          "home": "Villarreal CF",
-          "homeBadge": "https://crests.football-data.org/94.png",
-          "homeProviderTeamId": "94",
-          "id": "564820",
-          "isCompetitionFixture": true,
-          "leagueId": "2014",
-          "league": "Primera Division",
-          "round": "20",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "564820"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "SCHEDULED",
-          "finalResult": null,
-          "time": "00:00:00",
-          "timestamp": "2027-01-17T00:00:00Z",
-          "venue": "",
-          "matchId": "footy_comp_football_data_org_564820",
-          "followedTeamNames": [],
-          "isHome": null,
-          "opponent": "",
-          "priority": "",
-          "teamBadge": "",
-          "teamId": "",
-          "teamName": "",
-          "homeTeamId": "team:villarreal-cf",
-          "awayTeamId": "team:deportivo-alaves"
-        },
-        {
-          "away": "CA Osasuna",
-          "awayBadge": "https://crests.football-data.org/79.png",
-          "awayProviderTeamId": "79",
-          "date": "2027-01-17",
-          "home": "Real Racing Club de Santander",
-          "homeBadge": "https://crests.football-data.org/5335.png",
-          "homeProviderTeamId": "5335",
-          "id": "564821",
-          "isCompetitionFixture": true,
-          "leagueId": "2014",
-          "league": "Primera Division",
-          "round": "20",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "564821"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "SCHEDULED",
-          "finalResult": null,
-          "time": "00:00:00",
-          "timestamp": "2027-01-17T00:00:00Z",
-          "venue": "",
-          "matchId": "footy_comp_football_data_org_564821",
-          "followedTeamNames": [],
-          "isHome": null,
-          "opponent": "",
-          "priority": "",
-          "teamBadge": "",
-          "teamId": "",
-          "teamName": "",
-          "homeTeamId": "team:real-racing-club-de-santander",
-          "awayTeamId": "team:ca-osasuna"
-        },
-        {
-          "away": "RCD Espanyol de Barcelona",
-          "awayBadge": "https://crests.football-data.org/80.png",
-          "awayProviderTeamId": "80",
-          "date": "2027-01-17",
-          "home": "Levante UD",
-          "homeBadge": "https://crests.football-data.org/88.png",
-          "homeProviderTeamId": "88",
-          "id": "564822",
-          "isCompetitionFixture": true,
-          "leagueId": "2014",
-          "league": "Primera Division",
-          "round": "20",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "564822"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "SCHEDULED",
-          "finalResult": null,
-          "time": "00:00:00",
-          "timestamp": "2027-01-17T00:00:00Z",
-          "venue": "",
-          "matchId": "footy_comp_football_data_org_564822",
-          "followedTeamNames": [
-            "Barcelona"
-          ],
-          "isHome": false,
-          "opponent": "Levante UD",
-          "priority": "2",
-          "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
-          "teamId": "2",
-          "teamName": "Barcelona",
-          "homeTeamId": "team:levante-ud",
-          "awayTeamId": "team:rcd-espanyol-de-barcelona"
-        },
-        {
-          "away": "Valencia CF",
-          "awayBadge": "https://crests.football-data.org/95.png",
-          "awayProviderTeamId": "95",
-          "date": "2027-01-17",
-          "home": "RC Celta de Vigo",
-          "homeBadge": "https://crests.football-data.org/558.png",
-          "homeProviderTeamId": "558",
-          "id": "564823",
-          "isCompetitionFixture": true,
-          "leagueId": "2014",
-          "league": "Primera Division",
-          "round": "20",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "564823"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "SCHEDULED",
-          "finalResult": null,
-          "time": "00:00:00",
-          "timestamp": "2027-01-17T00:00:00Z",
-          "venue": "",
-          "matchId": "footy_comp_football_data_org_564823",
-          "followedTeamNames": [],
-          "isHome": null,
-          "opponent": "",
-          "priority": "",
-          "teamBadge": "",
-          "teamId": "",
-          "teamName": "",
-          "homeTeamId": "team:rc-celta-de-vigo",
-          "awayTeamId": "team:valencia-cf"
-        },
-        {
-          "away": "Athletic Club",
-          "awayBadge": "https://crests.football-data.org/77.png",
-          "awayProviderTeamId": "77",
-          "date": "2027-01-17",
-          "home": "Getafe CF",
-          "homeBadge": "https://crests.football-data.org/82.png",
-          "homeProviderTeamId": "82",
-          "id": "564824",
-          "isCompetitionFixture": true,
-          "leagueId": "2014",
-          "league": "Primera Division",
-          "round": "20",
-          "season": "2026",
-          "source": "football-data.org",
-          "sourceIds": {
-            "football-data.org": "564824"
-          },
-          "sources": [
-            "football-data.org"
-          ],
-          "status": "SCHEDULED",
-          "finalResult": null,
-          "time": "00:00:00",
-          "timestamp": "2027-01-17T00:00:00Z",
-          "venue": "",
-          "matchId": "footy_comp_football_data_org_564824",
-          "followedTeamNames": [],
-          "isHome": null,
-          "opponent": "",
-          "priority": "",
-          "teamBadge": "",
-          "teamId": "",
-          "teamName": "",
-          "homeTeamId": "team:getafe-cf",
-          "awayTeamId": "team:athletic-club"
         },
         {
           "away": "Sevilla FC",
@@ -34069,10 +34069,10 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "SCHEDULED",
+          "status": "TIMED",
           "finalResult": null,
-          "time": "00:00:00",
-          "timestamp": "2027-01-17T00:00:00Z",
+          "time": "17:30:00",
+          "timestamp": "2027-01-17T17:30:00Z",
           "venue": "",
           "matchId": "footy_comp_football_data_org_564825",
           "followedTeamNames": [],
@@ -34086,14 +34086,14 @@
           "awayTeamId": "team:sevilla-fc"
         },
         {
-          "away": "RC Deportivo La Coruña",
-          "awayBadge": "https://crests.football-data.org/560.png",
-          "awayProviderTeamId": "560",
+          "away": "Valencia CF",
+          "awayBadge": "https://crests.football-data.org/95.png",
+          "awayProviderTeamId": "95",
           "date": "2027-01-17",
-          "home": "Real Betis Balompié",
-          "homeBadge": "https://crests.football-data.org/90.png",
-          "homeProviderTeamId": "90",
-          "id": "564826",
+          "home": "RC Celta de Vigo",
+          "homeBadge": "https://crests.football-data.org/558.png",
+          "homeProviderTeamId": "558",
+          "id": "564823",
           "isCompetitionFixture": true,
           "leagueId": "2014",
           "league": "Primera Division",
@@ -34101,17 +34101,17 @@
           "season": "2026",
           "source": "football-data.org",
           "sourceIds": {
-            "football-data.org": "564826"
+            "football-data.org": "564823"
           },
           "sources": [
             "football-data.org"
           ],
-          "status": "SCHEDULED",
+          "status": "TIMED",
           "finalResult": null,
-          "time": "00:00:00",
-          "timestamp": "2027-01-17T00:00:00Z",
+          "time": "20:00:00",
+          "timestamp": "2027-01-17T20:00:00Z",
           "venue": "",
-          "matchId": "footy_comp_football_data_org_564826",
+          "matchId": "footy_comp_football_data_org_564823",
           "followedTeamNames": [],
           "isHome": null,
           "opponent": "",
@@ -34119,18 +34119,18 @@
           "teamBadge": "",
           "teamId": "",
           "teamName": "",
-          "homeTeamId": "team:real-betis-balompie",
-          "awayTeamId": "team:rc-deportivo-la-coruna"
+          "homeTeamId": "team:rc-celta-de-vigo",
+          "awayTeamId": "team:valencia-cf"
         },
         {
-          "away": "Real Sociedad de Fútbol",
-          "awayBadge": "https://crests.football-data.org/92.png",
-          "awayProviderTeamId": "92",
-          "date": "2027-01-17",
-          "home": "Club Atlético de Madrid",
-          "homeBadge": "https://crests.football-data.org/78.png",
-          "homeProviderTeamId": "78",
-          "id": "564827",
+          "away": "CA Osasuna",
+          "awayBadge": "https://crests.football-data.org/79.png",
+          "awayProviderTeamId": "79",
+          "date": "2027-01-18",
+          "home": "Real Racing Club de Santander",
+          "homeBadge": "https://crests.football-data.org/5335.png",
+          "homeProviderTeamId": "5335",
+          "id": "564821",
           "isCompetitionFixture": true,
           "leagueId": "2014",
           "league": "Primera Division",
@@ -34138,17 +34138,17 @@
           "season": "2026",
           "source": "football-data.org",
           "sourceIds": {
-            "football-data.org": "564827"
+            "football-data.org": "564821"
           },
           "sources": [
             "football-data.org"
           ],
-          "status": "SCHEDULED",
+          "status": "TIMED",
           "finalResult": null,
-          "time": "00:00:00",
-          "timestamp": "2027-01-17T00:00:00Z",
+          "time": "20:00:00",
+          "timestamp": "2027-01-18T20:00:00Z",
           "venue": "",
-          "matchId": "footy_comp_football_data_org_564827",
+          "matchId": "footy_comp_football_data_org_564821",
           "followedTeamNames": [],
           "isHome": null,
           "opponent": "",
@@ -34156,8 +34156,8 @@
           "teamBadge": "",
           "teamId": "",
           "teamName": "",
-          "homeTeamId": "team:club-atletico-de-madrid",
-          "awayTeamId": "team:real-sociedad-de-futbol"
+          "homeTeamId": "team:real-racing-club-de-santander",
+          "awayTeamId": "team:ca-osasuna"
         },
         {
           "away": "Real Betis Balompié",
@@ -40833,15 +40833,15 @@
       "notes": [
         "Loaded the full Primera Division 2026 schedule (380 matches)."
       ],
-      "previousUpdatedAt": "2026-12-27T16:59:53.505Z",
+      "previousUpdatedAt": "2026-12-28T20:53:52.896Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-28T20:53:52.896Z"
+      "updatedAt": "2026-12-29T18:08:45.409Z"
     },
     {
-      "attemptedAt": "2026-12-28T20:59:51.561Z",
+      "attemptedAt": "2026-12-29T18:14:44.571Z",
       "competition": {
         "code": "ELC",
         "followedTeamNames": [
@@ -51520,9 +51520,7 @@
           "season": "2026",
           "source": "football-data.org",
           "sourceIds": {
-            "football-data.org": "561965",
-            "iCalendar": "6a3d100c54aa884dc434f532",
-            "TheSportsDB": "2501464"
+            "football-data.org": "561965"
           },
           "sources": [
             "football-data.org"
@@ -51535,7 +51533,7 @@
           "time": "15:00:00",
           "timestamp": "2026-11-28T15:00:00Z",
           "venue": "",
-          "matchId": "footy_3004a9b6303f",
+          "matchId": "footy_comp_football_data_org_561965",
           "followedTeamNames": [
             "Wrexham"
           ],
@@ -55014,7 +55012,7 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "SCHEDULED",
+          "status": "IN_PLAY",
           "finalResult": null,
           "time": "18:00:00",
           "timestamp": "2026-12-29T18:00:00Z",
@@ -65277,15 +65275,15 @@
       "notes": [
         "Loaded the full Championship 2026 schedule (552 matches)."
       ],
-      "previousUpdatedAt": "2026-12-27T16:59:53.505Z",
+      "previousUpdatedAt": "2026-12-28T20:53:52.896Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-28T20:53:52.896Z"
+      "updatedAt": "2026-12-29T18:08:45.409Z"
     },
     {
-      "attemptedAt": "2026-12-28T21:00:03.563Z",
+      "attemptedAt": "2026-12-29T18:14:56.114Z",
       "competition": {
         "category": "",
         "code": "SDE",
@@ -65390,15 +65388,15 @@
       "notes": [
         "Loaded all 2 currently published Supercopa de España matches from TheSportsDB."
       ],
-      "previousUpdatedAt": "2026-12-27T16:59:53.505Z",
+      "previousUpdatedAt": "2026-12-28T20:53:52.896Z",
       "sources": [
         "TheSportsDB"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-28T20:53:52.896Z"
+      "updatedAt": "2026-12-29T18:08:45.409Z"
     },
     {
-      "attemptedAt": "2026-12-28T21:00:03.565Z",
+      "attemptedAt": "2026-12-29T18:14:56.115Z",
       "competition": {
         "category": "international",
         "code": "INT-FRIENDLY",
@@ -65863,16 +65861,16 @@
       "notes": [
         "Preserved 10 USMNT and USWNT international friendlies."
       ],
-      "previousUpdatedAt": "2026-12-27T16:59:53.505Z",
+      "previousUpdatedAt": "2026-12-28T20:53:52.896Z",
       "sources": [
         "TheSportsDB",
         "U.S. Soccer"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-28T20:53:52.896Z"
+      "updatedAt": "2026-12-29T18:08:45.409Z"
     },
     {
-      "attemptedAt": "2026-12-28T21:00:03.565Z",
+      "attemptedAt": "2026-12-29T18:14:56.116Z",
       "competition": {
         "category": "international",
         "code": "UNL",
@@ -72012,15 +72010,15 @@
       "notes": [
         "Loaded all 180 published UEFA Nations League matches from UEFA.com."
       ],
-      "previousUpdatedAt": "2026-12-27T16:59:53.505Z",
+      "previousUpdatedAt": "2026-12-28T20:53:52.896Z",
       "sources": [
         "UEFA.com"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-28T20:53:52.896Z"
+      "updatedAt": "2026-12-29T18:08:45.409Z"
     },
     {
-      "attemptedAt": "2026-12-28T21:00:23.179Z",
+      "attemptedAt": "2026-12-29T18:15:15.718Z",
       "competition": {
         "code": "MLS",
         "followedTeamNames": [
@@ -79447,12 +79445,12 @@
       "notes": [
         "Loaded the full available MLS schedule (210 matches)."
       ],
-      "previousUpdatedAt": "2026-12-27T16:59:53.505Z",
+      "previousUpdatedAt": "2026-12-28T20:53:52.896Z",
       "sources": [
         "iCalendar"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-28T20:53:52.896Z"
+      "updatedAt": "2026-12-29T18:08:45.409Z"
     }
   ],
   "teamCatalog": [
@@ -84071,9 +84069,9 @@
   ],
   "teamSchedules": [
     {
-      "attemptedAt": "2026-12-28T20:53:52.896Z",
-      "updatedAt": "2026-12-28T20:53:52.896Z",
-      "previousUpdatedAt": "2026-12-27T16:59:53.505Z",
+      "attemptedAt": "2026-12-29T18:08:45.409Z",
+      "updatedAt": "2026-12-29T18:08:45.409Z",
+      "previousUpdatedAt": "2026-12-28T20:53:52.896Z",
       "status": "updated",
       "team": {
         "badge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
@@ -86481,19 +86479,19 @@
         }
       ],
       "notes": [
-        "Loaded 30 all-status matches from 2026-11-28 through 2027-12-28.",
+        "Loaded 30 all-status matches from 2026-11-29 through 2027-12-29.",
         "Running competitions: Premier League (PL), Football League Cup (FLC), UEFA Champions League (CL).",
         "Loaded 1 TheSportsDB team-upcoming matches and 0 league-season matches.",
         "Loaded 31 Arsenal.com fixtures from monthly GraphQL windows.",
-        "Loaded 26 iCalendar fixtures from 2026-07-01 through 2027-12-28.",
+        "Loaded 26 iCalendar fixtures from 2026-07-01 through 2027-12-29.",
         "Preserved 23 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-28T20:53:52.896Z",
-      "updatedAt": "2026-12-28T20:53:52.896Z",
-      "previousUpdatedAt": "2026-12-27T16:59:53.505Z",
+      "attemptedAt": "2026-12-29T18:08:45.409Z",
+      "updatedAt": "2026-12-29T18:08:45.409Z",
+      "previousUpdatedAt": "2026-12-28T20:53:52.896Z",
       "status": "updated",
       "team": {
         "badge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
@@ -88009,12 +88007,12 @@
             "iCalendar"
           ],
           "sourceDetail": "calendar-feed",
-          "status": "SCHEDULED",
+          "status": "TIMED",
           "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
           "teamId": "2",
           "teamName": "Barcelona",
-          "time": "00:00:00",
-          "timestamp": "2027-01-17T00:00:00Z",
+          "time": "15:15:00",
+          "timestamp": "2027-01-17T15:15:00Z",
           "venue": "Barcelona, Barcelona",
           "awayProviderTeamId": "285",
           "homeProviderTeamId": "81",
@@ -88859,18 +88857,18 @@
         }
       ],
       "notes": [
-        "Loaded 28 all-status matches from 2026-11-28 through 2027-12-28.",
+        "Loaded 28 all-status matches from 2026-11-29 through 2027-12-29.",
         "Running competitions: Primera Division (PD), UEFA Champions League (CL).",
         "Loaded 1 TheSportsDB team-upcoming matches and 1 league-season matches.",
-        "Loaded 26 iCalendar fixtures from 2026-07-01 through 2027-12-28.",
+        "Loaded 26 iCalendar fixtures from 2026-07-01 through 2027-12-29.",
         "Preserved 24 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-28T20:53:52.896Z",
-      "updatedAt": "2026-12-28T20:53:52.896Z",
-      "previousUpdatedAt": "2026-12-27T16:59:53.505Z",
+      "attemptedAt": "2026-12-29T18:08:45.409Z",
+      "updatedAt": "2026-12-29T18:08:45.409Z",
+      "previousUpdatedAt": "2026-12-28T20:53:52.896Z",
       "status": "updated",
       "team": {
         "badge": "https://r2.thesportsdb.com/images/media/team/badge/ezpymt1675092551.png",
@@ -90096,7 +90094,7 @@
             "iCalendar"
           ],
           "sourceDetail": "team-upcoming",
-          "status": "SCHEDULED",
+          "status": "IN_PLAY",
           "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/ezpymt1675092551.png",
           "teamId": "3",
           "teamName": "Wrexham",
@@ -91030,18 +91028,18 @@
         }
       ],
       "notes": [
-        "Loaded 29 all-status matches from 2026-11-28 through 2027-12-28.",
+        "Loaded 28 all-status matches from 2026-11-29 through 2027-12-29.",
         "Running competitions: Championship (ELC), Football League Cup (FLC).",
         "Loaded 1 TheSportsDB team-upcoming matches and 0 league-season matches.",
-        "Loaded 26 iCalendar fixtures from 2026-07-01 through 2027-12-28.",
-        "Preserved 21 registered fixtures that were not returned by providers this run."
+        "Loaded 26 iCalendar fixtures from 2026-07-01 through 2027-12-29.",
+        "Preserved 22 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-28T20:53:52.896Z",
-      "updatedAt": "2026-12-28T20:53:52.896Z",
-      "previousUpdatedAt": "2026-12-27T16:59:53.505Z",
+      "attemptedAt": "2026-12-29T18:08:45.409Z",
+      "updatedAt": "2026-12-29T18:08:45.409Z",
+      "previousUpdatedAt": "2026-12-28T20:53:52.896Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/usmnt.svg",
@@ -91326,9 +91324,9 @@
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-28T20:53:52.896Z",
-      "updatedAt": "2026-12-28T20:53:52.896Z",
-      "previousUpdatedAt": "2026-12-27T16:59:53.505Z",
+      "attemptedAt": "2026-12-29T18:08:45.409Z",
+      "updatedAt": "2026-12-29T18:08:45.409Z",
+      "previousUpdatedAt": "2026-12-28T20:53:52.896Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/uswnt.svg",
@@ -91904,9 +91902,9 @@
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-28T20:53:52.896Z",
-      "updatedAt": "2026-12-28T20:53:52.896Z",
-      "previousUpdatedAt": "2026-12-27T16:59:53.505Z",
+      "attemptedAt": "2026-12-29T18:08:45.409Z",
+      "updatedAt": "2026-12-29T18:08:45.409Z",
+      "previousUpdatedAt": "2026-12-28T20:53:52.896Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/charlotte-fc.svg",
@@ -93670,15 +93668,15 @@
       "notes": [
         "Skipped football-data.org; no provider team ID configured.",
         "Skipped TheSportsDB; no SportDB Team ID configured.",
-        "Loaded 14 iCalendar fixtures from 2026-01-01 through 2027-12-28.",
+        "Loaded 14 iCalendar fixtures from 2026-01-01 through 2027-12-29.",
         "Preserved 34 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-28T20:53:52.896Z",
-      "updatedAt": "2026-12-28T20:53:52.896Z",
-      "previousUpdatedAt": "2026-12-27T16:59:53.505Z",
+      "attemptedAt": "2026-12-29T18:08:45.409Z",
+      "updatedAt": "2026-12-29T18:08:45.409Z",
+      "previousUpdatedAt": "2026-12-28T20:53:52.896Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/inter-miami-cf.webp",
@@ -95258,7 +95256,7 @@
       "notes": [
         "Skipped football-data.org; no provider team ID configured.",
         "Skipped TheSportsDB; no SportDB Team ID configured.",
-        "Loaded 14 iCalendar fixtures from 2026-01-01 through 2027-12-28.",
+        "Loaded 14 iCalendar fixtures from 2026-01-01 through 2027-12-29.",
         "Preserved 28 registered fixtures that were not returned by providers this run."
       ],
       "errors": []

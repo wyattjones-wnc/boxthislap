@@ -1,3 +1,5 @@
+import { FantasyOfficeMovieFilters } from "./FantasyOfficeMovieFilters";
+import movieStyles from "./FantasyOffice2026Feature.module.css";
 import { FormulaOneDatasetResults } from "./FormulaOneDatasetResults";
 import { LeaguePresentButton } from "../presentations/LeaguePresentationControls";
 import exportStyles from "./FantasyOfficeExport.module.css";
@@ -6,7 +8,7 @@ import { FANTASY_CRITIC_LEAGUE_METADATA } from "../../../modules/siteConfig.js";
 import { FantasyOfficeExport } from "./FantasyOfficeExport";
 import { NotificationTestButton } from "../notifications/NotificationControls";
 import { FloatingField } from "../../components/FloatingField/FloatingField";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Bell, CalendarDays } from "lucide-react";
 
 const positions = [
@@ -845,6 +847,7 @@ export function FantasyOfficePage({
   mode: "draft" | "movies" | "results";
   year: 2025 | 2026;
 }) {
+  const [simplified, setSimplified] = useState(false);
   const singular =
     mode === "movies" ? "movie" : mode === "results" ? "result" : "draft";
   const className =
@@ -864,7 +867,16 @@ export function FantasyOfficePage({
         subtitle={`${year} ${mode[0].toUpperCase()}${mode.slice(1)}`}
       />
       {mode === "results" && <FantasyOfficeExport year={year} />}
-      <div className={className} id={`fantasy-office-${year}-${singular}-list`}>
+      {mode === "movies" && (
+        <FantasyOfficeMovieFilters
+          simplified={simplified}
+          onSimplifiedChange={setSimplified}
+        />
+      )}
+      <div
+        className={`${className} ${mode === "movies" && simplified ? movieStyles.simpleArchive : ""}`}
+        id={`fantasy-office-${year}-${singular}-list`}
+      >
         <article
           className={
             mode === "movies"

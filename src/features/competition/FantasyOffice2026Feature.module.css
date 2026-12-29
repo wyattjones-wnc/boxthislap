@@ -45,7 +45,57 @@
   opacity: 0.55;
 }
 .tableWrap {
+  min-width: 0;
   overflow-x: auto;
+}
+.movies {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.movieFilters {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.movieFilters > button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.movieFilters > div {
+  width: min(100%, 22rem);
+}
+.filterRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--surface-panel);
+}
+.filterRow input {
+  flex: 0 0 auto;
+}
+.simpleTable {
+  min-width: 560px;
+  table-layout: fixed;
+}
+.simpleTable th:first-child {
+  width: 30%;
+}
+.simpleTable th:nth-child(2) {
+  width: 25%;
+}
+.simpleTable td:first-child {
+  overflow-wrap: anywhere;
+}
+.simpleArchive th:last-child,
+.simpleArchive td:last-child {
+  display: none;
 }
 .table {
   border-collapse: collapse;

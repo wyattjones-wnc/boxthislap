@@ -315,7 +315,13 @@ describe("FantasyOffice2026Page", () => {
               manager: "Jonathan",
               movie: "Alpha",
               numberOneWeekends: 0,
-              score: { points: 10, provisional: false },
+              score: {
+                points: 10,
+                boxOfficePoints: 2,
+                criticalPoints: 7,
+                awardPoints: 1,
+                provisional: false,
+              },
               tomatometer: 60,
             },
             {
@@ -328,7 +334,13 @@ describe("FantasyOffice2026Page", () => {
               manager: "Wyatt",
               movie: "Zulu",
               numberOneWeekends: 1,
-              score: { points: 20, provisional: false },
+              score: {
+                points: 20,
+                boxOfficePoints: 15,
+                criticalPoints: 3,
+                awardPoints: 2,
+                provisional: false,
+              },
               tomatometer: 80,
             },
           ],
@@ -341,7 +353,9 @@ describe("FantasyOffice2026Page", () => {
     );
     render(
       <AppProviders>
-        <FantasyOffice2026Page mode="movies" />
+        <QueryClientProvider client={new QueryClient()}>
+          <FantasyOffice2026Page mode="movies" />
+        </QueryClientProvider>
       </AppProviders>,
     );
 
@@ -354,6 +368,33 @@ describe("FantasyOffice2026Page", () => {
     );
     const rows = within(table).getAllByRole("row").slice(1);
     expect(within(rows[0]).getByText("Zulu")).toBeTruthy();
+    expect(screen.getAllByRole("columnheader")).toHaveLength(8);
+    expect(screen.queryByRole("switch")).toBeNull();
+    const filters = screen.getByRole("button", { name: "Movie filters" });
+    await user.click(filters);
+    expect(filters.getAttribute("aria-expanded")).toBe("true");
+    await user.click(screen.getByRole("switch", { name: "Simplify columns" }));
+    expect(screen.getAllByRole("columnheader")).toHaveLength(5);
+    expect(
+      screen.queryByRole("button", { name: "Sort by Domestic" }),
+    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "Sort by Total" })).toBeNull();
+    expect(within(table).getAllByRole("row")[1].textContent).toContain(
+      "Jonathan",
+    );
+    expect(
+      within(within(table).getAllByRole("row")[1])
+        .getAllByRole("cell")
+        .slice(2)
+        .map((cell) => cell.textContent),
+    ).toEqual(["2", "7", "1"]);
+    await user.click(screen.getByRole("button", { name: "Sort by Critical" }));
+    expect(within(table).getAllByRole("row")[1].textContent).toContain("Zulu");
+    await user.click(filters);
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(screen.getAllByRole("columnheader")).toHaveLength(5);
+    await user.click(filters);
+    await user.click(screen.getByRole("switch", { name: "Simplify columns" }));
     expect(screen.getAllByRole("columnheader")).toHaveLength(8);
   });
 });

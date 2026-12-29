@@ -1,3 +1,4 @@
+import { FantasyOfficeMovieFilters } from "./FantasyOfficeMovieFilters";
 import { LeaguePresentButton } from "../presentations/LeaguePresentationControls";
 import { FantasyOfficeExport } from "./FantasyOfficeExport";
 import { FantasyOfficeAwards } from "./FantasyOfficeAwards";
@@ -284,17 +285,27 @@ function MoviesView({ movies }: { movies: FantasyOfficeMovie[] }) {
     | "letterboxdRating"
     | "tomatometer"
     | "awardPoints"
-    | "points";
+    | "points"
+    | "boxOfficePoints"
+    | "criticalPoints"
+    | "scoreAwardPoints";
   const [sort, setSort] = useState<{
     column: SortColumn;
     direction: "asc" | "desc";
   }>({ column: "movie", direction: "asc" });
+  const [simplified, setSimplified] = useState(false);
   const active = movies.filter((movie) => movie.active);
   if (!active.length)
     return <Loading text="No active Fantasy Office movies are available." />;
   const sorted = [...active].sort((left, right) => {
     const value = (movie: FantasyOfficeMovie) =>
-      sort.column === "points" ? movie.score.points : movie[sort.column];
+      sort.column === "points"
+        ? movie.score.points
+        : sort.column === "boxOfficePoints" || sort.column === "criticalPoints"
+          ? movie.score[sort.column]
+          : sort.column === "scoreAwardPoints"
+            ? movie.score.awardPoints
+            : movie[sort.column];
     const leftValue = value(left);
     const rightValue = value(right);
     if (leftValue == null) return rightValue == null ? 0 : 1;
@@ -331,52 +342,87 @@ function MoviesView({ movies }: { movies: FantasyOfficeMovie[] }) {
     </button>
   );
   return (
-    <div className={styles.tableWrap}>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th>{header("Movie", "movie")}</th>
-            <th>{header("Manager", "manager")}</th>
-            <th>{header("Domestic", "domesticGross")}</th>
-            <th>{header("#1", "numberOneWeekends")}</th>
-            <th>{header("Letterboxd", "letterboxdRating")}</th>
-            <th>{header("RT", "tomatometer")}</th>
-            <th>{header("Awards", "awardPoints")}</th>
-            <th>{header("Total", "points")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {sorted.map((movie) => (
-            <tr key={movie.id}>
-              <td>
-                <strong>{movie.movie}</strong>
-                <small>
-                  {movie.draftNumber}
-                  {movie.nonTheatrical ? " · Non-theatrical" : ""}
-                </small>
-              </td>
-              <td>
-                <ManagerChip name={movie.manager} />
-              </td>
-              <td>
-                {movie.nonTheatrical ? "N/A" : formatGross(movie.domesticGross)}
-              </td>
-              <td>
-                {movie.nonTheatrical
-                  ? "N/A"
-                  : (movie.numberOneWeekends ?? "N/A")}
-              </td>
-              <td>{movie.letterboxdRating?.toFixed(1) ?? "N/A"}</td>
-              <td>{movie.tomatometer ?? "N/A"}</td>
-              <td>{movie.awardPoints}</td>
-              <td>
-                <strong>{movie.score.points}</strong>
-                {movie.score.provisional ? <small>Provisional</small> : null}
-              </td>
+    <div className={styles.movies}>
+      <FantasyOfficeMovieFilters
+        simplified={simplified}
+        onSimplifiedChange={(value) => {
+          setSimplified(value);
+          setSort({ column: "movie", direction: "asc" });
+        }}
+      />
+      <div className={styles.tableWrap}>
+        <table
+          className={`${styles.table} ${simplified ? styles.simpleTable : ""}`}
+        >
+          <thead>
+            <tr>
+              <th>{header("Movie", "movie")}</th>
+              <th>{header("Manager", "manager")}</th>
+              {simplified ? (
+                <>
+                  <th>{header("Box Office", "boxOfficePoints")}</th>
+                  <th>{header("Critical", "criticalPoints")}</th>
+                  <th>{header("Awards", "scoreAwardPoints")}</th>
+                </>
+              ) : (
+                <>
+                  <th>{header("Domestic", "domesticGross")}</th>
+                  <th>{header("#1", "numberOneWeekends")}</th>
+                  <th>{header("Letterboxd", "letterboxdRating")}</th>
+                  <th>{header("RT", "tomatometer")}</th>
+                  <th>{header("Awards", "awardPoints")}</th>
+                  <th>{header("Total", "points")}</th>
+                </>
+              )}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {sorted.map((movie) => (
+              <tr key={movie.id}>
+                <td>
+                  <strong>{movie.movie}</strong>
+                  <small>
+                    {movie.draftNumber}
+                    {movie.nonTheatrical ? " · Non-theatrical" : ""}
+                  </small>
+                </td>
+                <td>
+                  <ManagerChip name={movie.manager} />
+                </td>
+                {simplified ? (
+                  <>
+                    <td>{movie.score.boxOfficePoints}</td>
+                    <td>{movie.score.criticalPoints}</td>
+                    <td>{movie.score.awardPoints}</td>
+                  </>
+                ) : (
+                  <>
+                    <td>
+                      {movie.nonTheatrical
+                        ? "N/A"
+                        : formatGross(movie.domesticGross)}
+                    </td>
+                    <td>
+                      {movie.nonTheatrical
+                        ? "N/A"
+                        : (movie.numberOneWeekends ?? "N/A")}
+                    </td>
+                    <td>{movie.letterboxdRating?.toFixed(1) ?? "N/A"}</td>
+                    <td>{movie.tomatometer ?? "N/A"}</td>
+                    <td>{movie.awardPoints}</td>
+                    <td>
+                      <strong>{movie.score.points}</strong>
+                      {movie.score.provisional ? (
+                        <small>Provisional</small>
+                      ) : null}
+                    </td>
+                  </>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

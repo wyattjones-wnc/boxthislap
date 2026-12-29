@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, it, vi } from "vitest";
 import { FantasyOfficeMovies } from "./FantasyOffice2026Feature";
+import ManageView from "./FantasyOfficeManage";
 const app = { session: null as null | { isAdmin: boolean }, isOnline: true };
 vi.mock("../../app/providers", () => ({ useAppState: () => app }));
 afterEach(() => {
@@ -12,16 +13,31 @@ afterEach(() => {
   app.session = null;
   delete window.boxThisLapGetManagerAccessToken;
 });
-function setup(year = 2026) {
+function setup(year = 2026, manage = false) {
   render(
     <QueryClientProvider
       client={
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <FantasyOfficeMovies year={year}>
-        <div data-testid="archive">Drafted archive</div>
-      </FantasyOfficeMovies>
+      {manage ? (
+        <ManageView
+          year={year}
+          data={{
+            ok: true,
+            movies: [],
+            draft: [],
+            standings: [],
+            generatedAt: "",
+            latestVerification: "",
+            provisional: false,
+          }}
+        />
+      ) : (
+        <FantasyOfficeMovies year={year}>
+          <div data-testid="archive">Drafted archive</div>
+        </FantasyOfficeMovies>
+      )}
     </QueryClientProvider>,
   );
 }
@@ -74,8 +90,7 @@ it("lets admins add a movie to the selected year's comparison list", async () =>
             },
       ),
     );
-  setup();
-  await user.click(screen.getByRole("button", { name: "Movie filters" }));
+  setup(2026, true);
   await user.click(screen.getByRole("switch", { name: "Undrafted movies" }));
   await screen.findByText("No undrafted movies have been added.");
   await user.type(screen.getByLabelText("Movie title"), "An Undrafted Movie");
@@ -113,4 +128,18 @@ it("shows a recoverable service error without mixing in the draft", async () => 
   await user.click(screen.getByRole("switch", { name: "Undrafted movies" }));
   expect(await screen.findByRole("alert")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
+});
+
+it("keeps movie management off the Movies page for administrators", async () => {
+  app.session = { isAdmin: true };
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    Response.json({ ok: true, movies: [] }),
+  );
+  setup();
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Movie filters" }));
+  await user.click(screen.getByRole("switch", { name: "Undrafted movies" }));
+  await screen.findByText("No undrafted movies have been added.");
+  expect(screen.queryByRole("button", { name: "Add movie" })).toBeNull();
+  expect(screen.queryByLabelText("Movie title")).toBeNull();
 });

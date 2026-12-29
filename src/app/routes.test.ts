@@ -81,3 +81,12 @@ it("keeps public photography separate from protected administration and parses q
   expect(readRoute()).toBe("photomode");
   vi.unstubAllGlobals();
 });
+
+it("provides admin-only movie management for the 2025 archive", () => {
+  expect(
+    navItems["fantasy-office-2025"].find(
+      (item) => item.route === "fantasy-office-2025-manage",
+    ),
+  ).toMatchObject({ label: "Manage", adminOnly: true });
+  expect(getNavScope("fantasy-office-2025-manage")).toBe("fantasy-office-2025");
+});

@@ -143,16 +143,18 @@ const HelpPage = lazy(() => import("./HelpPage"));
 
 function DeferredFantasyOffice2026Page({
   mode,
+  year = 2026,
 }: {
   mode: "draft" | "manage" | "movies" | "results" | "awards";
+  year?: number;
 }) {
   const { route } = useAppState();
-  if (route !== `fantasy-office-2026-${mode}`) return null;
+  if (route !== `fantasy-office-${year}-${mode}`) return null;
   return (
     <Suspense
       fallback={<p className="table-message">Loading Fantasy Office…</p>}
     >
-      <FantasyOffice2026Page mode={mode} />
+      <FantasyOffice2026Page mode={mode} year={year} />
     </Suspense>
   );
 }
@@ -269,6 +271,7 @@ export interface CompetitionRoots {
   fantasyOffice2026Movies: Element;
   fantasyOffice2026Results: Element;
   fantasyOffice2026Awards: Element;
+  fantasyOffice2025Manage: Element;
   fantasyOffice2026Manage: Element;
   formulaOne2024Questions: Element;
   formulaOne2024Results: Element;
@@ -566,6 +569,10 @@ export function App({
             <FantasyOfficePage year={2025} mode="results" />
           </LeagueResultsGate>,
           competitionRoots.fantasyOffice2025Results,
+        )}
+        {createPortal(
+          <DeferredFantasyOffice2026Page year={2025} mode="manage" />,
+          competitionRoots.fantasyOffice2025Manage,
         )}
         {createPortal(
           <DeferredFantasyOffice2026Page mode="draft" />,

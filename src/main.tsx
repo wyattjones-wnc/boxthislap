@@ -104,6 +104,9 @@ const competitionRoots = {
   fantasyOffice2026Awards: document.querySelector(
     '[data-page="fantasy-office-2026-awards"]',
   ),
+  fantasyOffice2025Manage: document.querySelector(
+    '[data-page="fantasy-office-2025-manage"]',
+  )!,
   fantasyOffice2026Manage: document.querySelector(
     '[data-page="fantasy-office-2026-manage"]',
   ),

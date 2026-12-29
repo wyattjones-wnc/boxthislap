@@ -110,6 +110,7 @@ const navIcons: Record<string, LucideIcon> = {
   "fantasy-office-2026-movies": Clapperboard,
   "fantasy-office-2026-results": Medal,
   "fantasy-office-2026-awards": Podium,
+  "fantasy-office-2025-manage": Settings,
   "fantasy-office-2026-manage": Settings,
   "fantasy-office-2027-draft": ClipboardList,
   "fantasy-office-2027-active": Flag,

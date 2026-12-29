@@ -1784,3 +1784,95 @@ for (const owner of [false, true]) {
     }
   });
 }
+
+test("upload spoiler flags stay with each photo through removal and retry", async ({
+  page,
+}, testInfo) => {
+  await setup(page, { owner: true });
+  /** @type {boolean[]} */
+  const spoilers = [];
+  let attempt = 0;
+  await page.route("**/api/photomode/photos?*", async (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    spoilers.push(route.request().postDataJSON().spoiler);
+    attempt++;
+    if (attempt === 2)
+      return route.fulfill({
+        status: 503,
+        json: { error: "Retry this photo" },
+      });
+    return route.fulfill({
+      status: 201,
+      json: { id: makePhoto(100).id, state: "preparing", duplicate: false },
+    });
+  });
+  await page.goto("/#photomode");
+  await page.evaluate(() => {
+    /** @type {Window & {boxThisLapGetManagerAccessToken?: () => Promise<string>}} */ (
+      window
+    ).boxThisLapGetManagerAccessToken = async () => "test";
+  });
+  const bytes = await readFile("tests/fixtures/photomode/embedded-srgb.png");
+  const markedName = "spoiler-photo-with-a-long-filename.png";
+  await page.locator('[data-page="photomode"] input[type=file]').setInputFiles(
+    ["remove.png", markedName, "safe.png"].map((name) => ({
+      name,
+      mimeType: "image/png",
+      buffer: bytes,
+    })),
+  );
+  const dialog = page.getByRole("dialog", { name: "Add photos", exact: true });
+  await expect(dialog.getByText("Ready", { exact: true })).toHaveCount(3);
+  const removed = dialog.getByRole("checkbox", {
+    name: "Spoiler for remove.png",
+    exact: true,
+  });
+  const marked = dialog.getByRole("checkbox", {
+    name: `Spoiler for ${markedName}`,
+    exact: true,
+  });
+  const safe = dialog.getByRole("checkbox", {
+    name: "Spoiler for safe.png",
+    exact: true,
+  });
+  await expect(marked).not.toBeChecked();
+  await expect(safe).not.toBeChecked();
+  await removed.check();
+  await marked.check();
+  await dialog
+    .getByRole("button", { name: "Remove remove.png", exact: true })
+    .click();
+  await expect(removed).toHaveCount(0);
+  await expect(marked).toBeChecked();
+  await safe.check();
+  await safe.uncheck();
+  await expect(marked).toBeChecked();
+  for (const width of [320, 375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await marked.scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: testInfo.outputPath(`upload-spoilers-${width}.png`),
+    });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+  await dialog
+    .getByRole("combobox", { name: "Game", exact: true })
+    .fill("Game");
+  await dialog.getByRole("option", { name: "Game", exact: true }).click();
+  await dialog.getByRole("button", { name: "Upload", exact: true }).click();
+  await expect(
+    dialog.getByText("Retry this photo", { exact: true }),
+  ).toBeVisible();
+  await expect(marked).toBeChecked();
+  await expect(marked).toBeDisabled();
+  await expect(safe).not.toBeChecked();
+  await expect(safe).toBeEnabled();
+  expect(spoilers).toEqual([true, false]);
+  await dialog.getByRole("button", { name: "Upload", exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+  expect(spoilers).toEqual([true, false, false]);
+});

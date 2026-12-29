@@ -1,7 +1,8 @@
-/** Read capture dates locally; malformed or unsupported metadata is optional. */
+/** Prefer embedded capture dates, then the selected file's local calendar date. */
 export async function readCaptureDate(
   buffer: ArrayBuffer,
   mime: string,
+  lastModified?: number,
 ): Promise<string | undefined> {
   const bytes = new Uint8Array(buffer);
   const view = new DataView(buffer);
@@ -278,5 +279,18 @@ export async function readCaptureDate(
   } catch {
     /* Ignore damaged metadata and retain the normal date fallback. */
   }
-  return original || iptcCreated || created;
+  const embedded = original || iptcCreated || created;
+  if (embedded) return embedded;
+  // iPhone Photos dates may live in Apple attributes outside the image bytes.
+  // The browser only exposes lastModified; use it as an editable fallback.
+  if (
+    lastModified === undefined ||
+    !Number.isFinite(lastModified) ||
+    lastModified <= 0
+  )
+    return;
+  const modified = new Date(lastModified);
+  const year = modified.getFullYear();
+  if (!Number.isFinite(year) || year < 1 || year > 9999) return;
+  return `${String(year).padStart(4, "0")}-${String(modified.getMonth() + 1).padStart(2, "0")}-${String(modified.getDate()).padStart(2, "0")}`;
 }

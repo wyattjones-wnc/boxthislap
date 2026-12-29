@@ -1151,7 +1151,7 @@ test("removing the final queued photo closes the dialog and releases its preview
   ).toContain(preview);
 });
 
-test("upload uses each original photo's metadata date", async ({
+test("upload prefers embedded dates and falls back to file dates", async ({
   page,
 }, testInfo) => {
   await setup(page, { owner: true });
@@ -1188,10 +1188,10 @@ test("upload uses each original photo's metadata date", async ({
   const missing = dialog.getByLabel("Captured for embedded-srgb.png", {
     exact: true,
   });
-  await expect(missing).toHaveValue("");
+  await expect(missing).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
   await expect(
     dialog.getByText("Date not detected", { exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await missing.fill("2017-04-30");
   await dialog
     .getByLabel("Captured for capture-text.png", { exact: true })

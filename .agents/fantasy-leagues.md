@@ -21,6 +21,8 @@
 - Manager Hub summaries consume the same loaded league state as public league pages rather than maintaining separate results.
 - Private draft lists remain manager-scoped and revision-protected through the Rankings Worker.
 
+- Undrafted scoring comparisons: [workers/fantasy-office/README.md](../workers/fantasy-office/README.md#undrafted-comparison-movies). These are opt-in per-year Movies lists and must never enter drafted rosters, substitute eligibility, standings, or official exports.
+
 ## Detailed Reference
 
 - Finished-deck Present controls and the shared publication flag: [docs/league-presentations.md](../docs/league-presentations.md), [src/features/presentations/LeaguePresentationControls.tsx](../src/features/presentations/LeaguePresentationControls.tsx), and [workers/rankings/src/site-features.js](../workers/rankings/src/site-features.js).

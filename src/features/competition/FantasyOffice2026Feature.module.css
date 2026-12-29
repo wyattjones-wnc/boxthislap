@@ -321,3 +321,16 @@
 .resultCard li[data-counted="false"] {
   color: var(--text-muted);
 }
+.comparisonForm {
+  display: grid;
+  gap: var(--space-3);
+  width: min(100%, 32rem);
+}
+.comparisonForm > button {
+  min-height: 44px;
+  justify-self: start;
+}
+.movieFilters > div:not([hidden]) {
+  display: grid;
+  gap: var(--space-2);
+}

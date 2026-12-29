@@ -1,5 +1,4 @@
-import { FantasyOfficeMovieFilters } from "./FantasyOfficeMovieFilters";
-import movieStyles from "./FantasyOffice2026Feature.module.css";
+import { FantasyOfficeMovies } from "./FantasyOffice2026Feature";
 import { FormulaOneDatasetResults } from "./FormulaOneDatasetResults";
 import { LeaguePresentButton } from "../presentations/LeaguePresentationControls";
 import exportStyles from "./FantasyOfficeExport.module.css";
@@ -8,7 +7,7 @@ import { FANTASY_CRITIC_LEAGUE_METADATA } from "../../../modules/siteConfig.js";
 import { FantasyOfficeExport } from "./FantasyOfficeExport";
 import { NotificationTestButton } from "../notifications/NotificationControls";
 import { FloatingField } from "../../components/FloatingField/FloatingField";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Bell, CalendarDays } from "lucide-react";
 
 const positions = [
@@ -847,7 +846,6 @@ export function FantasyOfficePage({
   mode: "draft" | "movies" | "results";
   year: 2025 | 2026;
 }) {
-  const [simplified, setSimplified] = useState(false);
   const singular =
     mode === "movies" ? "movie" : mode === "results" ? "result" : "draft";
   const className =
@@ -867,26 +865,38 @@ export function FantasyOfficePage({
         subtitle={`${year} ${mode[0].toUpperCase()}${mode.slice(1)}`}
       />
       {mode === "results" && <FantasyOfficeExport year={year} />}
-      {mode === "movies" && (
-        <FantasyOfficeMovieFilters
-          simplified={simplified}
-          onSimplifiedChange={setSimplified}
-        />
-      )}
-      <div
-        className={`${className} ${mode === "movies" && simplified ? movieStyles.simpleArchive : ""}`}
-        id={`fantasy-office-${year}-${singular}-list`}
-      >
-        <article
-          className={
-            mode === "movies"
-              ? "formula-one-question-card"
-              : "fantasy-critic-card"
-          }
+      <FantasyOfficeMovieWrapper year={year} mode={mode}>
+        <div
+          className={className}
+          id={`fantasy-office-${year}-${singular}-list`}
         >
-          <p className="table-message">{message}</p>
-        </article>
-      </div>
+          <article
+            className={
+              mode === "movies"
+                ? "formula-one-question-card"
+                : "fantasy-critic-card"
+            }
+          >
+            <p className="table-message">{message}</p>
+          </article>
+        </div>
+      </FantasyOfficeMovieWrapper>
     </>
+  );
+}
+
+function FantasyOfficeMovieWrapper({
+  year,
+  mode,
+  children,
+}: {
+  year: number;
+  mode: string;
+  children: ReactNode;
+}) {
+  return mode === "movies" ? (
+    <FantasyOfficeMovies year={year}>{children}</FantasyOfficeMovies>
+  ) : (
+    <>{children}</>
   );
 }

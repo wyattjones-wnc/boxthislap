@@ -359,7 +359,7 @@ describe("FantasyOffice2026Page", () => {
       </AppProviders>,
     );
 
-    const table = await screen.findByRole("table");
+    let table = await screen.findByRole("table");
     await user.click(screen.getByRole("button", { name: "Sort by Total" }));
     await user.click(
       screen.getByRole("button", {
@@ -374,6 +374,7 @@ describe("FantasyOffice2026Page", () => {
     await user.click(filters);
     expect(filters.getAttribute("aria-expanded")).toBe("true");
     await user.click(screen.getByRole("switch", { name: "Simplify columns" }));
+    table = screen.getByRole("table");
     expect(screen.getAllByRole("columnheader")).toHaveLength(5);
     expect(
       screen.queryByRole("button", { name: "Sort by Domestic" }),

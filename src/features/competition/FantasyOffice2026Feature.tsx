@@ -463,14 +463,7 @@ export function FantasyOfficeMovies({
           simplified={simplified}
         />
       ) : null}
-      {!movies && (
-        <div
-          hidden={undrafted}
-          className={simplified ? styles.simpleArchive : ""}
-        >
-          {children}
-        </div>
-      )}
+      {!movies && <div hidden={undrafted}>{children}</div>}
     </div>
   );
 }
@@ -578,9 +571,9 @@ function MoviesView({
                   <th>{header("Letterboxd", "letterboxdRating")}</th>
                   <th>{header("RT", "tomatometer")}</th>
                   <th>{header("Awards", "awardPoints")}</th>
-                  <th>{header("Total", "points")}</th>
                 </>
               )}
+              <th>{header("Total", "points")}</th>
             </tr>
           </thead>
           <tbody>
@@ -621,14 +614,12 @@ function MoviesView({
                     <td>{movie.letterboxdRating?.toFixed(1) ?? "N/A"}</td>
                     <td>{movie.tomatometer ?? "N/A"}</td>
                     <td>{movie.awardPoints}</td>
-                    <td>
-                      <strong>{movie.score.points}</strong>
-                      {movie.score.provisional ? (
-                        <small>Provisional</small>
-                      ) : null}
-                    </td>
                   </>
                 )}
+                <td>
+                  <strong>{movie.score.points}</strong>
+                  {movie.score.provisional ? <small>Provisional</small> : null}
+                </td>
               </tr>
             ))}
           </tbody>

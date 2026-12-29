@@ -80,8 +80,8 @@
 .filterRow input {
   flex: 0 0 auto;
 }
-.simpleTable {
-  min-width: 560px;
+.table.simpleTable {
+  min-width: 640px;
   table-layout: fixed;
 }
 .simpleTable th:first-child {
@@ -92,10 +92,6 @@
 }
 .simpleTable td:first-child {
   overflow-wrap: anywhere;
-}
-.simpleArchive th:last-child,
-.simpleArchive td:last-child {
-  display: none;
 }
 .table {
   border-collapse: collapse;

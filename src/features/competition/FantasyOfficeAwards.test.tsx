@@ -44,6 +44,7 @@ function renderAwards(
     undrafted?: boolean;
   }[] = [],
   year = 2027,
+  comparisonEntries: object[] = [],
 ) {
   const writes: {
     path: string;
@@ -71,9 +72,15 @@ function renderAwards(
     return new Response(
       JSON.stringify({
         ok: true,
-        scope: undrafted ? "undrafted" : "drafted",
+        scope:
+          undrafted || String(url).includes("awards?undrafted=1")
+            ? "undrafted"
+            : "drafted",
         catalog: awards,
-        entries,
+        entries:
+          !undrafted && String(url).includes("awards?undrafted=1")
+            ? comparisonEntries
+            : entries,
         events,
       }),
     );
@@ -874,4 +881,150 @@ it("reports undrafted lookup failures instead of claiming no movie matches", asy
   expect(
     await screen.findByRole("option", { name: "Josephine · Undrafted" }),
   ).toBeTruthy();
+});
+
+it("includes both undrafted nominations beside drafted awards only when the filter toggle is on", async () => {
+  const user = userEvent.setup();
+  const drafted = {
+    id: "d",
+    movieId: "movie-1",
+    awardId: "award-1",
+    category: "Picture",
+    nominee: "",
+    winner: false,
+    points: 5,
+  };
+  const comparisons = [
+    {
+      id: "u1",
+      movieId: "j",
+      awardId: "award-1",
+      category: "Picture",
+      nominee: "",
+      winner: true,
+      points: 25,
+    },
+    {
+      id: "u2",
+      movieId: "q",
+      awardId: "award-1",
+      category: "Acting",
+      nominee: "Actor",
+      winner: false,
+      points: 5,
+    },
+  ];
+  renderAwards(
+    [drafted],
+    false,
+    catalog,
+    [],
+    false,
+    [
+      { id: "j", movie: "Josephine", manager: "", undrafted: true },
+      { id: "q", movie: "Undrafted Two", manager: "", undrafted: true },
+    ],
+    2026,
+    comparisons,
+  );
+  await user.click(await screen.findByLabelText("Academy Awards nominations"));
+  expect(screen.getByText("Alpha")).toBeTruthy();
+  expect(screen.queryByText("Josephine")).toBeNull();
+  expect(
+    vi
+      .mocked(fetch)
+      .mock.calls.some(([url]) => String(url).includes("undrafted-movies")),
+  ).toBe(false);
+  await user.click(screen.getByRole("button", { name: "Filters" }));
+  const toggle = screen.getByRole("switch", { name: "Undrafted movies" });
+  expect((toggle as HTMLInputElement).checked).toBe(false);
+  await user.click(toggle);
+  expect(await screen.findByText("Josephine")).toBeTruthy();
+  expect(screen.getByText("Undrafted Two")).toBeTruthy();
+  expect(screen.getByText("Alpha")).toBeTruthy();
+  expect(screen.getByText(/3 nominations · 1 winner · 35 points/)).toBeTruthy();
+  expect(screen.getAllByText("Undrafted")).toHaveLength(2);
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Movie" }),
+    "j",
+  );
+  expect(
+    screen.queryByText("Undrafted Two", { selector: "strong" }),
+  ).toBeNull();
+  expect(screen.getByText("Josephine", { selector: "strong" })).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Clear filters" }));
+  expect((toggle as HTMLInputElement).checked).toBe(false);
+  expect(screen.queryByText("Josephine", { selector: "strong" })).toBeNull();
+  expect(screen.getByText("Alpha")).toBeTruthy();
+});
+it("keeps drafted awards visible and offers retry when the undrafted awards lookup fails", async () => {
+  const user = userEvent.setup();
+  let attempts = 0;
+  const official = {
+    id: "d",
+    movieId: "movie-1",
+    awardId: "award-1",
+    category: "Picture",
+    nominee: "",
+    winner: false,
+    points: 5,
+  };
+  const comparison = {
+    id: "j-entry",
+    movieId: "j",
+    awardId: "award-1",
+    category: "Picture",
+    nominee: "",
+    winner: false,
+    points: 5,
+  };
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+    if (String(url).includes("/undrafted-movies"))
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          movies: [
+            { id: "j", movie: "Josephine", manager: "", undrafted: true },
+          ],
+        }),
+      );
+    if (String(url).includes("awards?undrafted=1")) {
+      attempts++;
+      return new Response(
+        JSON.stringify(
+          attempts === 1
+            ? { ok: false, error: "Unavailable" }
+            : { ok: true, scope: "undrafted", catalog, entries: [comparison] },
+        ),
+        { status: attempts === 1 ? 503 : 200 },
+      );
+    }
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        scope: "drafted",
+        catalog,
+        entries: [official],
+      }),
+    );
+  });
+  render(
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
+      <FantasyOfficeAwards year={2026} movies={movies} />
+    </QueryClientProvider>,
+  );
+  await user.click(await screen.findByLabelText("Academy Awards nominations"));
+  await user.click(screen.getByRole("button", { name: "Filters" }));
+  await user.click(screen.getByRole("switch", { name: "Undrafted movies" }));
+  expect(await screen.findByRole("alert")).toBeTruthy();
+  expect(screen.getByText("Alpha", { selector: "strong" })).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Retry" }));
+  expect(
+    await screen.findByText("Josephine", { selector: "strong" }),
+  ).toBeTruthy();
+  expect(screen.getByText("Alpha", { selector: "strong" })).toBeTruthy();
 });

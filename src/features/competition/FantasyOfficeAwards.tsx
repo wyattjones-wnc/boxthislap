@@ -102,6 +102,16 @@ async function request<T>(
   return value as T;
 }
 
+async function loadAwards(year: number, undrafted: boolean) {
+  const data = await request<AwardsData>(
+    year,
+    undrafted ? "awards?undrafted=1" : "awards",
+  );
+  if (undrafted && data.scope !== "undrafted")
+    throw new Error("Undrafted awards are not available yet.");
+  return data;
+}
+
 export function FantasyOfficeAwards({
   year,
   movies,
@@ -124,6 +134,7 @@ export function FantasyOfficeAwards({
   const inSettings = canEdit && settingsOpen;
   const filterId = useId();
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [includeUndrafted, setIncludeUndrafted] = useState(false);
   const [awardFilter, setAwardFilter] = useState("");
   const [movieFilter, setMovieFilter] = useState("");
   const [managerFilter, setManagerFilter] = useState("");
@@ -134,7 +145,7 @@ export function FantasyOfficeAwards({
   const [savedComparison, setSavedComparison] = useState("");
   const comparisonMovies = useQuery({
     queryKey: ["fantasy-office-nomination-movies", year],
-    enabled: canEdit && editor?.kind === "entry",
+    enabled: (canEdit && editor?.kind === "entry") || includeUndrafted,
     queryFn: () => request<{ movies: Movie[] }>(year, "undrafted-movies"),
     staleTime: 0,
     retry: false,
@@ -151,27 +162,23 @@ export function FantasyOfficeAwards({
     ).values(),
   ];
   const queryClient = useQueryClient();
-  const queryKey = [
-    "fantasy-office-awards",
-    year,
-    ...(undrafted ? ["undrafted"] : []),
-  ];
+  const awardKey = ["fantasy-office-awards", year];
+  const queryKey = undrafted ? [...awardKey, "undrafted"] : awardKey;
   const query = useQuery({
     queryKey,
-    queryFn: async () => {
-      const data = await request<AwardsData>(
-        year,
-        undrafted ? "awards?undrafted=1" : "awards",
-      );
-      if (undrafted && data.scope !== "undrafted")
-        throw new Error("Undrafted awards are not available yet.");
-      return data;
-    },
+    queryFn: () => loadAwards(year, undrafted),
+  });
+  const comparisonAwards = useQuery({
+    queryKey: [...awardKey, "undrafted"],
+    enabled: includeUndrafted && !undrafted,
+    staleTime: 0,
+    queryFn: () => loadAwards(year, true),
+    retry: false,
   });
   const refresh = async () => {
     await Promise.all([
       queryClient.invalidateQueries({
-        queryKey: ["fantasy-office-awards", year],
+        queryKey: awardKey,
       }),
       queryClient.invalidateQueries({ queryKey: ["fantasy-office", year] }),
       queryClient.invalidateQueries({
@@ -216,15 +223,12 @@ export function FantasyOfficeAwards({
     },
     onError: (_error, _variables, context) => {
       if (context?.previous)
-        queryClient.setQueryData(
-          ["fantasy-office-awards", year],
-          context.previous,
-        );
+        queryClient.setQueryData(awardKey, context.previous);
     },
     onSuccess: async (_result, variables) => {
       if (variables.path.startsWith("award-events")) {
         await queryClient.invalidateQueries({
-          queryKey: ["fantasy-office-awards", year],
+          queryKey: awardKey,
         });
         setAnnouncementEditor(undefined);
       } else {
@@ -261,8 +265,24 @@ export function FantasyOfficeAwards({
     mutation.reset();
     setEditor(next);
   };
-  const data = query.data;
-  const moviesById = new Map(movies.map((movie) => [movie.id, movie]));
+  const comparisonLoading =
+    includeUndrafted &&
+    (comparisonMovies.isFetching || comparisonAwards.isFetching);
+  const comparisonError =
+    includeUndrafted && (comparisonMovies.isError || comparisonAwards.isError);
+  const visibleMovies = includeUndrafted ? nominationMovies : movies;
+  const data =
+    query.data && includeUndrafted
+      ? {
+          ...query.data,
+          catalog: comparisonAwards.data?.catalog || query.data.catalog,
+          entries: [
+            ...query.data.entries,
+            ...(comparisonAwards.data?.entries || []),
+          ],
+        }
+      : query.data;
+  const moviesById = new Map(visibleMovies.map((movie) => [movie.id, movie]));
   const awardsById = new Map(
     data?.catalog.map((award) => [award.id, award]) || [],
   );
@@ -310,7 +330,8 @@ export function FantasyOfficeAwards({
         managerFilter ||
         categoryFilter ||
         statusFilter ||
-        search,
+        search ||
+        includeUndrafted,
       );
   const openAnnouncement = (event: AwardAnnouncement | null) => {
     mutation.reset();
@@ -321,9 +342,9 @@ export function FantasyOfficeAwards({
       data?.entries.map((entry) => entry.category).filter(Boolean) || [],
     ),
   ].sort((a, b) => a.localeCompare(b));
-  const managers = [...new Set(movies.map((movie) => movie.manager))].sort(
-    (a, b) => a.localeCompare(b),
-  );
+  const managers = [
+    ...new Set(visibleMovies.map((movie) => movie.manager).filter(Boolean)),
+  ].sort((a, b) => a.localeCompare(b));
 
   return (
     <section className={styles.panel} aria-label="Fantasy Office awards">
@@ -435,9 +456,45 @@ export function FantasyOfficeAwards({
         </div>
       </header>
       {savedComparison && <p role="status">{savedComparison}</p>}
+      {comparisonLoading && <p role="status">Loading undrafted awards…</p>}
+      {comparisonError && (
+        <div role="alert">
+          Undrafted awards could not be loaded.{" "}
+          <button
+            type="button"
+            className="action-button secondary-action"
+            onClick={() => {
+              void comparisonMovies.refetch();
+              void comparisonAwards.refetch();
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
       {filtersOpen && !inSettings && (
         <div id={filterId} role="group" aria-label="Award filters">
           <div className={styles.filters}>
+            {!undrafted && !dateView && (
+              <label className={styles.undraftedToggle}>
+                <span>Undrafted movies</span>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={includeUndrafted}
+                  onChange={(event) => {
+                    setIncludeUndrafted(event.target.checked);
+                    if (
+                      !event.target.checked &&
+                      comparisonMovies.data?.movies.some(
+                        (movie) => movie.id === movieFilter,
+                      )
+                    )
+                      setMovieFilter("");
+                  }}
+                />
+              </label>
+            )}
             <FloatingField label="Award giver">
               <select
                 value={awardFilter}
@@ -460,11 +517,11 @@ export function FantasyOfficeAwards({
                     onChange={(event) => setMovieFilter(event.target.value)}
                   >
                     <option value="">All movies</option>
-                    {[...movies]
+                    {[...visibleMovies]
                       .sort((a, b) => a.movie.localeCompare(b.movie))
                       .map((movie) => (
                         <option value={movie.id} key={movie.id}>
-                          {movie.movie} · {movie.manager}
+                          {movie.movie} · {movie.manager || "Undrafted"}
                         </option>
                       ))}
                   </select>
@@ -553,6 +610,7 @@ export function FantasyOfficeAwards({
               className="action-button secondary-action"
               disabled={!hasFilters}
               onClick={() => {
+                setIncludeUndrafted(false);
                 setAwardFilter("");
                 setMovieFilter("");
                 setManagerFilter("");
@@ -597,10 +655,15 @@ export function FantasyOfficeAwards({
           )}
           {!inSettings && !dateView && (
             <>
-              {!data.entries.length && <p>No nominations recorded.</p>}
-              {data.entries.length > 0 && !filteredEntries.length && (
-                <p role="status">No nominations match these filters.</p>
-              )}
+              {!comparisonLoading &&
+                !comparisonError &&
+                !data.entries.length && <p>No nominations recorded.</p>}
+              {!comparisonLoading &&
+                !comparisonError &&
+                data.entries.length > 0 &&
+                !filteredEntries.length && (
+                  <p role="status">No nominations match these filters.</p>
+                )}
               {hasFilters && (
                 <p role="status">
                   {filteredEntries.length} of {data.entries.length} nominations
@@ -635,13 +698,15 @@ export function FantasyOfficeAwards({
                         >
                           <div className={styles.movieTitle}>
                             <strong>
-                              {movies.find(
-                                (movie) => movie.id === entry.movieId,
-                              )?.movie || "Movie unavailable"}
+                              {moviesById.get(entry.movieId)?.movie ||
+                                "Movie unavailable"}
                             </strong>
                             <span>
                               {moviesById.get(entry.movieId)?.manager ||
-                                (undrafted ? "Undrafted" : "")}
+                                (moviesById.get(entry.movieId)?.undrafted ||
+                                undrafted
+                                  ? "Undrafted"
+                                  : "")}
                             </span>
                           </div>
                           <span className={styles.nominationCategory}>

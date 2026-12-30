@@ -1,3 +1,4 @@
+import { FantasyOfficeWinnerChecklist } from "./FantasyOfficeWinnerChecklist";
 import {
   AwardDatesView,
   AnnouncementEditor,
@@ -13,6 +14,7 @@ import {
   Pencil,
   Plus,
   Settings,
+  Trophy,
 } from "lucide-react";
 import {
   exportAwardCatalogCsv,
@@ -26,27 +28,27 @@ import { FloatingField } from "../../components/FloatingField/FloatingField";
 import { FANTASY_OFFICE_ENDPOINT } from "../../../modules/siteConfig.js";
 import styles from "./FantasyOfficeAwards.module.css";
 
-interface Movie {
+export interface Movie {
   id: string;
   movie: string;
   manager: string;
   undrafted?: boolean;
 }
-interface AwardCategory {
+export interface AwardCategory {
   id: string;
   name: string;
   pointClass: string;
   nominationPoints: number | null;
   winnerPoints: number | null;
 }
-interface Award {
+export interface Award {
   id: string;
   name: string;
   categories?: AwardCategory[];
   nominationPoints?: number;
   winnerPoints?: number;
 }
-interface Entry {
+export interface Entry {
   id: string;
   movieId: string;
   awardId: string;
@@ -63,7 +65,16 @@ interface AwardsData {
   events?: AwardAnnouncement[];
 }
 type Editor =
-  | { kind: "entry"; entry?: Entry }
+  | {
+      kind: "entry";
+      entry?: Entry;
+      selection?: {
+        awardId: string;
+        categoryId: string;
+        category: string;
+        winner?: boolean;
+      };
+    }
   | { kind: "award"; award?: Award }
   | { kind: "category"; award: Award; category?: AwardCategory };
 async function request<T>(
@@ -124,6 +135,7 @@ export function FantasyOfficeAwards({
   undrafted?: boolean;
 }) {
   const [dateView, setDateView] = useState(false);
+  const [winnerView, setWinnerView] = useState(false);
   const [announcementEditor, setAnnouncementEditor] = useState<
     AwardAnnouncement | null | undefined
   >(undefined);
@@ -150,7 +162,8 @@ export function FantasyOfficeAwards({
   });
   const comparisonMovies = useQuery({
     queryKey: ["fantasy-office-nomination-movies", year],
-    enabled: (canEdit && editor?.kind === "entry") || includeUndrafted,
+    enabled:
+      (canEdit && editor?.kind === "entry") || includeUndrafted || winnerView,
     queryFn: () => request<{ movies: Movie[] }>(year, "undrafted-movies"),
     staleTime: 0,
     retry: false,
@@ -175,7 +188,7 @@ export function FantasyOfficeAwards({
   });
   const comparisonAwards = useQuery({
     queryKey: [...awardKey, "undrafted"],
-    enabled: includeUndrafted && !undrafted,
+    enabled: (includeUndrafted || winnerView) && !undrafted,
     staleTime: 0,
     queryFn: () => loadAwards(year, true),
     retry: false,
@@ -284,10 +297,11 @@ export function FantasyOfficeAwards({
     setEditor(next);
   };
   const comparisonLoading =
-    includeUndrafted &&
+    (includeUndrafted || winnerView) &&
     (comparisonMovies.isFetching || comparisonAwards.isFetching);
   const comparisonError =
-    includeUndrafted && (comparisonMovies.isError || comparisonAwards.isError);
+    (includeUndrafted || winnerView) &&
+    (comparisonMovies.isError || comparisonAwards.isError);
   const visibleMovies = includeUndrafted ? nominationMovies : movies;
   const data =
     query.data && includeUndrafted
@@ -373,11 +387,13 @@ export function FantasyOfficeAwards({
             {year}{" "}
             {inSettings
               ? "Awards Settings"
-              : dateView
-                ? "Award dates"
-                : undrafted
-                  ? "Undrafted awards"
-                  : "Awards"}
+              : winnerView
+                ? "Missing winners"
+                : dateView
+                  ? "Award dates"
+                  : undrafted
+                    ? "Undrafted awards"
+                    : "Awards"}
           </p>
         </div>
         <div className={styles.headerActions}>
@@ -404,17 +420,35 @@ export function FantasyOfficeAwards({
             </>
           ) : (
             <>
-              <button
-                type="button"
-                className={`icon-action-button${hasFilters ? " is-active" : ""}`}
-                aria-label="Filters"
-                title="Filters"
-                aria-expanded={filtersOpen}
-                aria-controls={filterId}
-                onClick={() => setFiltersOpen(!filtersOpen)}
-              >
-                <ListFilter aria-hidden="true" />
-              </button>
+              {!winnerView && (
+                <button
+                  type="button"
+                  className={`icon-action-button${hasFilters ? " is-active" : ""}`}
+                  aria-label="Filters"
+                  title="Filters"
+                  aria-expanded={filtersOpen}
+                  aria-controls={filterId}
+                  onClick={() => setFiltersOpen(!filtersOpen)}
+                >
+                  <ListFilter aria-hidden="true" />
+                </button>
+              )}
+              {canEdit && !undrafted && (
+                <button
+                  type="button"
+                  className={`icon-action-button${winnerView ? " is-active" : ""}`}
+                  aria-label="Missing winners"
+                  title="Missing winners"
+                  aria-pressed={winnerView}
+                  onClick={() => {
+                    setWinnerView(!winnerView);
+                    setDateView(false);
+                    setFiltersOpen(false);
+                  }}
+                >
+                  <Trophy aria-hidden="true" />
+                </button>
+              )}
               {!undrafted && (
                 <>
                   <button
@@ -426,6 +460,7 @@ export function FantasyOfficeAwards({
                     onClick={() => {
                       mutation.reset();
                       setDateView(!dateView);
+                      setWinnerView(false);
                       setFiltersOpen(false);
                     }}
                   >
@@ -474,8 +509,10 @@ export function FantasyOfficeAwards({
         </div>
       </header>
       {savedComparison && <p role="status">{savedComparison}</p>}
-      {comparisonLoading && <p role="status">Loading undrafted awards…</p>}
-      {comparisonError && (
+      {comparisonLoading && !winnerView && (
+        <p role="status">Loading undrafted awards…</p>
+      )}
+      {comparisonError && !winnerView && (
         <div role="alert">
           Undrafted awards could not be loaded.{" "}
           <button
@@ -490,7 +527,7 @@ export function FantasyOfficeAwards({
           </button>
         </div>
       )}
-      {filtersOpen && !inSettings && (
+      {filtersOpen && !inSettings && !winnerView && (
         <div id={filterId} role="group" aria-label="Award filters">
           <div className={styles.filters}>
             {!undrafted && !dateView && (
@@ -671,7 +708,47 @@ export function FantasyOfficeAwards({
               }
             />
           )}
-          {!inSettings && !dateView && (
+          {!inSettings &&
+            winnerView &&
+            (comparisonLoading &&
+            (!comparisonMovies.data || !comparisonAwards.data) ? (
+              <p role="status">Loading winner checklist…</p>
+            ) : comparisonError ? (
+              <div role="alert">
+                <p>The winner checklist could not load all movie records.</p>
+                <button
+                  type="button"
+                  className="action-button secondary-action"
+                  onClick={() => {
+                    void comparisonMovies.refetch();
+                    void comparisonAwards.refetch();
+                  }}
+                >
+                  Retry checklist
+                </button>
+              </div>
+            ) : (
+              <FantasyOfficeWinnerChecklist
+                catalog={data.catalog}
+                pending={mutation.isPending}
+                entries={[
+                  ...query.data!.entries,
+                  ...(comparisonAwards.data?.entries || []),
+                ]}
+                movies={nominationMovies}
+                events={data.events || []}
+                choose={(entry) =>
+                  open({ kind: "entry", entry: { ...entry, winner: true } })
+                }
+                add={(awardId, categoryId, category) =>
+                  open({
+                    kind: "entry",
+                    selection: { awardId, categoryId, category, winner: true },
+                  })
+                }
+              />
+            ))}
+          {!inSettings && !dateView && !winnerView && (
             <>
               {!comparisonLoading &&
                 !comparisonError &&
@@ -909,7 +986,11 @@ export function FantasyOfficeAwards({
                     : editor.award?.id || "new-award"
               }
               editor={editor}
-              defaults={lastNomination}
+              defaults={
+                editor.kind === "entry" && editor.selection
+                  ? editor.selection
+                  : lastNomination
+              }
               movies={nominationMovies}
               moviesLoading={comparisonMovies.isFetching}
               moviesError={
@@ -976,7 +1057,12 @@ function AwardEditor({
   error,
 }: {
   editor: Editor;
-  defaults: { awardId: string; categoryId: string; category: string };
+  defaults: {
+    awardId: string;
+    categoryId: string;
+    category: string;
+    winner?: boolean;
+  };
   movies: Movie[];
   moviesLoading?: boolean;
   moviesError?: string;
@@ -1018,7 +1104,7 @@ function AwardEditor({
     editor.kind === "entry" &&
       (editor.entry
         ? Boolean(editor.entry.winner)
-        : selectedRule?.nominationPoints === null),
+        : defaults.winner || selectedRule?.nominationPoints === null),
   );
   const [nominationAvailable, setNominationAvailable] = useState(
     editor.kind !== "category" || editor.category?.nominationPoints !== null,

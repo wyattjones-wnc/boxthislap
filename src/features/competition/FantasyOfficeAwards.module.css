@@ -309,3 +309,26 @@
 .undraftedToggle input {
   flex: 0 0 auto;
 }
+
+.winnerCategory {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.winnerCategory h3,
+.winnerCategory p {
+  margin: 0;
+}
+.winnerCategory > button {
+  justify-self: start;
+}
+.winnerNominee {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.winnerNominee > span {
+  flex: 1 1 200px;
+  min-width: 0;
+}

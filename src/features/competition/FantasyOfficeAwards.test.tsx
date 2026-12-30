@@ -253,6 +253,7 @@ it("shows nominations, winners, and points without editing controls for visitors
   expect(screen.getByText("Best picture · Producer")).toBeTruthy();
 
   expect(screen.queryByRole("button", { name: "Add nomination" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Missing winners" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Edit nomination" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Add award" })).toBeNull();
   expect(
@@ -534,6 +535,7 @@ it("uses icon-only nomination actions and opens editable award settings", async 
   await user.click(settings);
   expect(screen.getByText("2027 Awards Settings")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Add nomination" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Missing winners" })).toBeNull();
   await user.click(screen.getByLabelText("Academy Awards awards"));
   await user.click(screen.getByRole("button", { name: "Edit Best Picture" }));
   const dialog = screen.getByRole("dialog", { name: "Award settings" });
@@ -1140,4 +1142,113 @@ it("keeps all inputs on a failed add-another save so it can be retried", async (
       .value,
   ).toBe("Actor One");
   expect(screen.queryByText("Saved nomination for Alpha.")).toBeNull();
+});
+
+it("opens a missing-winner checklist with drafted and undrafted records and prefills winner entry", async () => {
+  const user = userEvent.setup();
+  const awards = [
+    {
+      ...catalog[0],
+      categories: [
+        {
+          id: "picture",
+          name: "Picture",
+          nominationPoints: 5,
+          winnerPoints: 25,
+        },
+        { id: "acting", name: "Acting", nominationPoints: 5, winnerPoints: 25 },
+        {
+          id: "empty",
+          name: "No nominees yet",
+          nominationPoints: 5,
+          winnerPoints: 25,
+        },
+      ],
+    },
+  ];
+  const draftEntry = {
+    id: "d",
+    movieId: "movie-1",
+    awardId: "award-1",
+    categoryId: "picture",
+    category: "Picture",
+    nominee: "Producer",
+    winner: false,
+    points: 5,
+  };
+  const writes = renderAwards(
+    [draftEntry],
+    true,
+    awards,
+    [],
+    false,
+    [{ id: "u", movie: "Josephine", manager: "", undrafted: true }],
+    2027,
+    [
+      {
+        ...draftEntry,
+        id: "u-win",
+        movieId: "u",
+        categoryId: "acting",
+        category: "Acting",
+        winner: true,
+      },
+    ],
+  );
+  await user.click(
+    await screen.findByRole("button", { name: "Missing winners" }),
+  );
+  await screen.findByRole("region", { name: "Winner checklist" });
+  await user.click(screen.getByLabelText("Academy Awards missing winners"));
+  expect(screen.queryByRole("heading", { name: "Acting" })).toBeNull();
+  expect(screen.getByRole("heading", { name: "No nominees yet" })).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Mark winner" }));
+  expect((screen.getByLabelText("Winner") as HTMLInputElement).checked).toBe(
+    true,
+  );
+  expect(
+    (screen.getByRole("combobox", { name: "Movie" }) as HTMLInputElement).value,
+  ).toBe("Alpha · Manager One");
+  await user.click(screen.getByRole("button", { name: /^Save$/ }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(writes[0].method).toBe("PUT");
+  expect(writes[0].body).toMatchObject({
+    movieId: "movie-1",
+    categoryId: "picture",
+    nominee: "Producer",
+    winner: true,
+  });
+  await user.click(screen.getAllByRole("button", { name: "Add winner" })[0]);
+  expect((screen.getByLabelText("Winner") as HTMLInputElement).checked).toBe(
+    true,
+  );
+  expect(
+    (screen.getByRole("combobox", { name: "Award" }) as HTMLInputElement).value,
+  ).toBe("Academy Awards");
+  expect(
+    (screen.getByRole("combobox", { name: "Category" }) as HTMLInputElement)
+      .value,
+  ).toBe("No nominees yet");
+});
+
+it("does not guess missing winners when comparison awards fail and offers retry", async () => {
+  const user = userEvent.setup();
+  renderAwards();
+  const original = vi.mocked(globalThis.fetch).getMockImplementation()!;
+  let fail = true;
+  vi.mocked(globalThis.fetch).mockImplementation(async (url, options) =>
+    fail && String(url).includes("awards?undrafted=1")
+      ? new Response(JSON.stringify({ error: "Unavailable" }), { status: 503 })
+      : original(url, options),
+  );
+  await user.click(
+    await screen.findByRole("button", { name: "Missing winners" }),
+  );
+  await screen.findByText(
+    "The winner checklist could not load all movie records.",
+  );
+  expect(screen.queryByRole("region", { name: "Winner checklist" })).toBeNull();
+  fail = false;
+  await user.click(screen.getByRole("button", { name: "Retry checklist" }));
+  await screen.findByRole("region", { name: "Winner checklist" });
 });

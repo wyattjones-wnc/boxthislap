@@ -1031,7 +1031,7 @@ it("keeps drafted awards visible and offers retry when the undrafted awards look
 
 it("adds several nominations while keeping the award and category and clearing nominee-specific fields", async () => {
   const user = userEvent.setup();
-  const writes = renderAwards([], true, [
+  const batchCatalog = [
     {
       ...catalog[0],
       categories: [
@@ -1043,7 +1043,8 @@ it("adds several nominations while keeping the award and category and clearing n
         },
       ],
     },
-  ] as typeof catalog);
+  ];
+  const writes = renderAwards([], true, batchCatalog);
   await user.click(
     await screen.findByRole("button", { name: "Add nomination" }),
   );
@@ -1081,7 +1082,7 @@ it("adds several nominations while keeping the award and category and clearing n
   );
   await user.click(screen.getByRole("combobox", { name: "Movie" }));
   await user.click(screen.getByRole("option", { name: "Beta · Manager Two" }));
-  await user.click(screen.getByRole("button", { name: "Save", exact: true }));
+  await user.click(screen.getByRole("button", { name: /^Save$/ }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   await user.click(screen.getByRole("button", { name: "Add nomination" }));
   expect(

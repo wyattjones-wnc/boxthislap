@@ -1028,3 +1028,115 @@ it("keeps drafted awards visible and offers retry when the undrafted awards look
   ).toBeTruthy();
   expect(screen.getByText("Alpha", { selector: "strong" })).toBeTruthy();
 });
+
+it("adds several nominations while keeping the award and category and clearing nominee-specific fields", async () => {
+  const user = userEvent.setup();
+  const writes = renderAwards([], true, [
+    {
+      ...catalog[0],
+      categories: [
+        {
+          id: "picture",
+          name: "Best Picture",
+          nominationPoints: 5,
+          winnerPoints: 25,
+        },
+      ],
+    },
+  ] as typeof catalog);
+  await user.click(
+    await screen.findByRole("button", { name: "Add nomination" }),
+  );
+  await user.click(screen.getByRole("combobox", { name: "Award" }));
+  await user.click(screen.getByRole("option", { name: "Academy Awards" }));
+  await user.click(screen.getByRole("combobox", { name: "Category" }));
+  await user.click(screen.getByRole("option", { name: "Best Picture" }));
+  await user.click(screen.getByRole("combobox", { name: "Movie" }));
+  await user.click(screen.getByRole("option", { name: "Alpha · Manager One" }));
+  await user.type(
+    screen.getByLabelText("Nominee", { exact: true }),
+    "Producer One",
+  );
+  await user.click(screen.getByLabelText("Winner"));
+  await user.click(
+    screen.getByRole("button", { name: "Save and add another" }),
+  );
+  await screen.findByText("Saved nomination for Alpha.");
+  expect(
+    (screen.getByRole("combobox", { name: "Award" }) as HTMLInputElement).value,
+  ).toBe("Academy Awards");
+  expect(
+    (screen.getByRole("combobox", { name: "Category" }) as HTMLInputElement)
+      .value,
+  ).toBe("Best Picture");
+  expect(
+    (screen.getByRole("combobox", { name: "Movie" }) as HTMLInputElement).value,
+  ).toBe("");
+  expect(
+    (screen.getByLabelText("Nominee", { exact: true }) as HTMLInputElement)
+      .value,
+  ).toBe("");
+  expect((screen.getByLabelText("Winner") as HTMLInputElement).checked).toBe(
+    false,
+  );
+  await user.click(screen.getByRole("combobox", { name: "Movie" }));
+  await user.click(screen.getByRole("option", { name: "Beta · Manager Two" }));
+  await user.click(screen.getByRole("button", { name: "Save", exact: true }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  await user.click(screen.getByRole("button", { name: "Add nomination" }));
+  expect(
+    (screen.getByRole("combobox", { name: "Award" }) as HTMLInputElement).value,
+  ).toBe("Academy Awards");
+  expect(
+    (screen.getByRole("combobox", { name: "Category" }) as HTMLInputElement)
+      .value,
+  ).toBe("Best Picture");
+  expect(
+    writes.map(({ body }) => [
+      body.movieId,
+      body.awardId,
+      body.categoryId,
+      body.winner,
+    ]),
+  ).toEqual([
+    ["movie-1", "award-1", "picture", true],
+    ["movie-2", "award-1", "picture", false],
+  ]);
+});
+
+it("keeps all inputs on a failed add-another save so it can be retried", async () => {
+  const user = userEvent.setup();
+  renderAwards();
+  const original = vi.mocked(globalThis.fetch).getMockImplementation()!;
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (url, options) =>
+    options?.method === "POST"
+      ? new Response(JSON.stringify({ error: "Save unavailable" }), {
+          status: 503,
+        })
+      : original(url, options),
+  );
+  await user.click(
+    await screen.findByRole("button", { name: "Add nomination" }),
+  );
+  await user.click(screen.getByRole("combobox", { name: "Movie" }));
+  await user.click(screen.getByRole("option", { name: "Alpha · Manager One" }));
+  await user.click(screen.getByRole("combobox", { name: "Award" }));
+  await user.click(screen.getByRole("option", { name: "Academy Awards" }));
+  await user.type(screen.getByRole("textbox", { name: "Category" }), "Acting");
+  await user.type(
+    screen.getByLabelText("Nominee", { exact: true }),
+    "Actor One",
+  );
+  await user.click(
+    screen.getByRole("button", { name: "Save and add another" }),
+  );
+  await screen.findByRole("alert");
+  expect(
+    (screen.getByRole("combobox", { name: "Movie" }) as HTMLInputElement).value,
+  ).toBe("Alpha · Manager One");
+  expect(
+    (screen.getByLabelText("Nominee", { exact: true }) as HTMLInputElement)
+      .value,
+  ).toBe("Actor One");
+  expect(screen.queryByText("Saved nomination for Alpha.")).toBeNull();
+});

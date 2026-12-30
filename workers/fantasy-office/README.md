@@ -119,6 +119,10 @@ Selecting a movie is required in the UI. POST supplies its TMDB ID; the Worker r
 
 Rollout requires `0010_movie_identity.sql` (two nullable/default fields, no new index or data backfill) and a Worker deployment. The canonical workflow installs the existing encrypted repository TMDB read credential on the Fantasy Office Worker; credentials never reach the browser. No TMDB catalog is imported and no cron frequency changes. Each deliberate search costs one bounded TMDB request plus existing admin authentication; each selection save adds one TMDB identity lookup and the existing movie/audit writes. Typing with pauses can issue several requests; the debounce, minimum query length and browser cache reduce that traffic. No account-wide usage baseline is assumed.
 
+### Faster nomination entry
+
+The Nomination dialog supports **Save and add another** for new entries. After a successful save it retains the award and category, clears the movie and nominee, resets Winner to the category’s allowed nomination outcome, and focuses the next movie search. **Save** finishes and closes the dialog. The last successfully added award/category is reused when opening another nomination during the same mounted year view. Failed saves preserve every input; existing duplicate checks apply to each entry. Existing nominee names for the selected movie are offered by the browser from loaded award records. Both drafted and undrafted movies use the same flow and existing single-entry APIs. No automated award source, bulk import, Worker deployment or migration is introduced.
+
 ### Award entries for undrafted movies
 
 Open **Movies → Undrafted movies → Awards**, then **Add nomination**. The movie picker lists only that season's comparison movies. Choose an existing award organization/category, enter the nominee where relevant, and mark Winner when applicable. Editing or deleting an entry recalculates that movie's award points and refreshes the comparison table. Manual award correction points remain additive.

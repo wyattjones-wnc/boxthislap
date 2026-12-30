@@ -143,6 +143,11 @@ export function FantasyOfficeAwards({
   const [search, setSearch] = useState("");
   const [editor, setEditor] = useState<Editor | null>(null);
   const [savedComparison, setSavedComparison] = useState("");
+  const [lastNomination, setLastNomination] = useState({
+    awardId: "",
+    categoryId: "",
+    category: "",
+  });
   const comparisonMovies = useQuery({
     queryKey: ["fantasy-office-nomination-movies", year],
     enabled: (canEdit && editor?.kind === "entry") || includeUndrafted,
@@ -175,7 +180,7 @@ export function FantasyOfficeAwards({
     queryFn: () => loadAwards(year, true),
     retry: false,
   });
-  const refresh = async () => {
+  const refresh = async (closeEditor = true) => {
     await Promise.all([
       queryClient.invalidateQueries({
         queryKey: awardKey,
@@ -185,7 +190,7 @@ export function FantasyOfficeAwards({
         queryKey: ["fantasy-office-undrafted", year],
       }),
     ]);
-    setEditor(null);
+    if (closeEditor) setEditor(null);
   };
   const mutation = useMutation({
     mutationFn: ({
@@ -196,6 +201,7 @@ export function FantasyOfficeAwards({
       path: string;
       method: string;
       body?: object;
+      keepOpen?: boolean;
     }) => request(year, path, method, body),
     onMutate: (variables) => {
       if (
@@ -232,7 +238,19 @@ export function FantasyOfficeAwards({
         });
         setAnnouncementEditor(undefined);
       } else {
-        await refresh();
+        if (
+          variables.path === "award-entries" &&
+          variables.body &&
+          "awardId" in variables.body
+        ) {
+          const body = variables.body as Record<string, unknown>;
+          setLastNomination({
+            awardId: String(body.awardId || ""),
+            categoryId: String(body.categoryId || ""),
+            category: String(body.category || ""),
+          });
+        }
+        await refresh(!variables.keepOpen);
         const movieId =
           variables.body && "movieId" in variables.body
             ? String(variables.body.movieId)
@@ -258,7 +276,7 @@ export function FantasyOfficeAwards({
         );
       }
     },
-    onSettled: refresh,
+    onSettled: () => refresh(),
   });
   const open = (next: Editor) => {
     setSavedComparison("");
@@ -891,6 +909,7 @@ export function FantasyOfficeAwards({
                     : editor.award?.id || "new-award"
               }
               editor={editor}
+              defaults={lastNomination}
               movies={nominationMovies}
               moviesLoading={comparisonMovies.isFetching}
               moviesError={
@@ -904,7 +923,7 @@ export function FantasyOfficeAwards({
               addAward={undrafted ? undefined : () => open({ kind: "award" })}
               pending={mutation.isPending}
               error={mutation.error?.message}
-              save={(body) => {
+              save={async (body, keepOpen = false) => {
                 const id =
                   editor.kind === "entry"
                     ? editor.entry?.id
@@ -917,7 +936,8 @@ export function FantasyOfficeAwards({
                     : editor.kind === "category"
                       ? "award-categories"
                       : "award-types";
-                mutation.mutate({
+                await mutation.mutateAsync({
+                  keepOpen,
                   path: `${resource}${id ? `/${encodeURIComponent(id)}` : ""}`,
                   method: id ? "PUT" : "POST",
                   body,
@@ -942,6 +962,7 @@ export function FantasyOfficeAwards({
 
 function AwardEditor({
   editor,
+  defaults,
   movies,
   moviesLoading,
   moviesError,
@@ -955,6 +976,7 @@ function AwardEditor({
   error,
 }: {
   editor: Editor;
+  defaults: { awardId: string; categoryId: string; category: string };
   movies: Movie[];
   moviesLoading?: boolean;
   moviesError?: string;
@@ -962,7 +984,7 @@ function AwardEditor({
   data: AwardsData;
   close: () => void;
   addAward?: () => void;
-  save: (body: object) => void;
+  save: (body: object, keepOpen?: boolean) => Promise<void>;
   remove?: () => void;
   pending: boolean;
   error?: string;
@@ -970,32 +992,47 @@ function AwardEditor({
   const formId = useId();
   const [message, setMessage] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [savedMessage, setSavedMessage] = useState("");
+  const [movieReset, setMovieReset] = useState(0);
+  const [nominee, setNominee] = useState(
+    editor.kind === "entry" ? editor.entry?.nominee || "" : "",
+  );
+  const nomineeListId = useId();
   const [movieId, setMovieId] = useState(
     editor.kind === "entry" ? editor.entry?.movieId || "" : "",
   );
   const [awardId, setAwardId] = useState(
-    editor.kind === "entry" ? editor.entry?.awardId || "" : "",
+    editor.kind === "entry" ? editor.entry?.awardId || defaults.awardId : "",
   );
   const [categoryId, setCategoryId] = useState(
-    editor.kind === "entry" ? editor.entry?.categoryId || "" : "",
-  );
-  const [winner, setWinner] = useState(
-    editor.kind === "entry" && Boolean(editor.entry?.winner),
+    editor.kind === "entry"
+      ? editor.entry?.categoryId || defaults.categoryId
+      : "",
   );
   const selectedAward = data.catalog.find((award) => award.id === awardId);
   const selectedCategory = selectedAward?.categories?.find(
     (category) => category.id === categoryId,
   );
   const selectedRule = selectedCategory || selectedAward;
+  const [winner, setWinner] = useState(
+    editor.kind === "entry" &&
+      (editor.entry
+        ? Boolean(editor.entry.winner)
+        : selectedRule?.nominationPoints === null),
+  );
   const [nominationAvailable, setNominationAvailable] = useState(
     editor.kind !== "category" || editor.category?.nominationPoints !== null,
   );
   const [winnerAvailable, setWinnerAvailable] = useState(
     editor.kind !== "category" || editor.category?.winnerPoints !== null,
   );
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setMessage("");
+    setSavedMessage("");
+    const keepOpen =
+      (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ===
+      "another";
     const form = new FormData(event.currentTarget);
     if (editor.kind === "category") {
       save({
@@ -1007,7 +1044,7 @@ function AwardEditor({
           ? Number(form.get("nominationPoints"))
           : null,
         winnerPoints: winnerAvailable ? Number(form.get("winnerPoints")) : null,
-      });
+      }).catch(() => {});
     } else if (editor.kind === "award") {
       save({
         nomineeDate: String(form.get("nomineeDate") || ""),
@@ -1015,7 +1052,7 @@ function AwardEditor({
         name: form.get("name"),
         nominationPoints: Number(form.get("nominationPoints")),
         winnerPoints: Number(form.get("winnerPoints")),
-      });
+      }).catch(() => {});
     } else {
       if (!movieId || !awardId) {
         setMessage("Select a movie and an award from the options.");
@@ -1053,14 +1090,30 @@ function AwardEditor({
         );
         return;
       }
-      save({
-        movieId,
-        awardId,
-        ...(selectedCategory ? { categoryId: selectedCategory.id } : {}),
-        category: selectedCategory?.name || form.get("category"),
-        nominee: form.get("nominee"),
-        winner,
-      });
+      try {
+        await save(
+          {
+            movieId,
+            awardId,
+            ...(selectedCategory ? { categoryId: selectedCategory.id } : {}),
+            category: selectedCategory?.name || form.get("category"),
+            nominee,
+            winner,
+          },
+          keepOpen,
+        );
+        if (keepOpen) {
+          setSavedMessage(
+            `Saved nomination for ${movies.find((movie) => movie.id === movieId)?.movie || "movie"}.`,
+          );
+          setMovieId("");
+          setMovieReset((value) => value + 1);
+          setNominee("");
+          setWinner(selectedRule?.nominationPoints === null);
+        }
+      } catch {
+        // Keep the entered values so a failed save can be retried.
+      }
     }
   };
   return (
@@ -1086,6 +1139,18 @@ function AwardEditor({
               }
             >
               {confirmDelete ? "Confirm delete" : "Delete nomination"}
+            </button>
+          )}
+          {editor.kind === "entry" && !editor.entry && (
+            <button
+              type="submit"
+              form={formId}
+              name="action"
+              value="another"
+              disabled={pending || !data.catalog.length}
+              className="action-button secondary-action"
+            >
+              Save and add another
             </button>
           )}
           <button
@@ -1237,6 +1302,8 @@ function AwardEditor({
               </div>
             )}
             <SearchPicker
+              key={`movie-${movieReset}`}
+              autoFocus={movieReset > 0}
               label="Movie"
               loading={moviesLoading}
               error={moviesError}
@@ -1284,7 +1351,7 @@ function AwardEditor({
                 <input
                   name="category"
                   maxLength={200}
-                  defaultValue={editor.entry?.category || ""}
+                  defaultValue={editor.entry?.category ?? defaults.category}
                 />
               </FloatingField>
             )}
@@ -1292,9 +1359,23 @@ function AwardEditor({
               <input
                 name="nominee"
                 maxLength={200}
-                defaultValue={editor.entry?.nominee || ""}
+                value={nominee}
+                onChange={(event) => setNominee(event.target.value)}
+                list={nomineeListId}
               />
             </FloatingField>
+            <datalist id={nomineeListId}>
+              {[
+                ...new Set(
+                  data.entries
+                    .filter((entry) => entry.movieId === movieId)
+                    .map((entry) => entry.nominee)
+                    .filter(Boolean),
+                ),
+              ].map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
             <label>
               <input
                 type="checkbox"
@@ -1322,6 +1403,7 @@ function AwardEditor({
             )}
           </>
         )}
+        {savedMessage && <p role="status">{savedMessage}</p>}
         {(error || message) && <p role="alert">{error || message}</p>}
       </form>
     </ContainedDialog>
@@ -1336,6 +1418,7 @@ function SearchPicker({
   loading = false,
   error,
   retry,
+  autoFocus = false,
 }: {
   label: string;
   options: { id: string; label: string; searchText?: string }[];
@@ -1344,6 +1427,7 @@ function SearchPicker({
   loading?: boolean;
   error?: string;
   retry?: () => void;
+  autoFocus?: boolean;
 }) {
   const listId = useId();
   const [search, setSearch] = useState(
@@ -1375,6 +1459,7 @@ function SearchPicker({
       <FloatingField label={label}>
         <input
           role="combobox"
+          autoFocus={autoFocus}
           aria-autocomplete="list"
           aria-expanded={expanded}
           aria-controls={listId}

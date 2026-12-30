@@ -1078,11 +1078,9 @@ async function addUndraftedMovie(env, year, body, managerId) {
     )
   )
     throw httpError(409, "This movie is already in this season.");
-  if ((existing.results || []).filter((movie) => movie.undrafted).length >= 50)
-    throw httpError(400, "This season already has 50 undrafted movies.");
   const id = `${year}-undrafted-${crypto.randomUUID()}`;
   const added = await env.DB.prepare(
-    "INSERT INTO fantasy_office_movies (id, year, manager_name, draft_number, title, active, undrafted, non_theatrical, tmdb_id, movie_identity_json) SELECT ?, ?, '', ?, ?, 1, 1, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM fantasy_office_movies WHERE year = ? AND (lower(trim(title)) = lower(?) OR tmdb_id = ?)) AND (SELECT count(*) FROM fantasy_office_movies WHERE year = ? AND undrafted = 1) < 50",
+    "INSERT INTO fantasy_office_movies (id, year, manager_name, draft_number, title, active, undrafted, non_theatrical, tmdb_id, movie_identity_json) SELECT ?, ?, '', ?, ?, 1, 1, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM fantasy_office_movies WHERE year = ? AND (lower(trim(title)) = lower(?) OR tmdb_id = ?))",
   )
     .bind(
       id,
@@ -1095,14 +1093,10 @@ async function addUndraftedMovie(env, year, body, managerId) {
       year,
       title,
       identity?.tmdbId ?? null,
-      year,
     )
     .run();
   if (added.meta.changes !== 1)
-    throw httpError(
-      409,
-      "This movie already exists or the undrafted list is full.",
-    );
+    throw httpError(409, "This movie is already in this season.");
   await writeAudit(env, year, managerId, "add_undrafted_movie", {
     movieId: id,
     title,

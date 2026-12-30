@@ -139,7 +139,7 @@ test("past-year comparison collection excludes archived draft movies", async (t)
   assert.equal(completed.movies.length, 0);
 });
 
-test("creation requires admin and rejects duplicate, empty, wrong-year and over-limit additions", async (t) => {
+test("creation requires admin, rejects invalid additions and accepts more than 50 comparisons", async (t) => {
   const { env, sqlite, request } = await setup(t);
   const call = (year, body, auth = true) =>
     worker.fetch(
@@ -168,7 +168,15 @@ test("creation requires admin and rejects duplicate, empty, wrong-year and over-
     "INSERT INTO fantasy_office_movies (id,year,manager_name,draft_number,title,undrafted) VALUES (?,2026,'',?,?,1)",
   );
   for (let i = 0; i < 49; i++) insert.run(`u${i}`, `u${i}`, `Undrafted ${i}`);
-  assert.equal((await call(2026, { title: "One Too Many" })).status, 400);
+  const before = await request("/api/seasons/2026");
+  assert.equal((await call(2026, { title: "Comparison 51" })).status, 200);
+  assert.equal((await call(2026, { title: "Comparison 52" })).status, 200);
+  assert.equal((await call(2026, { title: " comparison 51 " })).status, 409);
+  const comparisons = await request("/api/seasons/2026/undrafted-movies");
+  assert.equal(comparisons.movies.length, 52);
+  const after = await request("/api/seasons/2026");
+  assert.deepEqual(after.standings, before.standings);
+  assert.deepEqual(after.draft, before.draft);
 });
 
 test("year-scoped TMDB search and server-verified identity keep comparisons distinct", async (t) => {

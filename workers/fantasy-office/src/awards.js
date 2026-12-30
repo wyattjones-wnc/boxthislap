@@ -117,8 +117,9 @@ export async function saveAward(
   if (resource === "award-events")
     return saveAnnouncement(env, year, id, body, actor);
   if (resource === "award-categories") {
+    if (remove) return deleteCategory(env, year, id, actor);
     const awardId = text(body.awardId, "Organization");
-    const name = text(body.name, "Award name");
+    let name = text(body.name, "Award name");
     const nominationPoints =
       body.nominationPoints === null ? null : points(body.nominationPoints);
     const winnerPoints =
@@ -156,12 +157,23 @@ export async function saveAward(
         );
     }
     const duplicate = await env.DB.prepare(
-      "SELECT id FROM fantasy_office_award_categories WHERE award_id = ? AND name = ? COLLATE NOCASE",
+      "SELECT id, name FROM fantasy_office_award_categories WHERE award_id = ? AND name = ? COLLATE NOCASE",
     )
       .bind(awardId, name)
       .first();
-    if (duplicate && duplicate.id !== id)
-      fail(409, "This organization already has an award with that name.");
+    if (duplicate && duplicate.id !== id) {
+      const configured = await env.DB.prepare(
+        "SELECT category_id FROM fantasy_office_award_category_rules WHERE year = ? AND category_id = ?",
+      )
+        .bind(year, duplicate.id)
+        .first();
+      if (id || configured)
+        fail(409, "This organization already has an award with that name.");
+      // A removed season rule can be restored without creating or renaming
+      // the shared category used by other years.
+      id = duplicate.id;
+      name = duplicate.name;
+    }
     id ||= crypto.randomUUID();
     await env.DB.batch([
       env.DB.prepare(
@@ -349,4 +361,43 @@ function audit(env, year, actor, action, details) {
   return env.DB.prepare(
     "INSERT INTO fantasy_office_audit_log (year, actor_manager_id, action, details_json) VALUES (?, ?, ?, ?)",
   ).bind(year, actor, action, JSON.stringify(details));
+}
+
+async function deleteCategory(env, year, id, actor) {
+  const category = await env.DB.prepare(
+    "SELECT c.award_id, c.name FROM fantasy_office_award_categories c JOIN fantasy_office_award_category_rules r ON r.category_id = c.id WHERE r.year = ? AND c.id = ?",
+  )
+    .bind(year, id)
+    .first();
+  if (!category) fail(404, "This category is not configured for this season.");
+  // Apply the same guard to every statement in the atomic batch, including
+  // legacy nominations saved before category IDs were available.
+  const unused =
+    "NOT EXISTS (SELECT 1 FROM fantasy_office_award_entries WHERE year = ? AND (category_id = ? OR (category_id IS NULL AND award_id = ? AND lower(trim(category)) = lower(trim(?)))))";
+  const guard = [year, id, category.award_id, category.name];
+  const results = await env.DB.batch([
+    env.DB.prepare(
+      `DELETE FROM fantasy_office_award_events WHERE year = ? AND category_id = ? AND ${unused}`,
+    ).bind(year, id, ...guard),
+    env.DB.prepare(
+      `INSERT INTO fantasy_office_audit_log (year, actor_manager_id, action, details_json) SELECT ?, ?, 'delete_award_category', ? WHERE EXISTS (SELECT 1 FROM fantasy_office_award_category_rules WHERE year = ? AND category_id = ?) AND ${unused}`,
+    ).bind(
+      year,
+      actor,
+      JSON.stringify({ id, awardId: category.award_id, name: category.name }),
+      year,
+      id,
+      ...guard,
+    ),
+    env.DB.prepare(
+      `DELETE FROM fantasy_office_award_category_rules WHERE year = ? AND category_id = ? AND ${unused}`,
+    ).bind(year, id, ...guard),
+  ]);
+  const deleted = results[2]?.meta?.changes ?? results[2]?.changes;
+  if (deleted !== 1)
+    fail(
+      409,
+      "This category has nominations or has changed. Remove its nominations first, then try again.",
+    );
+  return { id, deleted: true };
 }

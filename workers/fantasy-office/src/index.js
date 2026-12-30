@@ -81,7 +81,7 @@ export default {
             (request.method === "PUT" && rawId) ||
             (request.method === "DELETE" &&
               rawId &&
-              resource === "award-entries"))
+              ["award-entries", "award-categories"].includes(resource)))
         ) {
           const admin = await requireAdmin(request, env);
           const result = await saveAward(

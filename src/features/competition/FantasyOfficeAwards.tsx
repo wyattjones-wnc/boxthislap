@@ -1031,7 +1031,13 @@ export function FantasyOfficeAwards({
                         path: `award-entries/${encodeURIComponent(editor.entry!.id)}`,
                         method: "DELETE",
                       })
-                  : undefined
+                  : editor.kind === "category" && editor.category
+                    ? () =>
+                        mutation.mutate({
+                          path: `award-categories/${encodeURIComponent(editor.category!.id)}`,
+                          method: "DELETE",
+                        })
+                    : undefined
               }
             />
           )}
@@ -1215,6 +1221,12 @@ function AwardEditor({
       close={close}
       footer={
         <div className={styles.actions}>
+          {confirmDelete && editor.kind === "category" && (
+            <p className={styles.deleteNotice} role="status">
+              Delete this category and its announcement dates for this season?
+              Existing nominations must be removed first.
+            </p>
+          )}
           {remove && (
             <button
               type="button"
@@ -1224,7 +1236,11 @@ function AwardEditor({
                 confirmDelete ? remove() : setConfirmDelete(true)
               }
             >
-              {confirmDelete ? "Confirm delete" : "Delete nomination"}
+              {confirmDelete
+                ? "Confirm delete"
+                : editor.kind === "category"
+                  ? "Delete category"
+                  : "Delete nomination"}
             </button>
           )}
           {editor.kind === "entry" && !editor.entry && (

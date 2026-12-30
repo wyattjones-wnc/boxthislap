@@ -332,3 +332,8 @@
   flex: 1 1 200px;
   min-width: 0;
 }
+
+.deleteNotice {
+  flex-basis: 100%;
+  margin: 0;
+}

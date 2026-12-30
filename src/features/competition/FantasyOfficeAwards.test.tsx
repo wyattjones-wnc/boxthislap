@@ -1252,3 +1252,80 @@ it("does not guess missing winners when comparison awards fail and offers retry"
   await user.click(screen.getByRole("button", { name: "Retry checklist" }));
   await screen.findByRole("region", { name: "Winner checklist" });
 });
+
+it("requires confirmation to delete a category and uses the year-scoped category endpoint", async () => {
+  const user = userEvent.setup();
+  const awards = [
+    {
+      ...catalog[0],
+      categories: [
+        {
+          id: "picture",
+          name: "Best Picture",
+          nominationPoints: 5,
+          winnerPoints: 25,
+        },
+      ],
+    },
+  ];
+  const writes = renderAwards([], true, awards);
+  await user.click(
+    await screen.findByRole("button", { name: "Award settings" }),
+  );
+  await user.click(screen.getByLabelText("Academy Awards awards"));
+  await user.click(screen.getByRole("button", { name: "Edit Best Picture" }));
+  await user.click(screen.getByRole("button", { name: "Delete category" }));
+  expect(writes).toHaveLength(0);
+  expect(
+    screen.getByText(/Delete this category and its announcement dates/),
+  ).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Confirm delete" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(writes).toHaveLength(1);
+  expect(writes[0]).toMatchObject({ method: "DELETE" });
+  expect(writes[0].path).toContain(
+    "/admin/seasons/2027/award-categories/picture",
+  );
+});
+
+it("preserves the category editor and displays the reason when deletion is blocked", async () => {
+  const user = userEvent.setup();
+  const awards = [
+    {
+      ...catalog[0],
+      categories: [
+        {
+          id: "picture",
+          name: "Best Picture",
+          nominationPoints: 5,
+          winnerPoints: 25,
+        },
+      ],
+    },
+  ];
+  renderAwards([], true, awards);
+  const original = vi.mocked(globalThis.fetch).getMockImplementation()!;
+  vi.mocked(globalThis.fetch).mockImplementation(async (url, options) =>
+    options?.method === "DELETE"
+      ? new Response(
+          JSON.stringify({
+            error:
+              "This category has nominations. Remove its nominations first.",
+          }),
+          { status: 409 },
+        )
+      : original(url, options),
+  );
+  await user.click(
+    await screen.findByRole("button", { name: "Award settings" }),
+  );
+  await user.click(screen.getByLabelText("Academy Awards awards"));
+  await user.click(screen.getByRole("button", { name: "Edit Best Picture" }));
+  await user.click(screen.getByRole("button", { name: "Delete category" }));
+  await user.click(screen.getByRole("button", { name: "Confirm delete" }));
+  expect(await screen.findByRole("alert")).toHaveProperty(
+    "textContent",
+    "This category has nominations. Remove its nominations first.",
+  );
+  expect(screen.getByRole("dialog", { name: "Award settings" })).toBeTruthy();
+});

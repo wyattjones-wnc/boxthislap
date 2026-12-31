@@ -37,6 +37,8 @@ Lower-usage alternative: reload only the existing snapshot and do not request co
 
 ## Validation and deployment
 
+If **Update metrics** fails, the API returns a usage-specific service error with the GitHub HTTP status, rather than the generic Footy save error. HTTP 401 indicates an invalid or expired Worker's `GITHUB_ACTIONS_TOKEN`; 403 can indicate missing repository Actions write permission or a GitHub rate limit; 404 indicates an unavailable workflow or inaccessible repository; 422 indicates rejected workflow inputs or the `dev` ref. Check the existing credential and registered dispatcher without copying credentials into source or reports. Dispatch failures release the cooldown so a corrected request can be retried immediately. The refresh explicitly sends `apply_migrations=false` and `deploy_footy=false` along with its refresh task.
+
 - `npm run test:cloud-usage`: normalization, unknown/partial metrics, no scans, isolated publication, authenticated access and refresh cooldown/failure behavior.
 - `npm run check:types`, focused lint/format, production build and Footy Wrangler dry run.
 - `tests/e2e/cloud-usage.test.mjs`: admin navigation, responsive layouts, unavailable/stale data, explicit refresh request counts, non-admin access, and preservation of local editor projects.

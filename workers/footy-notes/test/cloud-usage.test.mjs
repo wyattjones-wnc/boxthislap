@@ -34,9 +34,10 @@ function fixture(managerId = "6") {
       }),
     },
   };
-  const call = (token) =>
+  const call = (token, method = "GET") =>
     worker.fetch(
       new Request("https://footy.test/api/cloud-usage", {
+        method,
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       }),
       env,
@@ -92,6 +93,11 @@ test("refresh dispatches only the fixed dev workflow and applies a bounded best-
     JSON.parse(calls[0].options.body).inputs.task,
     "cloud-usage-refresh",
   );
+  assert.equal(
+    JSON.parse(calls[0].options.body).inputs.apply_migrations,
+    false,
+  );
+  assert.equal(JSON.parse(calls[0].options.body).inputs.deploy_footy, false);
   assert.ok(
     calls[0].url.endsWith("/deploy-image-library-worker.yml/dispatches"),
   );
@@ -103,7 +109,52 @@ test("a failed dispatch releases its cooldown without exposing upstream secrets"
       f.env,
       async () => new Response("secret", { status: 403 }),
     ),
-    /GitHub could not/,
+    /GitHub HTTP 403/,
   );
   assert.ok(!f.values.has(REFRESH_KEY));
+});
+
+test("POST returns actionable dispatch errors and permits a retry without exposing upstream content", async (t) => {
+  const f = fixture();
+  const dispatch = t.mock.method(globalThis, "fetch");
+  t.mock.method(console, "error", () => {});
+  for (const [status, detail] of [
+    [401, "invalid or expired"],
+    [403, "Actions write access"],
+    [404, "workflow is unavailable"],
+    [422, "inputs or dev ref"],
+    [429, "rate limited"],
+    [500, "temporarily unavailable"],
+  ]) {
+    dispatch.mock.mockImplementation(
+      async () => new Response("private upstream secret", { status }),
+    );
+    const response = await f.call("token", "POST");
+    assert.equal(response.status, 503);
+    const body = await response.json();
+    assert.equal(body.ok, false);
+    assert.ok(body.error.includes(`GitHub HTTP ${status}`));
+    assert.ok(body.error.includes(detail));
+    assert.ok(!body.error.includes("private upstream secret"));
+    assert.ok(!body.error.includes("Footy data could not be saved"));
+    assert.ok(!f.values.has(REFRESH_KEY));
+  }
+  dispatch.mock.mockImplementation(async () => {
+    throw new Error("private transport secret");
+  });
+  const unavailable = await f.call("token", "POST");
+  assert.equal(unavailable.status, 503);
+  assert.equal(
+    (await unavailable.json()).error,
+    "Could not reach GitHub to request the usage update. Try again.",
+  );
+  assert.ok(!f.values.has(REFRESH_KEY));
+
+  dispatch.mock.mockImplementation(
+    async () => new Response(null, { status: 204 }),
+  );
+  const retry = await f.call("token", "POST");
+  assert.equal(retry.status, 202);
+  assert.equal((await retry.json()).queued, true);
+  assert.ok(f.values.has(REFRESH_KEY));
 });

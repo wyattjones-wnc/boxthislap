@@ -21,9 +21,9 @@ Provider analytics can be delayed or sampled. An aggregate of per-resource stora
 
 `modules/cloudUsage.js` defines the datasets, classification and display summaries. `scripts/cloud-usage/collect.mjs` makes bounded read-only analytics and resource-inventory requests. It never scans D1 application tables or lists/reads R2 objects. Five inventories are capped at one page; analytics grouping is capped at 2,000 rows per dataset. A hit at the bound is marked incomplete and excluded from totals. Partial failures leave other datasets available. A total analytics failure keeps the previous snapshot.
 
-The manual-only **Update Cloudflare Usage** reusable GitHub workflow runs the collector with the existing encrypted Cloudflare account/token secrets, then publishes one JSON snapshot to the existing Footy Push KV namespace under `cloud-usage:v1:snapshot`. Credentials are not copied into a Worker, the browser, generated reports, or public artifacts. Account metrics remain in private KV and are returned only after the existing Footy admin authentication. Other KV keys are never listed or changed. The Footy Push subscription scanner uses its own prefix.
+The manual-only **Update Cloudflare Usage** reusable GitHub workflow runs the collector with the existing encrypted Cloudflare account/token secrets, then publishes one JSON snapshot to the existing Footy Push KV namespace under `cloud-usage:v1:snapshot`. Cloudflare collector credentials are not copied into a Worker, the browser, generated reports, or public artifacts. Account metrics remain in private KV and are returned only after the existing Footy admin authentication. Other KV keys are never listed or changed. The Footy Push subscription scanner uses its own prefix.
 
-The Footy API exposes admin-only GET/POST `/api/cloud-usage`. GET reads the saved snapshot and image guard status; it performs no provider analytics query. POST requests the registered Cloud Services workflow on **dev** in `cloud-usage-refresh` mode, which invokes only the reusable collector using the Footy Worker's existing GitHub Actions credential. A 15-minute KV cooldown is best-effort, not an atomic billing guard. The workflow serializes runs. No new cron or continuous polling is added. The dashboard makes one delayed snapshot read after an explicit update request, cancels it when leaving, and otherwise reloads on user action. Cached snapshots are scoped by manager; the dashboard does not start Image Studio's editor APIs, and existing local image projects remain mounted when switching to usage.
+The Footy API exposes admin-only GET/POST `/api/cloud-usage`. GET reads the saved snapshot and image guard status; it performs no provider analytics query. POST requests the registered Cloud Services workflow on **dev** in `cloud-usage-refresh` mode, which invokes only the reusable collector using a short-lived GitHub App installation token when configured, or the existing personal token during migration. A 15-minute KV cooldown is best-effort, not an atomic billing guard. The workflow serializes runs. No new cron or continuous polling is added. The dashboard makes one delayed snapshot read after an explicit update request, cancels it when leaving, and otherwise reloads on user action. Cached snapshots are scoped by manager; the dashboard does not start Image Studio's editor APIs, and existing local image projects remain mounted when switching to usage.
 
 ## Bounded rollout review — December 19, 2026
 
@@ -34,6 +34,27 @@ A refresh uses **22 analytics/inventory API calls** (17 datasets and five resour
 The bounded live validation read all 17 datasets and five inventories successfully: 14 deployed Workers, 10 D1 databases, three R2 buckets, five KV namespaces and one Durable Object namespace. At that sample, today's provider totals were 7,655 Worker requests, 234,820 D1 rows read and 6,318 D1 rows written—about 7.7%, 4.7% and 6.3% of the respective Free daily reference allowances. These observations are sampled/delayed, not zero-risk guarantees or current invoices. KV reported 404 operations across its operation types; no provider permission change was needed. The existing image guard can be stopped while these metadata analytics remain available.
 
 Lower-usage alternative: reload only the existing snapshot and do not request collection. This is always available. New continuous collection or instrumentation across all Worker entrypoints would require a new usage review.
+
+## Automatic GitHub App authentication
+
+The metrics refresh can mint a new installation token on demand, so no personal-token renewal schedule is needed. App authentication takes priority over `GITHUB_ACTIONS_TOKEN`; partially configured App credentials fail explicitly instead of falling back. This applies to Cloud usage refresh only. The existing match-media and results dispatchers still use their existing personal token.
+
+### One-time administrator setup
+
+1. In GitHub **Settings → Developer settings → GitHub Apps**, create an App owned by the repository owner. Supply a name and homepage URL; disable webhooks. Set repository permission **Actions: Read and write**, leaving other optional permissions unset. Keep installation limited to the owner account. Do not configure OAuth or request user authorization.
+2. Install the App on **Only select repositories → boxthislap**. Record the numeric **App ID** from its settings and numeric **installation ID** from the installation settings URL (`/settings/installations/NUMBER`). These are different IDs.
+3. Generate a private key in the App settings. GitHub downloads a PKCS#1 PEM file. On your own computer, convert it to the unencrypted PKCS#8 format required by Cloudflare Web Crypto:
+
+   ```sh
+   openssl pkcs8 -topk8 -nocrypt -in downloaded-app-key.pem -out app-key-pkcs8.pem
+   ```
+
+4. In Cloudflare → **Workers & Pages → box-this-lap-footy-notes → Settings → Variables and Secrets**, add `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, and `GITHUB_APP_PRIVATE_KEY`. Save the key as a **Secret**, using the entire converted PEM including `BEGIN PRIVATE KEY` and `END PRIVATE KEY` lines and real newlines. IDs can also be saved as Secrets. Deploy the configuration. Never paste the key into chat, source control, workflow inputs, or logs. Protect the local key files and remove unnecessary copies after secure setup.
+5. Ensure the GitHub App authentication code is deployed through the existing Cloud Usage deployment workflow, then click **Update metrics**. The refresh now requests a new token automatically. The old `GITHUB_ACTIONS_TOKEN` may remain for other Footy dispatchers; replacing or removing it is a separate migration.
+
+The Worker signs a standard RS256 App JWT with native Web Crypto, backdating issuance by 60 seconds and limiting its validity to ten minutes. It requests an installation token restricted to the configured repository and Actions write permission. Tokens are used for that dispatch only, never returned to the browser, logged, persisted in KV, or shared with other features. An incomplete configuration, invalid key, token issuance failure, or dispatch failure releases the best-effort cooldown. Credentials and upstream response bodies are omitted from public errors. A fresh request after the 15-minute cooldown mints a new token; there is no background job or token cache.
+
+Each uncached explicit refresh adds **one GitHub token-issuance API call** and one local signature before the existing dispatch. Provider collection remains 22 bounded analytics/inventory requests and one snapshot KV write, with no new D1 scans, R2 object operations, cron jobs, or usage-limit changes. Requests within the existing cooldown do not sign or request a token. The App private key remains a long-lived secret: rotate it if compromised or required by account policy, and update the Worker secret. Automatic installation-token renewal does not rotate the App key itself.
 
 ## Validation and deployment
 

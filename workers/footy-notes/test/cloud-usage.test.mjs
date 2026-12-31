@@ -158,3 +158,130 @@ test("POST returns actionable dispatch errors and permits a retry without exposi
   assert.equal((await retry.json()).queued, true);
   assert.ok(f.values.has(REFRESH_KEY));
 });
+
+async function appFixture() {
+  const f = fixture();
+  const keys = await crypto.subtle.generateKey(
+    {
+      name: "RSASSA-PKCS1-v1_5",
+      modulusLength: 2048,
+      publicExponent: new Uint8Array([1, 0, 1]),
+      hash: "SHA-256",
+    },
+    true,
+    ["sign", "verify"],
+  );
+  const der = await crypto.subtle.exportKey("pkcs8", keys.privateKey);
+  const pem = `-----BEGIN PRIVATE KEY-----\n${Buffer.from(der).toString("base64")}\n-----END PRIVATE KEY-----`;
+  Object.assign(f.env, {
+    GITHUB_APP_ID: "123",
+    GITHUB_APP_INSTALLATION_ID: "456",
+    GITHUB_APP_PRIVATE_KEY: pem,
+  });
+  return { ...f, keys };
+}
+
+test("App authentication signs a valid short-lived JWT and renews a repository-scoped token after cooldown", async () => {
+  const f = await appFixture();
+  const now = Date.parse("2026-12-31T12:00:00Z");
+  let minted = 0,
+    dispatched = 0;
+  const request = async (url, options) => {
+    if (url.endsWith("/app/installations/456/access_tokens")) {
+      const jwt = options.headers.Authorization.slice(7);
+      const [header, claims, signature] = jwt.split(".");
+      assert.deepEqual(JSON.parse(Buffer.from(header, "base64url")), {
+        alg: "RS256",
+        typ: "JWT",
+      });
+      const payload = JSON.parse(Buffer.from(claims, "base64url"));
+      assert.equal(payload.iss, "123");
+      assert.equal(payload.exp - payload.iat, 600);
+      assert.equal(
+        await crypto.subtle.verify(
+          "RSASSA-PKCS1-v1_5",
+          f.keys.publicKey,
+          Buffer.from(signature, "base64url"),
+          new TextEncoder().encode(`${header}.${claims}`),
+        ),
+        true,
+      );
+      assert.deepEqual(JSON.parse(options.body), {
+        repositories: ["repo"],
+        permissions: { actions: "write" },
+      });
+      minted++;
+      return Response.json({ token: `installation-${minted}` });
+    }
+    dispatched++;
+    assert.equal(
+      options.headers.Authorization,
+      `Bearer installation-${minted}`,
+    );
+    assert.ok(url.endsWith("/deploy-image-library-worker.yml/dispatches"));
+    return new Response(null, { status: 204 });
+  };
+  assert.equal((await refreshCloudUsage(f.env, request, now)).queued, true);
+  assert.equal(
+    (await refreshCloudUsage(f.env, request, now + 1000)).queued,
+    false,
+  );
+  assert.equal(minted, 1);
+  delete f.env.GITHUB_ACTIONS_TOKEN;
+  assert.equal(
+    (await refreshCloudUsage(f.env, request, now + 900001)).queued,
+    true,
+  );
+  assert.equal(minted, 2);
+  assert.equal(dispatched, 2);
+  assert.deepEqual([...f.values.keys()], [REFRESH_KEY]);
+  assert.ok(!JSON.stringify([...f.values.values()]).includes("installation-"));
+});
+
+test("partial or malformed App configuration fails safely without falling back to the expired personal token", async () => {
+  const f = fixture();
+  f.env.GITHUB_APP_ID = "123";
+  const noFetch = async () => assert.fail("must not send a request");
+  await assert.rejects(
+    refreshCloudUsage(f.env, noFetch),
+    /authentication is incomplete/,
+  );
+  assert.ok(!f.values.has(REFRESH_KEY));
+  Object.assign(f.env, {
+    GITHUB_APP_INSTALLATION_ID: "456",
+    GITHUB_APP_PRIVATE_KEY: "private-invalid-secret",
+  });
+  await assert.rejects(refreshCloudUsage(f.env, noFetch), /PKCS#8 PEM/);
+  assert.ok(!f.values.has(REFRESH_KEY));
+});
+
+test("App token issuance failures release cooldown, hide response bodies, and never dispatch", async () => {
+  const f = await appFixture();
+  for (const status of [401, 403, 404, 422, 429, 500]) {
+    await assert.rejects(
+      refreshCloudUsage(f.env, async (url) => {
+        assert.ok(url.endsWith("/access_tokens"));
+        return new Response("private upstream secret", { status });
+      }),
+      (error) =>
+        error.status === 503 &&
+        error.message.includes(`GitHub HTTP ${status}`) &&
+        !error.message.includes("private upstream secret"),
+    );
+    assert.ok(!f.values.has(REFRESH_KEY));
+  }
+  for (const response of [Response.json({}), new Response("invalid-json")]) {
+    await assert.rejects(
+      refreshCloudUsage(f.env, async () => response),
+      /did not return an installation token/,
+    );
+    assert.ok(!f.values.has(REFRESH_KEY));
+  }
+  await assert.rejects(
+    refreshCloudUsage(f.env, async () => {
+      throw new Error("private network secret");
+    }),
+    /Could not reach GitHub to authenticate/,
+  );
+  assert.ok(!f.values.has(REFRESH_KEY));
+});

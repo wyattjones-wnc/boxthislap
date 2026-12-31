@@ -312,3 +312,28 @@ test("unknown or wrong-season IDs stop before collection or writes", async () =>
   assert.equal(selected.discoveryCalls.length, 0);
   assert.equal(selected.requests.filter((request) => request.body).length, 0);
 });
+
+test("an explicit no-discovery update preserves administrator sources even if another source is missing", async () => {
+  const configured = movie(1);
+  configured.letterboxdUrl = "";
+  configured.boxOfficeMojoReleaseId = "rl111";
+  const run = fixture({ movies: [configured] });
+  const report = await runFantasyOfficeUpdate({
+    ...run.options,
+    discoverMissingSources: false,
+  });
+  assert.equal(report.completedMovies, 1);
+  assert.deepEqual(run.discoveryCalls, []);
+  assert.equal(
+    run.requests.filter((request) => request.url.endsWith("/sources")).length,
+    0,
+  );
+  const saved = run.requests.find((request) =>
+    request.url.endsWith("/observations"),
+  );
+  assert.equal(
+    saved.body.observations.find((item) => item.metric === "domestic_gross")
+      .sourceUrl,
+    configured.boxOfficeMojoUrl,
+  );
+});

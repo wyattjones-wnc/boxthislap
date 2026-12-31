@@ -1,4 +1,3 @@
--- Read-only inspection of the exact undrafted film discussed in the task.
 SELECT id, year, title, tmdb_id, movie_identity_json, box_office_mojo_url,
        box_office_mojo_release_id, box_office_mojo_verified,
        letterboxd_url, rotten_tomatoes_url

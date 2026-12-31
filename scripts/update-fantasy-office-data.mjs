@@ -136,6 +136,7 @@ export async function runFantasyOfficeUpdate({
   fetchImpl = fetch,
   sourceFetch = fetchSource,
   discoverSources = discoverMovieSources,
+  discoverMissingSources = true,
   log = console.log,
   saveReport = writeReport,
 } = {}) {
@@ -211,9 +212,10 @@ export async function runFantasyOfficeUpdate({
       );
       await saveReport(report);
       if (
-        !movie.letterboxdUrl ||
-        !movie.rottenTomatoesUrl ||
-        (!movie.nonTheatrical && !movie.boxOfficeMojoUrl)
+        discoverMissingSources &&
+        (!movie.letterboxdUrl ||
+          !movie.rottenTomatoesUrl ||
+          (!movie.nonTheatrical && !movie.boxOfficeMojoUrl))
       ) {
         const discovery = {
           movieId: movie.id,

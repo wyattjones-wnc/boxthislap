@@ -89,6 +89,7 @@ export const navItems: Record<NavScope, NavItem[]> = {
     { label: "Draft", route: "fantasy-office-2025-draft" },
     { label: "Movies", route: "fantasy-office-2025-movies" },
     { label: "Results", route: "fantasy-office-2025-results" },
+    { label: "Manage", route: "fantasy-office-2025-manage", adminOnly: true },
     { label: "Leagues", route: "leagues" },
   ],
   "fantasy-office-2026": [

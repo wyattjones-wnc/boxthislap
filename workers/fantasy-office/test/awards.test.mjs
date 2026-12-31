@@ -784,3 +784,134 @@ test("undrafted nominations, winners, edits and deletion remain isolated even in
   );
   assert.deepEqual((await request("seasons/2026")).standings, before.standings);
 });
+
+test("category deletion is admin-only, scoped to the season, and preserves other years and organization dates", async (t) => {
+  const { request, sqlite } = await setup(t);
+  const award = await request("admin/seasons/2026/award-types", "POST", {
+    name: "Delete test",
+    nominationPoints: 5,
+    winnerPoints: 25,
+  });
+  const body = {
+    awardId: award.id,
+    name: "Unused category",
+    nominationPoints: 5,
+    winnerPoints: 25,
+    nomineeDate: "2026-01-01",
+    winnerDate: "2026-02-01",
+  };
+  const category = await request(
+    "admin/seasons/2026/award-categories",
+    "POST",
+    body,
+  );
+  await request(`admin/seasons/2027/award-types/${award.id}`, "PUT", {
+    name: "Delete test",
+    nominationPoints: 5,
+    winnerPoints: 25,
+  });
+  await request(`admin/seasons/2027/award-categories/${category.id}`, "PUT", {
+    ...body,
+    winnerDate: "2027-02-01",
+  });
+  await request("admin/seasons/2026/award-events", "POST", {
+    awardId: award.id,
+    eventType: "winner",
+    eventDate: "2026-03-01",
+  });
+  const path = `admin/seasons/2026/award-categories/${category.id}`;
+  await request(path, "DELETE", undefined, "", 401);
+  assert.equal(
+    (await request("seasons/2026/awards")).catalog[0].categories.length,
+    1,
+  );
+  await request(path, "DELETE");
+  const after = await request("seasons/2026/awards");
+  assert.deepEqual(after.catalog[0].categories, []);
+  assert.equal(after.events.length, 1);
+  assert.equal(after.events[0].categoryId, null);
+  assert.equal(
+    (await request("seasons/2027/awards")).catalog[0].categories[0].id,
+    category.id,
+  );
+  assert.ok(
+    (await request("seasons/2027/awards")).events.some(
+      (event) => event.categoryId === category.id,
+    ),
+  );
+  assert.equal(
+    sqlite
+      .prepare(
+        "SELECT count(*) AS count FROM fantasy_office_audit_log WHERE action = 'delete_award_category'",
+      )
+      .get().count,
+    1,
+  );
+  await request(path, "DELETE", undefined, "admin", 404);
+  const restored = await request(
+    "admin/seasons/2026/award-categories",
+    "POST",
+    { ...body, name: "unused category" },
+  );
+  assert.equal(restored.id, category.id);
+  assert.equal(
+    (await request("seasons/2027/awards")).catalog[0].categories[0].name,
+    "Unused category",
+  );
+  await request(
+    `admin/seasons/2025/award-categories/${category.id}`,
+    "DELETE",
+    undefined,
+    "admin",
+    409,
+  );
+});
+
+test("categories used by drafted, undrafted or legacy nominations cannot be deleted", async (t) => {
+  const { request, sqlite } = await setup(t);
+  const award = await request("admin/seasons/2026/award-types", "POST", {
+    name: "Used award",
+    nominationPoints: 5,
+    winnerPoints: 25,
+  });
+  const category = await request(
+    "admin/seasons/2026/award-categories",
+    "POST",
+    {
+      awardId: award.id,
+      name: "Picture",
+      nominationPoints: 5,
+      winnerPoints: 25,
+      winnerDate: "2026-02-01",
+    },
+  );
+  const entry = await request("admin/seasons/2026/award-entries", "POST", {
+    awardId: award.id,
+    movieId: "movie-1",
+    categoryId: category.id,
+    winner: false,
+  });
+  const path = `admin/seasons/2026/award-categories/${category.id}`;
+  await request(path, "DELETE", undefined, "admin", 409);
+  sqlite.exec(
+    "UPDATE fantasy_office_movies SET undrafted = 1 WHERE id = 'movie-1'",
+  );
+  await request(path, "DELETE", undefined, "admin", 409);
+  sqlite
+    .prepare(
+      "UPDATE fantasy_office_award_entries SET category_id = NULL, category = '  PICTURE  ' WHERE id = ?",
+    )
+    .run(entry.id);
+  await request(path, "DELETE", undefined, "admin", 409);
+  assert.equal(
+    sqlite
+      .prepare(
+        "SELECT count(*) AS count FROM fantasy_office_audit_log WHERE action = 'delete_award_category'",
+      )
+      .get().count,
+    0,
+  );
+  assert.equal((await request("seasons/2026/awards")).events.length, 1);
+  await request(`admin/seasons/2026/award-entries/${entry.id}`, "DELETE");
+  await request(path, "DELETE");
+});

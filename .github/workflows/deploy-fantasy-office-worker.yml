@@ -15,6 +15,13 @@ on:
         type: boolean
         default: false
 
+      atonement_task:
+        description: Inspect or repair the retained box office baseline for Atonement (2026)
+        required: true
+        type: choice
+        default: none
+        options: [none, inspect, repair]
+
 permissions:
   contents: read
 
@@ -33,6 +40,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:fantasy-office
+      - run: node --test scripts/repair-atonement-box-office.test.mjs
+        if: inputs.atonement_task == 'repair'
       - name: Apply reviewed Fantasy Office migrations
         if: ${{ inputs.apply_migrations }}
         run: npx wrangler d1 migrations apply formula-one --remote --config workers/fantasy-office/wrangler.toml
@@ -45,7 +54,14 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Inspect the exact Atonement box office record
+        if: inputs.atonement_task == 'inspect' || inputs.atonement_task == 'repair'
+        run: npx wrangler d1 execute formula-one --remote --config workers/fantasy-office/wrangler.toml --command="$(cat scripts/inspect-atonement-box-office.sql)" --json
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Configure TMDB read credential
+        if: inputs.atonement_task != 'inspect'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -62,7 +78,35 @@ jobs:
             exit 1
           fi
       - name: Deploy Fantasy Office Worker
+        if: inputs.atonement_task != 'inspect'
         run: npx wrangler deploy --config workers/fantasy-office/wrangler.toml
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Reset only the reviewed Atonement domestic baseline
+        if: inputs.atonement_task == 'repair'
+        run: npx wrangler d1 execute formula-one --remote --config workers/fantasy-office/wrangler.toml --file scripts/repair-atonement-box-office.sql
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Collect Atonement from the administrator-provided sources
+        if: inputs.atonement_task == 'repair'
+        env:
+          FANTASY_OFFICE_SYNC_SECRET: ${{ secrets.FANTASY_OFFICE_SYNC_SECRET }}
+          FANTASY_OFFICE_YEAR: "2026"
+          FANTASY_OFFICE_MOVIE_IDS: 2026-undrafted-95625009-ac45-4fca-a4ae-a9a20e43f76d
+          FANTASY_OFFICE_MOVIE_LIMIT: "0"
+        run: |
+          node --input-type=module <<'NODE'
+          import { runFantasyOfficeUpdate } from './scripts/update-fantasy-office-data.mjs';
+          import { classifyFantasyOfficeRun } from './scripts/fantasy-office-run-status.mjs';
+          const report = await runFantasyOfficeUpdate({ discoverMissingSources: false });
+          process.exitCode = classifyFantasyOfficeRun(report).exitCode;
+          NODE
+      - name: Verify the repaired Atonement record
+        if: always() && inputs.atonement_task == 'repair'
+        run: npx wrangler d1 execute formula-one --remote --config workers/fantasy-office/wrangler.toml --command="$(cat scripts/inspect-atonement-box-office.sql)" --json
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

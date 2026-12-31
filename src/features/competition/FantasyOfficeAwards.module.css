@@ -294,3 +294,46 @@
   height: 20px;
   margin: 0;
 }
+.undraftedToggle {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--surface-panel);
+}
+.undraftedToggle input {
+  flex: 0 0 auto;
+}
+
+.winnerCategory {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.winnerCategory h3,
+.winnerCategory p {
+  margin: 0;
+}
+.winnerCategory > button {
+  justify-self: start;
+}
+.winnerNominee {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.winnerNominee > span {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.deleteNotice {
+  flex-basis: 100%;
+  margin: 0;
+}

@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-30T21:50:52.727Z",
+  "generatedAt": "2026-12-31T17:57:45.481Z",
   "schemaVersion": 4,
   "source": "football-data.org + TheSportsDB + Arsenal.com + U.S. Soccer + UEFA.com + iCalendar",
   "updateTracker": {
-    "generatedAt": "2026-12-30T21:50:52.727Z",
-    "attemptedAt": "2026-12-30T21:50:52.727Z",
-    "updatedAt": "2026-12-30T21:50:52.727Z",
-    "oldestTeamUpdatedAt": "2026-12-30T21:50:52.727Z",
+    "generatedAt": "2026-12-31T17:57:45.481Z",
+    "attemptedAt": "2026-12-31T17:57:45.481Z",
+    "updatedAt": "2026-12-31T17:57:45.481Z",
+    "oldestTeamUpdatedAt": "2026-12-31T17:57:45.481Z",
     "competitionCount": 9,
     "competitionFixtureCount": 1873,
     "teamCount": 7,
@@ -44,14 +44,14 @@
     "sync": {
       "status": "synced",
       "rows": 324,
-      "syncedAt": "2026-12-30T21:50:52.727Z",
+      "syncedAt": "2026-12-31T17:57:45.481Z",
       "appended": 0,
       "updated": 324
     }
   },
   "competitionSchedules": [
     {
-      "attemptedAt": "2026-12-30T21:56:25.286Z",
+      "attemptedAt": "2026-12-31T18:03:11.582Z",
       "competition": {
         "code": "PL",
         "followedTeamNames": [
@@ -9305,8 +9305,11 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "IN_PLAY",
-          "finalResult": null,
+          "status": "FINISHED",
+          "finalResult": {
+            "homeScore": "2",
+            "awayScore": "5"
+          },
           "time": "20:15:00",
           "timestamp": "2026-12-30T20:15:00Z",
           "venue": "",
@@ -9319,7 +9322,19 @@
           "teamId": "",
           "teamName": "",
           "homeTeamId": "team:aston-villa-fc",
-          "awayTeamId": "team:liverpool-fc"
+          "awayTeamId": "team:liverpool-fc",
+          "matchNote": {
+            "matchId": "footy_comp_football_data_org_560714",
+            "homeScore": "2",
+            "awayScore": "5",
+            "kit": "",
+            "followGoalAssists": [],
+            "opponentGoalAssists": [],
+            "note": "",
+            "highlightLink": "",
+            "revision": 1,
+            "updatedAt": "2026-12-31 18:05:38"
+          }
         },
         {
           "away": "Chelsea FC",
@@ -9342,8 +9357,11 @@
           "sources": [
             "football-data.org"
           ],
-          "status": "IN_PLAY",
-          "finalResult": null,
+          "status": "FINISHED",
+          "finalResult": {
+            "homeScore": "0",
+            "awayScore": "4"
+          },
           "time": "20:15:00",
           "timestamp": "2026-12-30T20:15:00Z",
           "venue": "",
@@ -9356,7 +9374,19 @@
           "teamId": "",
           "teamName": "",
           "homeTeamId": "team:ipswich-town-fc",
-          "awayTeamId": "team:chelsea-fc"
+          "awayTeamId": "team:chelsea-fc",
+          "matchNote": {
+            "matchId": "footy_comp_football_data_org_560718",
+            "homeScore": "0",
+            "awayScore": "4",
+            "kit": "",
+            "followGoalAssists": [],
+            "opponentGoalAssists": [],
+            "note": "",
+            "highlightLink": "",
+            "revision": 1,
+            "updatedAt": "2026-12-31 18:05:38"
+          }
         },
         {
           "away": "Everton FC",
@@ -9487,7 +9517,8 @@
           "sourceIds": {
             "football-data.org": "560725",
             "iCalendar": "6a3507b354aa884cc83aa4b5",
-            "Arsenal.com": "5mo07j30gwx7oizdw6ypbse8k"
+            "Arsenal.com": "5mo07j30gwx7oizdw6ypbse8k",
+            "TheSportsDB": "2494182"
           },
           "sources": [
             "football-data.org"
@@ -16842,15 +16873,15 @@
       "notes": [
         "Loaded the full Premier League 2026 schedule (380 matches)."
       ],
-      "previousUpdatedAt": "2026-12-29T18:08:45.409Z",
+      "previousUpdatedAt": "2026-12-30T21:50:52.727Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-30T21:50:52.727Z"
+      "updatedAt": "2026-12-31T17:57:45.481Z"
     },
     {
-      "attemptedAt": "2026-12-30T21:56:56.963Z",
+      "attemptedAt": "2026-12-31T18:03:43.227Z",
       "competition": {
         "category": "",
         "code": "ELC",
@@ -17637,15 +17668,15 @@
       "notes": [
         "Loaded all 15 currently published EFL Cup matches from TheSportsDB."
       ],
-      "previousUpdatedAt": "2026-12-29T18:08:45.409Z",
+      "previousUpdatedAt": "2026-12-30T21:50:52.727Z",
       "sources": [
         "TheSportsDB"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-30T21:50:52.727Z"
+      "updatedAt": "2026-12-31T17:57:45.481Z"
     },
     {
-      "attemptedAt": "2026-12-30T21:56:37.980Z",
+      "attemptedAt": "2026-12-31T18:03:24.256Z",
       "competition": {
         "code": "CL",
         "followedTeamNames": [
@@ -24514,15 +24545,15 @@
       "notes": [
         "Loaded the full UEFA Champions League 2026 schedule (144 matches)."
       ],
-      "previousUpdatedAt": "2026-12-29T18:08:45.409Z",
+      "previousUpdatedAt": "2026-12-30T21:50:52.727Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-30T21:50:52.727Z"
+      "updatedAt": "2026-12-31T17:57:45.481Z"
     },
     {
-      "attemptedAt": "2026-12-30T21:56:44.802Z",
+      "attemptedAt": "2026-12-31T18:03:31.284Z",
       "competition": {
         "code": "PD",
         "followedTeamNames": [
@@ -40938,15 +40969,15 @@
       "notes": [
         "Loaded the full Primera Division 2026 schedule (380 matches)."
       ],
-      "previousUpdatedAt": "2026-12-29T18:08:45.409Z",
+      "previousUpdatedAt": "2026-12-30T21:50:52.727Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-30T21:50:52.727Z"
+      "updatedAt": "2026-12-31T17:57:45.481Z"
     },
     {
-      "attemptedAt": "2026-12-30T21:56:51.353Z",
+      "attemptedAt": "2026-12-31T18:03:38.324Z",
       "competition": {
         "code": "ELC",
         "followedTeamNames": [
@@ -65549,15 +65580,15 @@
       "notes": [
         "Loaded the full Championship 2026 schedule (552 matches)."
       ],
-      "previousUpdatedAt": "2026-12-29T18:08:45.409Z",
+      "previousUpdatedAt": "2026-12-30T21:50:52.727Z",
       "sources": [
         "football-data.org"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-30T21:50:52.727Z"
+      "updatedAt": "2026-12-31T17:57:45.481Z"
     },
     {
-      "attemptedAt": "2026-12-30T21:57:03.408Z",
+      "attemptedAt": "2026-12-31T18:03:49.675Z",
       "competition": {
         "category": "",
         "code": "SDE",
@@ -65662,15 +65693,15 @@
       "notes": [
         "Loaded all 2 currently published Supercopa de España matches from TheSportsDB."
       ],
-      "previousUpdatedAt": "2026-12-29T18:08:45.409Z",
+      "previousUpdatedAt": "2026-12-30T21:50:52.727Z",
       "sources": [
         "TheSportsDB"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-30T21:50:52.727Z"
+      "updatedAt": "2026-12-31T17:57:45.481Z"
     },
     {
-      "attemptedAt": "2026-12-30T21:57:03.410Z",
+      "attemptedAt": "2026-12-31T18:03:49.677Z",
       "competition": {
         "category": "international",
         "code": "INT-FRIENDLY",
@@ -66135,16 +66166,16 @@
       "notes": [
         "Preserved 10 USMNT and USWNT international friendlies."
       ],
-      "previousUpdatedAt": "2026-12-29T18:08:45.409Z",
+      "previousUpdatedAt": "2026-12-30T21:50:52.727Z",
       "sources": [
         "TheSportsDB",
         "U.S. Soccer"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-30T21:50:52.727Z"
+      "updatedAt": "2026-12-31T17:57:45.481Z"
     },
     {
-      "attemptedAt": "2026-12-30T21:57:03.410Z",
+      "attemptedAt": "2026-12-31T18:03:49.677Z",
       "competition": {
         "category": "international",
         "code": "UNL",
@@ -72284,15 +72315,15 @@
       "notes": [
         "Loaded all 180 published UEFA Nations League matches from UEFA.com."
       ],
-      "previousUpdatedAt": "2026-12-29T18:08:45.409Z",
+      "previousUpdatedAt": "2026-12-30T21:50:52.727Z",
       "sources": [
         "UEFA.com"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-30T21:50:52.727Z"
+      "updatedAt": "2026-12-31T17:57:45.481Z"
     },
     {
-      "attemptedAt": "2026-12-30T21:57:23.039Z",
+      "attemptedAt": "2026-12-31T18:04:09.301Z",
       "competition": {
         "code": "MLS",
         "followedTeamNames": [
@@ -79719,12 +79750,12 @@
       "notes": [
         "Loaded the full available MLS schedule (210 matches)."
       ],
-      "previousUpdatedAt": "2026-12-29T18:08:45.409Z",
+      "previousUpdatedAt": "2026-12-30T21:50:52.727Z",
       "sources": [
         "iCalendar"
       ],
       "status": "updated",
-      "updatedAt": "2026-12-30T21:50:52.727Z"
+      "updatedAt": "2026-12-31T17:57:45.481Z"
     }
   ],
   "teamCatalog": [
@@ -81614,7 +81645,8 @@
       "name": "Ipswich Town",
       "prettyName": "Ipswich Town",
       "providerTeamIds": {
-        "football-data.org": "349"
+        "football-data.org": "349",
+        "TheSportsDB": "133622"
       }
     },
     {
@@ -81634,7 +81666,8 @@
       "name": "Ipswich Town FC",
       "prettyName": "Ipswich Town FC",
       "providerTeamIds": {
-        "football-data.org": "349"
+        "football-data.org": "349",
+        "TheSportsDB": "133622"
       }
     },
     {
@@ -84343,9 +84376,9 @@
   ],
   "teamSchedules": [
     {
-      "attemptedAt": "2026-12-30T21:50:52.727Z",
-      "updatedAt": "2026-12-30T21:50:52.727Z",
-      "previousUpdatedAt": "2026-12-29T18:08:45.409Z",
+      "attemptedAt": "2026-12-31T17:57:45.481Z",
+      "updatedAt": "2026-12-31T17:57:45.481Z",
+      "previousUpdatedAt": "2026-12-30T21:50:52.727Z",
       "status": "updated",
       "team": {
         "badge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
@@ -85755,7 +85788,7 @@
           "priority": "1",
           "round": "18",
           "season": "2026",
-          "source": "football-data.org + TheSportsDB + Arsenal.com + iCalendar",
+          "source": "football-data.org + Arsenal.com + iCalendar + TheSportsDB",
           "sourceIds": {
             "iCalendar": "6a3507b354aa884ccf093b0c",
             "Arsenal.com": "5k98u10rvrdf6gp4vnc5fndas",
@@ -85764,11 +85797,11 @@
           },
           "sources": [
             "football-data.org",
-            "TheSportsDB",
             "Arsenal.com",
-            "iCalendar"
+            "iCalendar",
+            "TheSportsDB"
           ],
-          "sourceDetail": "team-upcoming",
+          "sourceDetail": "monthly-graphql",
           "status": "FINISHED",
           "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
           "teamId": "1",
@@ -85804,18 +85837,20 @@
           "priority": "1",
           "round": "19",
           "season": "2026",
-          "source": "football-data.org + Arsenal.com + iCalendar",
+          "source": "football-data.org + TheSportsDB + Arsenal.com + iCalendar",
           "sourceIds": {
             "iCalendar": "6a3507b354aa884cc83aa4b5",
             "Arsenal.com": "5mo07j30gwx7oizdw6ypbse8k",
-            "football-data.org": "560725"
+            "football-data.org": "560725",
+            "TheSportsDB": "2494182"
           },
           "sources": [
             "football-data.org",
+            "TheSportsDB",
             "Arsenal.com",
             "iCalendar"
           ],
-          "sourceDetail": "monthly-graphql",
+          "sourceDetail": "team-upcoming",
           "status": "TIMED",
           "teamBadge": "https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png",
           "teamId": "1",
@@ -85826,6 +85861,8 @@
           "awayProviderTeamId": "349",
           "homeProviderTeamId": "57",
           "finalResult": null,
+          "awaySportDbTeamId": "133622",
+          "homeSportDbTeamId": "133604",
           "lastSeen": "",
           "matchId": "footy_cc2f1cbb220c",
           "isFriendly": false,
@@ -86756,19 +86793,19 @@
         }
       ],
       "notes": [
-        "Loaded 29 all-status matches from 2026-11-30 through 2027-12-30.",
+        "Loaded 29 all-status matches from 2026-12-01 through 2027-12-31.",
         "Running competitions: Premier League (PL), Football League Cup (FLC), UEFA Champions League (CL).",
         "Loaded 1 TheSportsDB team-upcoming matches and 0 league-season matches.",
         "Loaded 30 Arsenal.com fixtures from monthly GraphQL windows.",
-        "Loaded 26 iCalendar fixtures from 2026-07-01 through 2027-12-30.",
+        "Loaded 26 iCalendar fixtures from 2026-07-01 through 2027-12-31.",
         "Preserved 24 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-30T21:50:52.727Z",
-      "updatedAt": "2026-12-30T21:50:52.727Z",
-      "previousUpdatedAt": "2026-12-29T18:08:45.409Z",
+      "attemptedAt": "2026-12-31T17:57:45.481Z",
+      "updatedAt": "2026-12-31T17:57:45.481Z",
+      "previousUpdatedAt": "2026-12-30T21:50:52.727Z",
       "status": "updated",
       "team": {
         "badge": "https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png",
@@ -89134,18 +89171,18 @@
         }
       ],
       "notes": [
-        "Loaded 27 all-status matches from 2026-11-30 through 2027-12-30.",
+        "Loaded 27 all-status matches from 2026-12-01 through 2027-12-31.",
         "Running competitions: Primera Division (PD), UEFA Champions League (CL).",
         "Loaded 1 TheSportsDB team-upcoming matches and 1 league-season matches.",
-        "Loaded 26 iCalendar fixtures from 2026-07-01 through 2027-12-30.",
+        "Loaded 26 iCalendar fixtures from 2026-07-01 through 2027-12-31.",
         "Preserved 25 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-30T21:50:52.727Z",
-      "updatedAt": "2026-12-30T21:50:52.727Z",
-      "previousUpdatedAt": "2026-12-29T18:08:45.409Z",
+      "attemptedAt": "2026-12-31T17:57:45.481Z",
+      "updatedAt": "2026-12-31T17:57:45.481Z",
+      "previousUpdatedAt": "2026-12-30T21:50:52.727Z",
       "status": "updated",
       "team": {
         "badge": "https://r2.thesportsdb.com/images/media/team/badge/ezpymt1675092551.png",
@@ -91312,18 +91349,18 @@
         }
       ],
       "notes": [
-        "Loaded 28 all-status matches from 2026-11-30 through 2027-12-30.",
+        "Loaded 28 all-status matches from 2026-12-01 through 2027-12-31.",
         "Running competitions: Championship (ELC), Football League Cup (FLC).",
         "Loaded 1 TheSportsDB team-upcoming matches and 0 league-season matches.",
-        "Loaded 26 iCalendar fixtures from 2026-07-01 through 2027-12-30.",
+        "Loaded 26 iCalendar fixtures from 2026-07-01 through 2027-12-31.",
         "Preserved 22 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-30T21:50:52.727Z",
-      "updatedAt": "2026-12-30T21:50:52.727Z",
-      "previousUpdatedAt": "2026-12-29T18:08:45.409Z",
+      "attemptedAt": "2026-12-31T17:57:45.481Z",
+      "updatedAt": "2026-12-31T17:57:45.481Z",
+      "previousUpdatedAt": "2026-12-30T21:50:52.727Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/usmnt.svg",
@@ -91608,9 +91645,9 @@
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-30T21:50:52.727Z",
-      "updatedAt": "2026-12-30T21:50:52.727Z",
-      "previousUpdatedAt": "2026-12-29T18:08:45.409Z",
+      "attemptedAt": "2026-12-31T17:57:45.481Z",
+      "updatedAt": "2026-12-31T17:57:45.481Z",
+      "previousUpdatedAt": "2026-12-30T21:50:52.727Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/uswnt.svg",
@@ -92186,9 +92223,9 @@
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-30T21:50:52.727Z",
-      "updatedAt": "2026-12-30T21:50:52.727Z",
-      "previousUpdatedAt": "2026-12-29T18:08:45.409Z",
+      "attemptedAt": "2026-12-31T17:57:45.481Z",
+      "updatedAt": "2026-12-31T17:57:45.481Z",
+      "previousUpdatedAt": "2026-12-30T21:50:52.727Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/charlotte-fc.svg",
@@ -93952,15 +93989,15 @@
       "notes": [
         "Skipped football-data.org; no provider team ID configured.",
         "Skipped TheSportsDB; no SportDB Team ID configured.",
-        "Loaded 14 iCalendar fixtures from 2026-01-01 through 2027-12-30.",
+        "Loaded 14 iCalendar fixtures from 2026-01-01 through 2027-12-31.",
         "Preserved 34 registered fixtures that were not returned by providers this run."
       ],
       "errors": []
     },
     {
-      "attemptedAt": "2026-12-30T21:50:52.727Z",
-      "updatedAt": "2026-12-30T21:50:52.727Z",
-      "previousUpdatedAt": "2026-12-29T18:08:45.409Z",
+      "attemptedAt": "2026-12-31T17:57:45.481Z",
+      "updatedAt": "2026-12-31T17:57:45.481Z",
+      "previousUpdatedAt": "2026-12-30T21:50:52.727Z",
       "status": "updated",
       "team": {
         "badge": "assets/teams/inter-miami-cf.webp",
@@ -95540,7 +95577,7 @@
       "notes": [
         "Skipped football-data.org; no provider team ID configured.",
         "Skipped TheSportsDB; no SportDB Team ID configured.",
-        "Loaded 14 iCalendar fixtures from 2026-01-01 through 2027-12-30.",
+        "Loaded 14 iCalendar fixtures from 2026-01-01 through 2027-12-31.",
         "Preserved 28 registered fixtures that were not returned by providers this run."
       ],
       "errors": []

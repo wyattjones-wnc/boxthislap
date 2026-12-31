@@ -161,6 +161,9 @@ export function sourceConfidence(expectedTitle, expectedYear, candidate) {
   const titleScore =
     expected === actual ? 1 : tokenSimilarity(expected, actual);
   const candidateYear = Number(candidate.year) || 0;
+  // A matching title cannot identify a remake from an unrelated release year.
+  if (candidateYear && Math.abs(candidateYear - Number(expectedYear)) > 1)
+    return 0;
   const yearScore = !candidateYear
     ? 0.75
     : candidateYear === Number(expectedYear)

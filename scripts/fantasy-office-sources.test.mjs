@@ -12,6 +12,7 @@ import {
   extractWeekendWinners,
   releaseIdFromUrl,
   sourceConfidence,
+  bestCandidate,
 } from "./fantasy-office-sources.mjs";
 
 test("extracts the three source metrics", () => {
@@ -223,5 +224,34 @@ test("unreadable primary rendered scores cannot fall back to sidebar ratings", (
         '<media-scorecard><rt-text slot="audience-score">88%</rt-text></media-scorecard><script>{"tomatometerScore":98}</script>',
       ),
     { sourceType: "PARSE_ERROR" },
+  );
+});
+
+test("rejects a same-title film from a conflicting year while preserving adjacent release years", () => {
+  const wrong = {
+    title: "Atonement",
+    year: 2007,
+    url: "https://www.boxofficemojo.com/title/tt0783233/",
+  };
+  assert.equal(sourceConfidence("Atonement", 2026, wrong), 0);
+  // Box Office Mojo uses the lowest discovery threshold of the providers.
+  assert.equal(bestCandidate([wrong], "Atonement", 2026, 0.72), null);
+  const correct = {
+    title: "Atonement",
+    year: 2026,
+    url: "https://example.test/correct",
+  };
+  assert.equal(
+    bestCandidate([wrong, correct], "Atonement", 2026).url,
+    correct.url,
+  );
+  assert.ok(
+    sourceConfidence("Atonement", 2026, { ...correct, year: 2025 }) >= 0.8,
+  );
+  assert.ok(
+    sourceConfidence("Atonement", 2026, { ...correct, year: 2027 }) >= 0.8,
+  );
+  assert.ok(
+    sourceConfidence("Atonement", 2026, { ...correct, year: null }) >= 0.8,
   );
 });

@@ -127,7 +127,7 @@ test("rejects unauthorized writes, invalid managers and destructive replacement"
   await assert.rejects(call("PUT", body, null, true), { status: 401 });
   await assert.rejects(call("PUT", body, "2", true), { status: 403 });
   await assert.rejects(call("PUT", body), { status: 405 });
-  await assert.rejects(call("PUT", body, "6", true, "main"), { status: 403 });
+  await assert.rejects(call("PUT", body, "6", true, "main"), { status: 409 });
   await assert.rejects(call("PUT", { ...body, records: [] }, "6", true), {
     status: 400,
   });
@@ -148,4 +148,37 @@ test("rejects unauthorized writes, invalid managers and destructive replacement"
     });
   }
   assert.deepEqual(await call(), state);
+});
+
+test("promotion copies saved dev winners once and keeps main edits isolated", async (t) => {
+  const { call, db } = setup(t);
+  const dev = await call();
+  dev.records.find((row) => row.ID === "6")["Winner Manager ID"] = "2";
+  dev.records.find((row) => row.ID === "6").IsCompleted = "TRUE";
+  await call(
+    "PUT",
+    { records: dev.records, expectedRevision: dev.revision },
+    "6",
+    true,
+  );
+  const migration = readFileSync(
+    new URL("../migrations/0024_promote_league_records.sql", import.meta.url),
+    "utf8",
+  );
+  db.exec(migration);
+  const main = await call("GET", {}, null, false, "main");
+  assert.equal(main.initialized, true);
+  assert.deepEqual(main.records, dev.records);
+  const records = structuredClone(main.records);
+  records.find((row) => row.ID === "6")["Winner Manager ID"] = "6";
+  const body = { records, expectedRevision: main.revision };
+  await assert.rejects(call("PUT", body, "2", true, "main"), { status: 403 });
+  await call("PUT", body, "6", true, "main");
+  await assert.rejects(call("PUT", body, "6", true, "main"), { status: 409 });
+  db.exec(migration);
+  assert.deepEqual(
+    (await call("GET", {}, null, false, "main")).records,
+    records,
+  );
+  assert.deepEqual((await call()).records, dev.records);
 });

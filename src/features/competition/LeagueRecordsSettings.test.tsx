@@ -9,7 +9,7 @@ const app = { session: { isAdmin: true }, isOnline: true };
 const api = vi.hoisted(() => ({ load: vi.fn(), save: vi.fn() }));
 vi.mock("../../app/providers", () => ({ useAppState: () => app }));
 vi.mock("./leagueRecords", () => ({
-  leagueRecordsChannel: "dev",
+  leagueRecordsChannel: "main",
   loadLeagueRecords: api.load,
   requestLeagueRecords: api.save,
 }));

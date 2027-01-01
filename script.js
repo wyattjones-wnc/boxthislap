@@ -540,7 +540,7 @@ const FOOTY_PUSH_SUBSCRIPTION_STORAGE_KEY = "boxthislap-footy-push-subscription"
 const FORMULA_ONE_NOTIFICATION_STORAGE_KEY = "boxthislap-formula-one-deadline-notifications";
 const FOOTY_NOTIFICATION_CHECK_INTERVAL_MS = 60 * 1000;
 const FOOTY_NOTIFICATION_WINDOW_MS = 10 * 60 * 1000;
-const MANAGER_HUB_DRAFTS_CACHE_KEY = leagueRecordsChannel === "dev" ? "boxthislap-manager-hub-drafts:dev:records-v1" : "boxthislap-manager-hub-drafts";
+const MANAGER_HUB_DRAFTS_CACHE_KEY = `boxthislap-manager-hub-drafts:${leagueRecordsChannel}:records-v1`;
 const MANAGER_HUB_DRAFTS_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const IMAGE_CACHE_STORAGE_KEY = "boxthislap-image-cache-enabled";
 const FOOTY_NOTIFICATION_OFFSETS = [
@@ -18774,9 +18774,7 @@ function ensurePortalAwardsData() {
   return ensureSharedData("portal-awards", async () => {
     const managersPromise = ensurePortalManagersData();
     try {
-      siteData.portalDrafts = leagueRecordsChannel === "dev"
-        ? (await loadLeagueRecords()).records
-        : await loadSheet("portalDrafts");
+      siteData.portalDrafts = (await loadLeagueRecords()).records;
       cacheManagerHubDrafts(siteData.portalDrafts);
     } catch (error) {
       siteData.portalDrafts = [];
@@ -22371,7 +22369,6 @@ window.addEventListener("league-awards-visibility", () => {
 });
 
 window.addEventListener("league-records-changed", (event) => {
-  if (leagueRecordsChannel !== "dev") return;
   siteData.portalDrafts = event.detail.records;
   cacheManagerHubDrafts(siteData.portalDrafts);
   runPortalRender("league metadata manager hub", renderManagerHub);

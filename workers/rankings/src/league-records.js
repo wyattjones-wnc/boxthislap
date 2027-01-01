@@ -106,8 +106,6 @@ export async function handleLeagueRecordsRequest({
       revision: row?.revision || 0,
       initialized: Boolean(row),
     };
-  if (channel !== "dev")
-    fail(403, "League details are currently managed on dev.");
   if (!row) fail(409, "League details have not been migrated yet.");
   const body = await readBody(request);
   if (

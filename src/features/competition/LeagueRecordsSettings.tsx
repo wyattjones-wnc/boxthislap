@@ -22,7 +22,7 @@ export function LeagueRecordsSettings({ year }: { year: string }) {
   const query = useQuery({
     queryKey: key,
     queryFn: loadLeagueRecords,
-    enabled: admin && leagueRecordsChannel === "dev",
+    enabled: admin,
     retry: false,
     staleTime: 300000,
   });
@@ -39,14 +39,14 @@ export function LeagueRecordsSettings({ year }: { year: string }) {
         displayName?: string;
       }[];
     },
-    enabled: admin && leagueRecordsChannel === "dev",
+    enabled: admin,
     retry: false,
     staleTime: 300000,
   });
   const [draft, setDraft] = useState<LeagueRecordState>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  if (!admin || leagueRecordsChannel !== "dev") return null;
+  if (!admin) return null;
   const state = draft || query.data;
   const update = (id: string, field: string, value: string) => {
     if (state)

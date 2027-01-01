@@ -20,3 +20,11 @@ npx wrangler deploy --config workers/merchandise/wrangler.toml
 ```
 
 Catalog publication through the normal Pages workflow does not deploy this Worker. Until the Worker is updated, catalog browsing still works and label errors are visible. Deployment is a separate release operation.
+
+## Feed galleries
+
+Each feed card supports touch swipes, pointer drags, arrow keys, and previous/next buttons. The watch title remains a link to the source. Extra photos are requested only when the gallery is first used; cover images, prices, search, and labels stay available if the gallery source fails. Single-photo galleries disable navigation after discovery.
+
+`GET /api/watches/gallery/:slug` uses the existing admin authorization. It fetches a fixed The Watch Pages detail URL, extracts only its gallery props, filters photo URLs to the source CDN, and caches successful metadata at the edge for 24 hours. Responses from the source are limited to 2 MiB and a 12-second timeout. Source markup changes surface a retry action without caching the error.
+
+The usage footprint is bounded by galleries explicitly opened: one Merchandise request plus its existing authorization check per browser-cached gallery, with at most one source HTML fetch per edge-cache miss. Gallery loading adds zero D1 reads/writes, zero KV operations, no persistent storage, and no scheduled job or full-catalog backfill. Photos load directly from the source CDN, one selected image at a time. This enhancement needs a Merchandise Worker deployment; it adds no migration.

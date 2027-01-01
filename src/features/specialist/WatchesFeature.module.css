@@ -69,3 +69,73 @@
   display: grid;
   place-items: center;
 }
+.gallery {
+  min-width: 0;
+}
+.photo {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.photo:active {
+  cursor: grabbing;
+}
+.photo:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.galleryControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.galleryControls button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.galleryControls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.photoCount {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+.galleryError {
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+}
+.galleryError button {
+  min-height: 44px;
+}
+.toolbar > label {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.toolbar form {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+.toolbar form label {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.toolbar button,
+.pagination button {
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.toolbar button:disabled,
+.pagination button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

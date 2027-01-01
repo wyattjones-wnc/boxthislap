@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, it, vi } from "vitest";
+import * as Tooltip from "@radix-ui/react-tooltip";
 import { WatchesFeature } from "./WatchesFeature";
 vi.mock("../../app/providers", () => ({
   useAppState: () => ({ session: { managerId: "6", isAdmin: true } }),
@@ -46,7 +47,9 @@ it("shows source images and prices, creates labels, and applies multiple labels"
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <WatchesFeature />
+      <Tooltip.Provider>
+        <WatchesFeature />
+      </Tooltip.Provider>
     </QueryClientProvider>,
   );
   expect(await screen.findByText("Example Automatic")).toBeTruthy();

@@ -1,4 +1,8 @@
+import { getWatchGallery } from "./watch-gallery.js";
+
 export async function watchRequest(request, env, managerId, url) {
+  const gallery = url.pathname.match(/^\/api\/watches\/gallery\/([^/]+)$/);
+  if (gallery && request.method === "GET") return getWatchGallery(gallery[1]);
   const fail = (status, message) => {
     throw Object.assign(new Error(message), { status });
   };

@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MERCHANDISE_ENDPOINT } from "../../../modules/siteConfig";
 import { useAppState } from "../../app/providers";
 import styles from "./WatchesFeature.module.css";
+import { WatchGallery } from "./WatchGallery";
+import { FloatingField } from "../../components/FloatingField/FloatingField";
 
 type Watch = {
   id: string;
@@ -35,21 +37,8 @@ async function api(path: string, method = "GET", body?: object) {
     throw new Error(result.error || "Watch labels are unavailable.");
   return result;
 }
-function WatchImage({ image }: { image: string | null }) {
-  const [failed, setFailed] = useState(false);
-  return image && !failed ? (
-    <img
-      src={image}
-      alt=""
-      loading="lazy"
-      width="280"
-      height="280"
-      onError={() => setFailed(true)}
-    />
-  ) : (
-    <span className={styles.imageFallback}>Image unavailable</span>
-  );
-}
+const loadGallery = (slug: string): Promise<{ images: string[] }> =>
+  api(`gallery/${encodeURIComponent(slug)}`);
 export function WatchesFeature() {
   const { session } = useAppState();
   const admin = Boolean(session?.isAdmin || session?.manager?.isAdmin);
@@ -144,7 +133,7 @@ export function WatchesFeature() {
         </p>
       )}
       <div className={styles.toolbar}>
-        <label>
+        <FloatingField>
           Search watches
           <input
             type="search"
@@ -155,8 +144,8 @@ export function WatchesFeature() {
               setPage(1);
             }}
           />
-        </label>
-        <label>
+        </FloatingField>
+        <FloatingField>
           Label
           <select
             value={filter}
@@ -173,7 +162,7 @@ export function WatchesFeature() {
               </option>
             ))}
           </select>
-        </label>
+        </FloatingField>
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -184,14 +173,14 @@ export function WatchesFeature() {
             });
           }}
         >
-          <label>
+          <FloatingField>
             New label
             <input
               maxLength={80}
               value={name}
               onChange={(event) => setName(event.target.value)}
             />
-          </label>
+          </FloatingField>
           <button disabled={!data || mutation.isPending || !name.trim()}>
             Create label
           </button>
@@ -229,8 +218,13 @@ export function WatchesFeature() {
       <div className={styles.grid}>
         {matches.slice((current - 1) * 48, current * 48).map((watch) => (
           <article className={styles.card} key={watch.id}>
+            <WatchGallery
+              name={`${watch.brand} ${watch.name}`}
+              image={watch.image}
+              slug={watch.url.split("/").pop() || ""}
+              load={loadGallery}
+            />
             <a href={watch.url} target="_blank" rel="noopener noreferrer">
-              <WatchImage image={watch.image} />
               <strong>
                 {watch.brand} {watch.name}
               </strong>

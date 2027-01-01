@@ -48,10 +48,7 @@ export function LeaguesPage() {
         {(leaguesByYear[year] || []).map((league) => {
           const route = leagueDestination(league, year);
           return (
-            <article
-              className={`league-card${league === "World Cup" && year === 2026 ? " is-current" : ""}`}
-              key={league}
-            >
+            <article className="league-card" key={league}>
               <div>
                 <h2>{league}</h2>
               </div>

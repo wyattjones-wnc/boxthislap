@@ -71,7 +71,8 @@ export async function getWatchGallery(
   }
   const response = await fetcher(`${SOURCE}/watches/${slug}`, {
     headers: { Accept: "text/html" },
-    redirect: "error",
+    // Workers supports manual/follow only. Reject redirects below without following them.
+    redirect: "manual",
     signal: AbortSignal.timeout(12000),
   }).catch(() => {
     throw unavailable();

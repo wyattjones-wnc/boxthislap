@@ -31,7 +31,7 @@ test("fetches from fixed source, caches gallery, and uses cached metadata on rep
   const fetcher = async (url, options) => {
     calls++;
     assert.equal(url, "https://www.thewatchpages.com/watches/example-watch");
-    assert.equal(options.redirect, "error");
+    assert.equal(options.redirect, "manual");
     assert.equal(options.headers.Authorization, undefined);
     return htmlResponse(markup([main, side]));
   };
@@ -102,4 +102,31 @@ test("gallery route requires admin authentication before contacting the source",
     );
     assert.equal(response.status, managerId ? 403 : 401);
   }
+});
+
+test("rejects redirects without fetching their target or caching the response", async () => {
+  let calls = 0,
+    writes = 0;
+  await assert.rejects(
+    getWatchGallery("example", {
+      cache: {
+        match: async () => null,
+        put: async () => {
+          writes++;
+        },
+      },
+      fetcher: async (url, options) => {
+        calls++;
+        assert.equal(options.redirect, "manual");
+        assert.equal(url, "https://www.thewatchpages.com/watches/example");
+        return new Response(null, {
+          status: 302,
+          headers: { Location: "https://other.example/photo" },
+        });
+      },
+    }),
+    { status: 502 },
+  );
+  assert.equal(calls, 1);
+  assert.equal(writes, 0);
 });

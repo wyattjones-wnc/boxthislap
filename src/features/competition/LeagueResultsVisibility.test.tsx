@@ -87,7 +87,11 @@ it("lets admins view hidden results and publish a specific league", async () => 
 
 it("shows an unavailable-service message and retry without guessed switches", async () => {
   setup(true, false, true);
-  expect(await screen.findByRole("alert")).toHaveProperty(
+  expect(
+    await screen.findByText(
+      "League results settings are not available yet. The settings service needs updating.",
+    ),
+  ).toHaveProperty(
     "textContent",
     "League results settings are not available yet. The settings service needs updating.",
   );

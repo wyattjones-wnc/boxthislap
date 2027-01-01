@@ -139,3 +139,22 @@
   opacity: 0.45;
   cursor: default;
 }
+.toolbar[hidden] {
+  display: none;
+}
+.filterToggle {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.seenThrough {
+  margin-top: auto;
+  min-height: 44px;
+}
+.seenThrough[data-confirming="true"] {
+  border-color: var(--accent);
+  background: var(--accent-surface);
+}
+.seenBadge {
+  color: var(--text-secondary);
+}

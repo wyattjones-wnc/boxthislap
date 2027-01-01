@@ -1,13 +1,22 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MERCHANDISE_ENDPOINT } from "../../../modules/siteConfig";
 import { useAppState } from "../../app/providers";
 import styles from "./WatchesFeature.module.css";
 import { WatchGallery } from "./WatchGallery";
+import { Filter } from "lucide-react";
+import { IconButton } from "../../components/IconButton/IconButton";
+import {
+  decodeSeenBits,
+  encodeSeenSequences,
+  isWatchSeen,
+  mergeSeenBits,
+} from "../../../modules/watchSeen.mjs";
 import { FloatingField } from "../../components/FloatingField/FloatingField";
 
 type Watch = {
   id: string;
+  sequence: number;
   name: string;
   brand: string;
   reference: string;
@@ -16,6 +25,8 @@ type Watch = {
   price: number | null;
 };
 type Catalog = { updatedAt: string; count: number; items: Watch[] };
+type SeenState = { bits: string; revision: number };
+type SeenView = "unseen" | "seen" | "all";
 type Labels = {
   labels: { id: string; name: string }[];
   entries: { labelId: string; watchId: string }[];
@@ -44,6 +55,11 @@ export function WatchesFeature() {
   const admin = Boolean(session?.isAdmin || session?.manager?.isAdmin);
   const client = useQueryClient();
   const key = ["watch-labels", session?.managerId];
+  const seenKey = ["watch-seen", session?.managerId];
+  const [view, setView] = useState<SeenView>("unseen");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [confirmingId, setConfirmingId] = useState("");
+  const [message, setMessage] = useState("");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("");
   const [name, setName] = useState("");
@@ -55,7 +71,7 @@ export function WatchesFeature() {
     queryFn: async () => {
       const response = await fetch(
         `${import.meta.env.BASE_URL}data/watches.json`,
-        { signal: AbortSignal.timeout(30000) },
+        { cache: "no-cache", signal: AbortSignal.timeout(30000) },
       );
       if (!response.ok) throw new Error("The watch catalog is unavailable.");
       return response.json();
@@ -65,6 +81,43 @@ export function WatchesFeature() {
     queryKey: key,
     enabled: admin,
     queryFn: () => api("labels"),
+  });
+  const seen = useQuery<SeenState>({
+    queryKey: seenKey,
+    enabled: admin,
+    queryFn: async () => {
+      try {
+        const value = await api("seen");
+        decodeSeenBits(value.bits);
+        return value;
+      } catch {
+        throw new Error("Seen progress is unavailable. Try again.");
+      }
+    },
+  });
+  const seenBytes = useMemo(
+    () => decodeSeenBits(seen.data?.bits || ""),
+    [seen.data?.bits],
+  );
+  const markSeen = useMutation({
+    mutationFn: (bits: string): Promise<SeenState> =>
+      api("seen-through", "PUT", { bits }),
+    onSuccess: (value) => {
+      client.setQueryData<SeenState>(seenKey, (current) => ({
+        ...value,
+        bits: mergeSeenBits(current?.bits || "", value.bits),
+      }));
+      setConfirmingId("");
+      setPage(1);
+      setMessage("Marked seen.");
+      document
+        .querySelector('[data-page="watches"]')
+        ?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+    },
+    onError: () => {
+      setConfirmingId("");
+      void client.invalidateQueries({ queryKey: seenKey });
+    },
   });
   const mutation = useMutation({
     mutationFn: ({
@@ -79,6 +132,8 @@ export function WatchesFeature() {
     onSuccess: async (_, variables) => {
       if (variables.method === "POST") setName("");
       setDeleteId("");
+      setConfirmingId("");
+      setMessage("");
       await client.invalidateQueries({ queryKey: key });
     },
   });
@@ -92,6 +147,11 @@ export function WatchesFeature() {
   );
   const matches = (catalog.data?.items || []).filter(
     (watch) =>
+      (view === "all" ||
+        (Boolean(seen.data) &&
+          (view === "seen"
+            ? isWatchSeen(seenBytes, watch.sequence)
+            : !isWatchSeen(seenBytes, watch.sequence)))) &&
       (!filter || selected.has(watch.id)) &&
       terms.every((term) =>
         `${watch.brand} ${watch.name} ${watch.reference}`
@@ -101,7 +161,34 @@ export function WatchesFeature() {
   );
   const pages = Math.max(1, Math.ceil(matches.length / 48));
   const current = Math.min(page, pages);
-  const error = catalog.error || labels.error || mutation.error;
+  const error =
+    catalog.error ||
+    labels.error ||
+    seen.error ||
+    markSeen.error ||
+    mutation.error;
+  const markThrough = (watch: Watch) => {
+    if (confirmingId !== watch.id) {
+      setConfirmingId(watch.id);
+      setMessage(
+        "Click again to mark this watch and every earlier matching watch across all pages seen.",
+      );
+      return;
+    }
+    const anchor = matches.findIndex((item) => item.id === watch.id);
+    if (anchor < 0) return;
+    markSeen.mutate(
+      encodeSeenSequences(
+        matches.slice(0, anchor + 1).map((item) => item.sequence),
+      ),
+    );
+  };
+  const changeFilters = () => {
+    setPage(1);
+    setConfirmingId("");
+    setMessage("");
+    markSeen.reset();
+  };
   return (
     <div className={styles.page}>
       <a href="#the-monster-maniac" data-page-link="the-monster-maniac">
@@ -122,17 +209,53 @@ export function WatchesFeature() {
         <p role="alert">
           {error.message}{" "}
           <button
+            className="action-button"
+            type="button"
             onClick={() => {
               void catalog.refetch();
               void labels.refetch();
               mutation.reset();
+              markSeen.reset();
+              void seen.refetch();
             }}
           >
             Retry
           </button>
         </p>
       )}
-      <div className={styles.toolbar}>
+      <div className={styles.filterToggle}>
+        <IconButton
+          icon={<Filter />}
+          label="Filter watches"
+          aria-expanded={filtersOpen}
+          aria-controls="watch-filters"
+          onClick={() => setFiltersOpen((open) => !open)}
+        />
+        <span>
+          {view === "unseen"
+            ? "Unseen"
+            : view === "seen"
+              ? "Seen"
+              : "All watches"}
+        </span>
+      </div>
+      <div id="watch-filters" className={styles.toolbar} hidden={!filtersOpen}>
+        <FloatingField>
+          View
+          <select
+            aria-label="View"
+            value={view}
+            disabled={markSeen.isPending}
+            onChange={(event) => {
+              setView(event.target.value as SeenView);
+              changeFilters();
+            }}
+          >
+            <option value="unseen">Unseen</option>
+            <option value="seen">Seen</option>
+            <option value="all">All watches</option>
+          </select>
+        </FloatingField>
         <FloatingField>
           Search watches
           <input
@@ -141,7 +264,7 @@ export function WatchesFeature() {
             placeholder="Brand, model, or reference"
             onChange={(event) => {
               setSearch(event.target.value);
-              setPage(1);
+              changeFilters();
             }}
           />
         </FloatingField>
@@ -152,7 +275,7 @@ export function WatchesFeature() {
             disabled={!data}
             onChange={(event) => {
               setFilter(event.target.value);
-              setPage(1);
+              changeFilters();
             }}
           >
             <option value="">All watches</option>
@@ -211,10 +334,13 @@ export function WatchesFeature() {
           )}
         </div>
       )}
-      {(catalog.isPending || labels.isPending) && (
+      {(catalog.isPending || labels.isPending || seen.isPending) && (
         <p role="status">Loading watches and labels…</p>
       )}
-      <p role="status">{matches.length.toLocaleString()} results</p>
+      {message && <p role="status">{message}</p>}
+      {(seen.data || view === "all") && (
+        <p role="status">{matches.length.toLocaleString()} results</p>
+      )}
       <div className={styles.grid}>
         {matches.slice((current - 1) * 48, current * 48).map((watch) => (
           <article className={styles.card} key={watch.id}>
@@ -239,6 +365,23 @@ export function WatchesFeature() {
                     maximumFractionDigits: 0,
                   }).format(watch.price)}
             </p>
+            {isWatchSeen(seenBytes, watch.sequence) && (
+              <small className={styles.seenBadge}>Seen</small>
+            )}
+            {view === "unseen" && (
+              <button
+                className={`action-button ${styles.seenThrough}`}
+                data-confirming={confirmingId === watch.id}
+                disabled={!seen.data || seen.isError || markSeen.isPending}
+                onClick={() => markThrough(watch)}
+              >
+                {markSeen.isPending && confirmingId === watch.id
+                  ? "Saving…"
+                  : confirmingId === watch.id
+                    ? "Confirm through here"
+                    : "Seen through here"}
+              </button>
+            )}
             <details>
               <summary>
                 Labels (
@@ -275,11 +418,25 @@ export function WatchesFeature() {
           </article>
         ))}
       </div>
-      {!catalog.isPending && !matches.length && (
-        <p>No watches match your search or label.</p>
-      )}
+      {!catalog.isPending &&
+        !seen.isPending &&
+        !seen.isError &&
+        !matches.length && (
+          <p>
+            {view === "unseen" && !search && !filter
+              ? "You’re caught up."
+              : "No watches match this view."}
+          </p>
+        )}
       <nav className={styles.pagination} aria-label="Watch pages">
-        <button disabled={current <= 1} onClick={() => setPage(current - 1)}>
+        <button
+          disabled={current <= 1}
+          onClick={() => {
+            setPage(current - 1);
+            setConfirmingId("");
+            setMessage("");
+          }}
+        >
           Previous
         </button>
         <span>
@@ -287,7 +444,11 @@ export function WatchesFeature() {
         </span>
         <button
           disabled={current >= pages}
-          onClick={() => setPage(current + 1)}
+          onClick={() => {
+            setPage(current + 1);
+            setConfirmingId("");
+            setMessage("");
+          }}
         >
           Next
         </button>

@@ -1,6 +1,8 @@
+import { mergeSeenBits } from "../../modules/watchSeen.mjs";
 import { expect, test } from "@playwright/test";
 const watch = {
   id: "watch",
+  sequence: 2,
   brand: "Example",
   name: "Automatic with a longer model name",
   reference: "Reference 12345",
@@ -9,7 +11,7 @@ const watch = {
   price: 1234,
 };
 /** @param {import('@playwright/test').Page} page */
-async function setup(page) {
+async function setup(page, { many = false, seenUnavailable = false } = {}) {
   await page.addInitScript(() =>
     localStorage.setItem(
       "boxThisLapManagerSession",
@@ -25,24 +27,44 @@ async function setup(page) {
     ),
   );
   let galleryCalls = 0;
+  let seenBits = "";
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     if (url.pathname.endsWith("/data/watches.json"))
       return route.fulfill({
         json: {
-          count: 2,
+          count: many ? 52 : 2,
           updatedAt: "2027-01-01",
-          items: [
-            watch,
-            {
-              ...watch,
-              id: "second",
-              name: "Classic",
-              url: "https://www.thewatchpages.com/watches/second-watch",
-            },
-          ],
+          items: many
+            ? Array.from({ length: 52 }, (_, i) => ({
+                ...watch,
+                id: `watch${i}`,
+                sequence: 52 - i,
+                name: `Watch ${i + 1}`,
+              }))
+            : [
+                watch,
+                {
+                  ...watch,
+                  id: "second",
+                  sequence: 1,
+                  name: "Classic",
+                  url: "https://www.thewatchpages.com/watches/second-watch",
+                },
+              ],
         },
       });
+    if (url.pathname === "/api/watches/seen")
+      return seenUnavailable
+        ? route.fulfill({
+            status: 503,
+            json: { ok: false, error: "Service unavailable" },
+          })
+        : route.fulfill({ json: { ok: true, bits: seenBits, revision: 0 } });
+    if (url.pathname === "/api/watches/seen-through") {
+      seenBits = mergeSeenBits(seenBits, route.request().postDataJSON().bits);
+      return route.fulfill({ json: { ok: true, bits: seenBits, revision: 1 } });
+    }
     if (url.pathname === "/api/watches/labels")
       return route.fulfill({
         json: {
@@ -158,6 +180,8 @@ for (const width of [320, 375, 1280]) {
         () => document.documentElement.scrollWidth <= window.innerWidth,
       ),
     ).toBe(true);
+    await page.getByRole("button", { name: "Filter watches" }).click();
+    await expect(page.getByLabel("View", { exact: true })).toBeVisible();
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.screenshot({
       path: testInfo.outputPath(`watch-feed-${width}.png`),
@@ -180,4 +204,79 @@ test("gallery errors preserve the watch card and allow retry", async ({
   await page.unroute("**/api/watches/gallery/*");
   await card.getByRole("button", { name: "Retry photos" }).click();
   await expect(card.getByText("2 / 3", { exact: true })).toBeVisible();
+});
+
+test("Seen through here confirms, persists across reloads, and offers Seen and All views", async ({
+  page,
+}) => {
+  await setup(page, { many: true });
+  await expect(page.getByText("52 results", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("View", { exact: true })).toBeHidden();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  const card = page.locator("article").filter({
+    has: page.getByRole("link", { name: "Example Watch 49", exact: true }),
+  });
+  await card.getByRole("button", { name: "Seen through here" }).click();
+  await expect(
+    card.getByRole("button", { name: "Confirm through here" }),
+  ).toBeVisible();
+  await expect(page.getByText("52 results", { exact: true })).toBeVisible();
+  await card.getByRole("button", { name: "Confirm through here" }).click();
+  await expect(page.getByText("3 results", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("3 results", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Filter watches" }).click();
+  await page.getByLabel("View", { exact: true }).selectOption("seen");
+  await expect(page.getByText("49 results", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Seen through here" }),
+  ).toHaveCount(0);
+  await page.getByLabel("View", { exact: true }).selectOption("all");
+  await expect(page.getByText("52 results", { exact: true })).toBeVisible();
+});
+test("Seen through here respects search filters", async ({ page }) => {
+  await setup(page);
+  await page.getByRole("button", { name: "Filter watches" }).click();
+  await page.getByLabel("Search watches", { exact: true }).fill("Classic");
+  await expect(page.getByText("1 results", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Seen through here" }).click();
+  await page.getByRole("button", { name: "Confirm through here" }).click();
+  await expect(page.getByText("0 results", { exact: true })).toBeVisible();
+  await page.getByLabel("Search watches", { exact: true }).fill("");
+  await expect(page.getByText("1 results", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("link", {
+      name: `${watch.brand} ${watch.name}`,
+      exact: true,
+    }),
+  ).toBeVisible();
+});
+
+test("unavailable seen state offers retry and allows browsing All watches", async ({
+  page,
+}, testInfo) => {
+  await setup(page, { seenUnavailable: true });
+  await expect(page.getByRole("alert")).toContainText(
+    "Seen progress is unavailable",
+  );
+  await expect(
+    page.getByRole("button", { name: "Retry", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator('[data-page="watches"] article')).toHaveCount(0);
+  await page.getByRole("button", { name: "Filter watches" }).click();
+  await page.getByLabel("View", { exact: true }).selectOption("all");
+  await expect(page.getByText("2 results", { exact: true })).toBeVisible();
+  for (const width of [320, 375, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: testInfo.outputPath(`seen-unavailable-${width}.png`),
+      fullPage: true,
+      scale: "css",
+    });
+  }
 });

@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { mkdir, writeFile, rename } from "node:fs/promises";
+import { withWatchSequences } from "./sequences.mjs";
+import { mkdir, writeFile, rename, readFile } from "node:fs/promises";
 const exec = promisify(execFile);
 const root = "https://www.thewatchpages.com";
 async function get(url) {
@@ -88,6 +89,13 @@ for (let page = 1; ; page++) {
 }
 if (!expected || items.size !== expected)
   throw new Error(`Incomplete import: ${items.size}/${expected}`);
+const previous = JSON.parse(
+  await readFile("data/watches.json", "utf8").catch((error) => {
+    if (error.code === "ENOENT") return "{}";
+    throw error;
+  }),
+);
+const sequenced = withWatchSequences(previous, [...items.values()]);
 await mkdir("data", { recursive: true });
 const target = "data/watches.json";
 await writeFile(
@@ -96,7 +104,7 @@ await writeFile(
     updatedAt: new Date().toISOString(),
     count: items.size,
     currency: "USD",
-    items: [...items.values()],
+    ...sequenced,
   }),
 );
 await rename(`${target}.tmp`, target);

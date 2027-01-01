@@ -1,6 +1,11 @@
+import { getWatchSeen, markWatchSeen } from "./watch-seen.js";
 import { getWatchGallery } from "./watch-gallery.js";
 
 export async function watchRequest(request, env, managerId, url) {
+  if (url.pathname === "/api/watches/seen" && request.method === "GET")
+    return getWatchSeen(env, managerId);
+  if (url.pathname === "/api/watches/seen-through" && request.method === "PUT")
+    return markWatchSeen(request, env, managerId);
   const gallery = url.pathname.match(/^\/api\/watches\/gallery\/([^/]+)$/);
   if (gallery && request.method === "GET") return getWatchGallery(gallery[1]);
   const fail = (status, message) => {

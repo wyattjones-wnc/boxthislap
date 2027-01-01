@@ -1,25 +1,35 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../src/index.js";
-import { getWatchGallery, parseWatchGallery } from "../src/watch-gallery.js";
+import { getWatchGallery } from "../src/watch-gallery.js";
+import {
+  galleryShard,
+  galleryImages,
+} from "../../../modules/watchGalleryCatalog.mjs";
 const main = "https://cdn.thewatchpages.com/media/watch.jpg";
 const side = "https://cdn.thewatchpages.com/media/watch-side.jpg";
-const markup = (images) =>
-  `<script>self.__next_f.push(${JSON.stringify([1, `12:${JSON.stringify(["$", "gallery", null, { images: images.map((url) => ({ url })), watchName: "Example" }])}`])})</script>`;
-const htmlResponse = (html) =>
-  new Response(html, { headers: { "Content-Type": "text/html" } });
-
-test("extracts ordered gallery photos, excluding other page images and unsafe hosts", () => {
-  const html = `<img src="https://cdn.thewatchpages.com/editorial.jpg">${markup([main, side, main, "https://twp.test/watch.jpg", "http://cdn.thewatchpages.com/watch.jpg", "https://attacker.test/photo.jpg"])} related`;
-  assert.deepEqual(parseWatchGallery(html), [main, side]);
+const catalog = (slug = "example-watch", images = [main, side]) => ({
+  schema: 1,
+  images: {
+    [slug]: images,
+    unrelated: ["https://cdn.thewatchpages.com/unrelated.jpg"],
+  },
 });
-test("rejects missing and changed source markup instead of silently caching a partial gallery", () => {
-  assert.throws(() => parseWatchGallery('<img src="watch.jpg">'), {
-    status: 502,
-  });
-  assert.throws(() => parseWatchGallery(markup([])), { status: 502 });
+test("gallery images preserve source order and reject unsafe/legacy image hosts", () => {
+  assert.deepEqual(
+    galleryImages([
+      main,
+      side,
+      main,
+      "https://twp.test/image.jpg",
+      "http://cdn.thewatchpages.com/image.jpg",
+      "https://other.test/image.jpg",
+      null,
+    ]),
+    [main, side],
+  );
 });
-test("fetches from fixed source, caches gallery, and uses cached metadata on repeat", async () => {
+test("fetches published metadata, caches the shard, and returns only the selected watch", async () => {
   let calls = 0,
     stored;
   const cache = {
@@ -30,29 +40,31 @@ test("fetches from fixed source, caches gallery, and uses cached metadata on rep
   };
   const fetcher = async (url, options) => {
     calls++;
-    assert.equal(url, "https://www.thewatchpages.com/watches/example-watch");
+    assert.equal(
+      url,
+      `https://wyattjones-wnc.github.io/boxthislap/dev/data/watch-galleries/${galleryShard("example-watch")}.json`,
+    );
     assert.equal(options.redirect, "manual");
     assert.equal(options.headers.Authorization, undefined);
-    return htmlResponse(markup([main, side]));
+    return Response.json(catalog());
   };
-  assert.deepEqual(await getWatchGallery("example-watch", { cache, fetcher }), {
-    images: [main, side],
-  });
-  assert.deepEqual(await getWatchGallery("example-watch", { cache, fetcher }), {
-    images: [main, side],
-  });
+  for (let i = 0; i < 2; i++)
+    assert.deepEqual(
+      await getWatchGallery("example-watch", { cache, fetcher }),
+      { images: [main, side] },
+    );
   assert.equal(calls, 1);
   assert.match(stored.headers.get("cache-control"), /86400/);
 });
-test("does not accept URLs, traversal, or catalog slugs", async () => {
+test("invalid slugs cannot select arbitrary source URLs", async () => {
   for (const slug of [
     "..",
     "a/b",
-    "https://example.com",
+    "https://other.test",
     "%2e%2e",
     "all",
     "a".repeat(241),
-  ]) {
+  ])
     await assert.rejects(
       getWatchGallery(slug, {
         fetcher: () => {
@@ -61,9 +73,8 @@ test("does not accept URLs, traversal, or catalog slugs", async () => {
       }),
       { status: 400 },
     );
-  }
 });
-test("bounds response size and does not cache source errors", async () => {
+test("rejects redirects, missing metadata, malformed JSON, and oversized responses without caching them", async () => {
   let writes = 0;
   const cache = {
     match: async () => null,
@@ -71,26 +82,59 @@ test("bounds response size and does not cache source errors", async () => {
       writes++;
     },
   };
-  await assert.rejects(
-    getWatchGallery("example", {
-      cache,
-      fetcher: async () => htmlResponse("x".repeat(2 * 1024 * 1024 + 1)),
+  const responses = [
+    new Response(null, {
+      status: 302,
+      headers: { Location: "https://other.test" },
     }),
-    { status: 502 },
-  );
-  await assert.rejects(
-    getWatchGallery("example", {
-      cache,
-      fetcher: async () => new Response("Unavailable", { status: 503 }),
+    new Response("unavailable", { status: 503 }),
+    Response.json({ schema: 1, images: {} }),
+    new Response("not json", {
+      headers: { "Content-Type": "application/json" },
     }),
-    { status: 502 },
-  );
+    new Response("x".repeat(1024 * 1024 + 1), {
+      headers: { "Content-Type": "application/json" },
+    }),
+  ];
+  for (const response of responses)
+    await assert.rejects(
+      getWatchGallery("example-watch", {
+        cache,
+        fetcher: async () => response,
+      }),
+      { status: 502 },
+    );
   assert.equal(writes, 0);
 });
-test("gallery route requires admin authentication before contacting the source", async () => {
+test("refreshes a cached shard that does not yet contain a newly imported watch", async () => {
+  let calls = 0;
+  const result = await getWatchGallery("new-watch", {
+    cache: {
+      match: async () => Response.json(catalog("older-watch")),
+      put: async () => {},
+    },
+    fetcher: async () => {
+      calls++;
+      return Response.json(catalog("new-watch"));
+    },
+  });
+  assert.deepEqual(result, { images: [main, side] });
+  assert.equal(calls, 1);
+});
+test("single-photo watches and source entries without usable photos remain valid catalog entries", async () => {
+  for (const images of [[main], []])
+    assert.deepEqual(
+      await getWatchGallery("example-watch", {
+        cache: null,
+        fetcher: async () => Response.json(catalog("example-watch", images)),
+      }),
+      { images },
+    );
+});
+test("gallery route requires admin authorization before any catalog request", async () => {
   for (const managerId of [null, "7"]) {
     const response = await worker.fetch(
-      new Request("https://test/api/watches/gallery/example", {
+      new Request("https://test/api/watches/gallery/example-watch", {
         headers: managerId ? { Authorization: "Bearer test" } : {},
       }),
       {
@@ -102,31 +146,4 @@ test("gallery route requires admin authentication before contacting the source",
     );
     assert.equal(response.status, managerId ? 403 : 401);
   }
-});
-
-test("rejects redirects without fetching their target or caching the response", async () => {
-  let calls = 0,
-    writes = 0;
-  await assert.rejects(
-    getWatchGallery("example", {
-      cache: {
-        match: async () => null,
-        put: async () => {
-          writes++;
-        },
-      },
-      fetcher: async (url, options) => {
-        calls++;
-        assert.equal(options.redirect, "manual");
-        assert.equal(url, "https://www.thewatchpages.com/watches/example");
-        return new Response(null, {
-          status: 302,
-          headers: { Location: "https://other.example/photo" },
-        });
-      },
-    }),
-    { status: 502 },
-  );
-  assert.equal(calls, 1);
-  assert.equal(writes, 0);
 });

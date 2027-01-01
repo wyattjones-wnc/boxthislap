@@ -25,9 +25,15 @@ Catalog publication through the normal Pages workflow does not deploy this Worke
 
 Each feed card supports touch swipes, pointer drags, arrow keys, and previous/next buttons. The watch title remains a link to the source. Extra photos are requested only when the gallery is first used; cover images, prices, search, and labels stay available if the gallery source fails. Single-photo galleries disable navigation after discovery.
 
-`GET /api/watches/gallery/:slug` uses the existing admin authorization. It fetches a fixed The Watch Pages detail URL, extracts only its gallery props, filters photo URLs to the source CDN, and caches successful metadata at the edge for 24 hours. Responses from the source are limited to 2 MiB and a 12-second timeout. Source markup changes surface a retry action without caching the error.
+The import also reads `otherImages` from the public search feed and writes `data/watch-galleries/00.json` through `7f.json`. These 128 files contain only photo URLs, not downloaded images. Photo lists stay out of the initial watch-feed payload.
 
-The usage footprint is bounded by galleries explicitly opened: one Merchandise request plus its existing authorization check per browser-cached gallery, with at most one source HTML fetch per edge-cache miss. Gallery loading adds zero D1 reads/writes, zero KV operations, no persistent storage, and no scheduled job or full-catalog backfill. Photos load directly from the source CDN, one selected image at a time. This enhancement needs a Merchandise Worker deployment; it adds no migration.
+`GET /api/watches/gallery/:slug` keeps the existing admin authorization and reads the matching static gallery file from the published dev site. It returns only that watch’s photos, with source CDN validation. Successful files are cached at the edge for 24 hours, shared across watches in the same file. A missing watch in a cached file triggers a refresh so newly imported watches are available. Fetches reject redirects, time out after 12 seconds, and cap metadata at 1 MiB. Failures are not cached.
+
+The Watch Pages challenges both HTML and search-API requests from Cloudflare Workers with HTTP 403. Import-time access succeeds, so runtime lookups use our published files. No user request depends on a live fetch to the challenged source. Browsers still download the selected photo directly from the source CDN.
+
+The initial gallery refresh used 111 sequential public search requests and produced 11.5 MB of static metadata, with a largest file of 106 KB. It used zero Cloudflare D1 reads/writes and zero KV operations; no scheduled job or persistent cloud resource was added. Each gallery interaction uses the existing Worker authorization check, with at most one small static-file fetch per uncached group. Source image downloads remain direct from the CDN.
+
+Publish the generated files through the normal Pages workflow **before** deploying the Worker that reads them. For subsequent catalog refreshes, commit the catalog and all generated gallery files together. A test checks complete coverage, matching snapshot timestamps, and size bounds. This fix needs a Merchandise Worker deployment and no migration.
 
 ## Seen progress
 

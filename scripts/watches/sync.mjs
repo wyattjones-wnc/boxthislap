@@ -1,3 +1,8 @@
+import {
+  GALLERY_SHARDS,
+  galleryShard,
+  galleryImages,
+} from "../../modules/watchGalleryCatalog.mjs";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { withWatchSequences } from "./sequences.mjs";
@@ -40,6 +45,9 @@ for (const [, src] of html.matchAll(/<script[^>]*src="([^\"]+)"/g)) {
 if (!config || !/^[a-z0-9.-]+\.thewatchpages\.com$/.test(config.host))
   throw new Error("Public search configuration unavailable");
 const items = new Map();
+const galleries = Array.from({ length: GALLERY_SHARDS }, () =>
+  Object.create(null),
+);
 let expected;
 for (let page = 1; ; page++) {
   const url = new URL(
@@ -51,6 +59,8 @@ for (let page = 1; ; page++) {
     per_page: "250",
     page: String(page),
     sort_by: "createdAt:desc",
+    include_fields:
+      "id,slug,name,brandName,sku,mainImage,priceUSD,isPriceOnRequest,otherImages",
     "x-typesense-api-key": config.key,
   }).toString();
   const result = JSON.parse(await get(url.href));
@@ -69,6 +79,11 @@ for (let page = 1; ; page++) {
       throw new Error(
         `Unexpected image protocol: ${image.protocol} (${image.hostname})`,
       );
+    galleries[Number.parseInt(galleryShard(w.slug), 16)][w.slug] =
+      galleryImages([
+        w.mainImage,
+        ...(Array.isArray(w.otherImages) ? w.otherImages : []),
+      ]);
     items.set(w.id, {
       id: w.id,
       name: w.name,
@@ -98,10 +113,30 @@ const previous = JSON.parse(
 const sequenced = withWatchSequences(previous, [...items.values()]);
 await mkdir("data", { recursive: true });
 const target = "data/watches.json";
+const updatedAt = new Date().toISOString();
+await mkdir("data/watch-galleries", { recursive: true });
+let photos = 0;
+for (let i = 0; i < galleries.length; i++) {
+  const path = `data/watch-galleries/${i.toString(16).padStart(2, "0")}.json`;
+  const content = JSON.stringify({
+    schema: 1,
+    updatedAt,
+    images: galleries[i],
+  });
+  if (Buffer.byteLength(content) > 1024 * 1024)
+    throw new Error(`Gallery file ${i} exceeds the Worker size limit`);
+  await writeFile(`${path}.tmp`, content);
+  await rename(`${path}.tmp`, path);
+  photos += Object.values(galleries[i]).reduce(
+    (sum, images) => sum + images.length,
+    0,
+  );
+}
+console.log(`Saved ${photos} photo URLs in ${galleries.length} gallery files.`);
 await writeFile(
   `${target}.tmp`,
   JSON.stringify({
-    updatedAt: new Date().toISOString(),
+    updatedAt,
     count: items.size,
     currency: "USD",
     ...sequenced,

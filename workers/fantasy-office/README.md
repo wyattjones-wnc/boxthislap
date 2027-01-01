@@ -155,11 +155,9 @@ Enabling the toggle loads the existing year-scoped comparison movie and award en
 
 Movie diagnostics, source controls, and TMDB management now load as an admin-only lazy feature, keeping those controls out of the public Movies view and its initial bundle. Archived 2025 comparisons remain manageable through their own admin-only Manage route, with official archived records read-only. Initialized 2026/2027 seasons use the same component.
 
-
 ### Same-title source protection
 
 Discovery rejects provider candidates whose explicit release year differs from the film identity year by more than one year, even when the title matches exactly. Adjacent years remain eligible for festival and wide-release differences. This prevents a 2026 Atonement search from selecting the 2007 film. The rule applies to shared Letterboxd, Rotten Tomatoes and Box Office Mojo candidate matching. Missing-year candidates retain the existing confidence treatment. Existing saved/verified URLs and historical automatic values are not cleared by this code change: a known bad source needs a separate reviewed correction. Manual Actions uses the shared helper from dev immediately; the Worker needs deployment to apply the same protection to its cron. No migration, bulk update or recurring usage increase is introduced.
-
 
 ### Reviewed Atonement baseline correction
 

@@ -81,6 +81,21 @@ const DatabaseAdminPage = lazy(() =>
   })),
 );
 
+const WatchesFeature = lazy(() =>
+  import("../features/specialist/WatchesFeature").then((module) => ({
+    default: module.WatchesFeature,
+  })),
+);
+function DeferredWatchesFeature() {
+  const { route } = useAppState();
+  if (route !== "watches") return null;
+  return (
+    <Suspense fallback={<p>Loading watches…</p>}>
+      <WatchesFeature />
+    </Suspense>
+  );
+}
+
 const MerchandiseFeature = lazy(() =>
   import("../features/specialist/MerchandiseFeature").then((module) => ({
     default: module.MerchandiseFeature,
@@ -241,6 +256,7 @@ export interface SpecialistRoots {
   adminHome: Element;
   collectibles: Element;
   databaseAdmin: Element;
+  watches: Element;
   merchandise: Element;
   matchImages: Element;
   imageEditor?: Element;
@@ -407,6 +423,7 @@ export function App({
         )}
         {createPortal(<PsnPage />, specialistRoots.psn)}
         {createPortal(<TrophyStatsPage />, specialistRoots.trophyStats)}
+        {createPortal(<DeferredWatchesFeature />, specialistRoots.watches)}
         {createPortal(<CollectiblesPage />, specialistRoots.collectibles)}
         {createPortal(
           <DeferredDatabaseAdminPage />,

@@ -112,6 +112,7 @@ const personalRoutes = new Set([
   "youtube",
   "collectibles",
   "database-admin",
+  "watches",
   "merchandise",
   "match-images",
   "image-editor",

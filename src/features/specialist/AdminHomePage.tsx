@@ -46,6 +46,17 @@ export function AdminHomePage() {
       <section className="admin-tools" aria-labelledby="admin-tools-heading">
         <h2 id="admin-tools-heading">Tools</h2>
         <div className="admin-tools-grid">
+          <a
+            className="admin-tool-card"
+            href="#watches"
+            data-page-link="watches"
+          >
+            <ShoppingBag aria-hidden="true" />
+            <span>
+              <strong>Watches</strong>
+              <small>Browse watches and organize them with labels</small>
+            </span>
+          </a>
           <a className="admin-tool-card" href="#image-editor?usage=1">
             <Cloud aria-hidden="true" />
             <span>

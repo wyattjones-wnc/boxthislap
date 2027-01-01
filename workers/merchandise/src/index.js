@@ -1,3 +1,4 @@
+import { watchRequest } from "./watches.js";
 const VIEWS = new Set(["unseen", "all", "seen", "wishlist", "sale"]);
 const TEAMS = new Set(["arsenal", "barcelona"]);
 const CATEGORIES = new Set([
@@ -34,6 +35,13 @@ export default {
         );
       }
       const { managerId } = await requireAdmin(request, env);
+      if (url.pathname.startsWith("/api/watches/")) {
+        return json(
+          { ok: true, ...(await watchRequest(request, env, managerId, url)) },
+          200,
+          cors,
+        );
+      }
       if (request.method === "GET" && url.pathname === "/api/products") {
         return json(
           {
@@ -403,7 +411,7 @@ function allowedOrigin(origin, env) {
 function corsHeaders(origin, env) {
   const headers = {
     "Access-Control-Allow-Headers": "Authorization, Content-Type",
-    "Access-Control-Allow-Methods": "GET, PATCH, PUT, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PATCH, PUT, DELETE, OPTIONS",
     "Cache-Control": "no-store",
     "Content-Type": "application/json; charset=utf-8",
     Vary: "Origin",

@@ -158,6 +158,7 @@ const specialistRoots = {
   adminHome: document.querySelector('[data-page="the-monster-maniac"]'),
   collectibles: document.querySelector('[data-page="collectibles"]'),
   databaseAdmin: document.querySelector('[data-page="database-admin"]'),
+  watches: document.querySelector('[data-page="watches"]'),
   merchandise: document.querySelector('[data-page="merchandise"]'),
   imageEditor: document.querySelector('[data-page="image-editor"]'),
   matchImages: document.querySelector('[data-page="match-images"]'),

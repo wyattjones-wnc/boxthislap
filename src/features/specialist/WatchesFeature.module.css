@@ -1,0 +1,160 @@
+.page {
+  display: grid;
+  gap: 1rem;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: end;
+}
+.toolbar label {
+  display: grid;
+  gap: 0.4rem;
+}
+.toolbar form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.toolbar input,
+.toolbar select {
+  max-width: 100%;
+  min-height: 2.5rem;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 1rem;
+}
+.card {
+  border: 1px solid var(--border-color, #7775);
+  border-radius: 12px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.card a {
+  display: grid;
+  gap: 0.75rem;
+}
+.card img {
+  width: 100%;
+  height: 240px;
+  object-fit: contain;
+  background: white;
+  border-radius: 8px;
+}
+.card summary {
+  cursor: pointer;
+}
+.check {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+  align-items: center;
+}
+.pagination {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  align-items: center;
+}
+.imageFallback {
+  height: 240px;
+  display: grid;
+  place-items: center;
+}
+.gallery {
+  min-width: 0;
+}
+.photo {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.photo:active {
+  cursor: grabbing;
+}
+.photo:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.galleryControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.galleryControls button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.galleryControls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.photoCount {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+.galleryError {
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+}
+.galleryError button {
+  min-height: 44px;
+}
+.toolbar > label {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.toolbar form {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+.toolbar form label {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.toolbar button,
+.pagination button {
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.toolbar button:disabled,
+.pagination button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.toolbar[hidden] {
+  display: none;
+}
+.filterToggle {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.seenThrough {
+  margin-top: auto;
+  min-height: 44px;
+}
+.seenThrough[data-confirming="true"] {
+  border-color: var(--accent);
+  background: var(--accent-surface);
+}
+.seenBadge {
+  color: var(--text-secondary);
+}
